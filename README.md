@@ -1,0 +1,80 @@
+# MikroDede
+
+Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
+
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Les tickets, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
+
+## Prérequis
+
+- Windows 10 ou 11 (l'effet Mica demande Windows 11).
+- Node.js 26 et npm 12.
+- Un MikroTik sous RouterOS v6 avec le service API activé. Pour essayer sans matériel, le projet fournit un faux routeur.
+
+## Installation
+
+```powershell
+npm install
+```
+
+Les scripts d'installation d'Electron et d'esbuild sont déjà autorisés dans `package.json` (`allowScripts`) ; aucune autre étape n'est nécessaire.
+
+## Commandes
+
+| Commande | Rôle |
+| --- | --- |
+| `npm run dev` | Lance l'application en développement, avec rechargement à chaud |
+| `npm test` | Lance les tests |
+| `npm run typecheck` | Vérifie les types |
+| `npm run build` | Compile l'application dans `out/` |
+| `npm run start` | Lance la version compilée |
+| `npm run fake-router` | Démarre un faux MikroTik sur 127.0.0.1:8728 (port au choix : `npm run fake-router -- 8730`) |
+
+## Essayer sans routeur
+
+1. Dans un premier terminal : `npm run fake-router`.
+2. Dans un second : `npm run dev`.
+3. Créez le compte gérant, puis ouvrez **Réglages › Routeurs › Ajouter un routeur** : adresse `127.0.0.1`, utilisateur `admin`, mot de passe vide.
+4. « Tester la connexion » doit afficher « Connecté à MikroTik — RouterOS 6.49.18 (long-term), hAP ac2 ». Arrêtez le faux routeur avec Ctrl+C : le routeur passe « Hors ligne », puis revient seul quand vous le relancez.
+
+## Où sont les données
+
+Tout est dans `%APPDATA%\MikroDede` :
+
+| Dossier | Contenu |
+| --- | --- |
+| `data\mikrodede.db` | Base SQLite : compte gérant, routeurs, réglages, journal des actions |
+| `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
+| `logs\mikrodede.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
+
+Les mots de passe des routeurs sont chiffrés par Windows : seul ce compte Windows, sur ce PC, peut les relire. Si la base est copiée sur un autre PC, les routeurs apparaissent hors ligne avec « Utilisateur ou mot de passe du routeur refusé » : ressaisissez leur mot de passe dans **Réglages › Routeurs › Modifier**.
+
+## Préparer le MikroTik
+
+Créez un utilisateur réservé à MikroDede, dans un groupe limité aux droits nécessaires, plutôt que d'utiliser `admin` (commandes RouterOS v6, dans le terminal de Winbox) :
+
+```
+/user group add name=mikrodede policy=api,read,write,!local,!telnet,!ssh,!ftp,!reboot,!policy,!test,!winbox,!password,!web,!sniff,!sensitive,!romon,!dude,!tikapp
+/user add name=mikrodede group=mikrodede password=UnMotDePasseLong
+/ip service set api address=192.168.88.0/24
+```
+
+Adaptez l'adresse du réseau local : seuls les PC de ce réseau pourront alors joindre l'API.
+
+Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl` sur le port 8729, puis cochez « Connexion chiffrée (SSL) » dans MikroDede :
+
+```
+/certificate add name=mikrodede-api common-name=mikrodede-api days-valid=3650
+/certificate sign mikrodede-api
+/ip service set api-ssl certificate=mikrodede-api disabled=no port=8729
+```
+
+## Organisation du code
+
+| Dossier | Contenu |
+| --- | --- |
+| `src/main` | Processus principal : base, compte, routeurs (API RouterOS), canaux IPC |
+| `src/preload` | Pont sécurisé : la seule liste de fonctions visible par l'interface |
+| `src/renderer` | Interface React + Fluent UI ; style décrit dans `docs/design/interface-windows11.md` |
+| `src/shared` | Types, règles de validation et textes français communs |
+| `migrations` | Schéma de la base, appliqué au démarrage |
+| `scripts` | Outils de développement (faux routeur) |

@@ -22,6 +22,8 @@ import { SettingsService } from './settings/settings-service'
 import { isTrustedSender, type TrustedOrigins } from './trusted'
 import { applyWindowLook, createMainWindow } from './window'
 
+// Mesure du démarrage : performance.now() compte depuis le lancement du processus.
+const MODULE_LOADED_MS = performance.now()
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000
 const micaSupported = supportsMica(process.platform, release())
 let mainWindow: BrowserWindow | null = null
@@ -171,6 +173,10 @@ function start(): void {
   })
   mainWindow.on('closed', () => {
     mainWindow = null
+  })
+  // Premier affichage seulement (un rechargement en développement ne compte pas).
+  mainWindow.webContents.once('did-finish-load', () => {
+    logger.info('Démarrage', { ms: Math.round(performance.now()), depuisModule: Math.round(performance.now() - MODULE_LOADED_MS) })
   })
   nativeTheme.on('updated', () => {
     if (mainWindow) applyWindowLook(mainWindow, nativeTheme.shouldUseDarkColors, micaActive)
