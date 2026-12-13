@@ -1,5 +1,4 @@
 import {
-  Badge,
   Body1,
   Button,
   createTableColumn,
@@ -47,11 +46,6 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`,
     color: win.textSecondary,
     textAlign: 'center'
-  },
-  address: {
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS
   },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXS }
 })
@@ -104,15 +98,9 @@ export function RoutersTab() {
         compare: (a, b) => a.host.localeCompare(b.host, 'fr', { numeric: true }) || a.port - b.port,
         renderHeaderCell: () => t('routers.columns.address'),
         renderCell: (r) => (
-          <TableCellLayout>
-            <span className={styles.address}>
-              {`${r.host}:${r.port}`}
-              {r.useTls ? (
-                <Badge appearance="outline" size="small">
-                  {t('routers.ssl')}
-                </Badge>
-              ) : null}
-            </span>
+          // Texte à 14 px plutôt qu'un badge (10 px) : même écriture que sur le tableau de bord.
+          <TableCellLayout truncate>
+            {r.useTls ? `${r.host}:${r.port}, ${t('routers.ssl')}` : `${r.host}:${r.port}`}
           </TableCellLayout>
         )
       }),
@@ -150,7 +138,7 @@ export function RoutersTab() {
         )
       })
     ]
-  }, [statuses, styles.address, styles.actions])
+  }, [statuses, styles.actions])
 
   return (
     <>

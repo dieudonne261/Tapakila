@@ -46,3 +46,9 @@ body,
   font-size: 14px;
   line-height: 20px;
 }
+
+/* Info-bulles : seuls libellés visibles des boutons à icône, elles aussi à 14 px. */
+.fui-Tooltip__content.fui-Tooltip__content {
+  font-size: 14px;
+  line-height: 20px;
+}

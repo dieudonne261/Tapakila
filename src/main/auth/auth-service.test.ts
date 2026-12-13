@@ -111,3 +111,15 @@ test('changer le mot de passe exige l\'actuel', async () => {
   await expect(auth.login({ password: 'motdepasse1' })).rejects.toMatchObject({ code: 'BAD_PASSWORD' })
   expect((await auth.login({ password: 'nouveau-mdp' })).unlocked).toBe(true)
 })
+
+test('des essais lancés en parallèle ne contournent pas le blocage', async () => {
+  await auth.setup(MANAGER)
+  auth.lock()
+  const results = await Promise.allSettled(
+    Array.from({ length: 12 }, (_v, i) => auth.login({ password: `mauvais-${i}` }))
+  )
+  const codes = results.map((r) => (r.status === 'rejected' ? (r.reason as { code: string }).code : 'ok'))
+  expect(codes.filter((c) => c === 'BAD_PASSWORD')).toHaveLength(5)
+  expect(codes.filter((c) => c === 'TOO_MANY_ATTEMPTS')).toHaveLength(7)
+  await expect(auth.login({ password: MANAGER.password })).rejects.toMatchObject({ code: 'TOO_MANY_ATTEMPTS' })
+})

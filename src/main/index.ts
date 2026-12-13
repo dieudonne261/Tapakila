@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme, powerMonitor, safeStorage } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
@@ -98,6 +98,9 @@ function start(): void {
     rendererFileUrl: pathToFileURL(indexHtml).href
   }
   hardenApp(trusted)
+  // Pas de menu par défaut d'Electron : ses raccourcis (Ctrl+Maj+I console, Ctrl+R, zoom) resteraient actifs
+  // sous la barre de titre masquée, y compris sur l'écran de connexion.
+  Menu.setApplicationMenu(null)
 
   const settings = new SettingsService(db)
   const audit = new AuditService(db)

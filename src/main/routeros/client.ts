@@ -253,6 +253,9 @@ export async function openSession(
     return client
   } catch (err) {
     client.close()
+    // Coupure avant la fin de la connexion : ce n'est pas le service API (port de Winbox, SSH)
+    // ou l'adresse du PC est refusée dans /ip service. Le message de ROUTER_UNREACHABLE parle du port et du service.
+    if (err instanceof AppError && err.code === 'ROUTER_OFFLINE') throw new AppError('ROUTER_UNREACHABLE', err.detail)
     throw err
   }
 }

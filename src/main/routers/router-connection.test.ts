@@ -291,3 +291,16 @@ test('reconnectNow remet le compteur à zéro et tente aussitôt', async () => {
   await vi.advanceTimersByTimeAsync(5_000)
   expect(open).toHaveBeenCalledTimes(5)
 })
+
+test('mot de passe refusé : aucune nouvelle tentative automatique, Reconnecter réessaie', async () => {
+  const open = vi.fn<OpenSession>().mockRejectedValue(new AppError('ROUTER_AUTH_FAILED'))
+  const c = connect(open)
+  c.start()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(c.status()).toMatchObject({ state: 'offline', lastError: 'ROUTER_AUTH_FAILED', nextRetryAt: null })
+  await vi.advanceTimersByTimeAsync(120_000)
+  expect(open).toHaveBeenCalledTimes(1)
+  c.reconnectNow()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(open).toHaveBeenCalledTimes(2)
+})

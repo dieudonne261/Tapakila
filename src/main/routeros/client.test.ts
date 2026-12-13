@@ -184,3 +184,10 @@ test('SSL demandé sur le port API classique (aucune poignée de main) → ROUTE
     openSession({ host: '127.0.0.1', port: fake.port, tls: true, username: 'admin', password: '', timeoutMs: 300 })
   ).rejects.toMatchObject({ code: 'ROUTER_TLS_FAILED' })
 })
+
+test("autre service sur ce port (Winbox, SSH) qui coupe pendant la connexion → ROUTER_UNREACHABLE", async () => {
+  const { port } = await rawServer((socket) => socket.once('data', () => socket.destroy()))
+  await expect(
+    openSession({ host: '127.0.0.1', port, tls: false, username: 'admin', password: '', timeoutMs: 1000 })
+  ).rejects.toMatchObject({ code: 'ROUTER_UNREACHABLE' })
+})

@@ -204,7 +204,9 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
     this.failures += 1
     this.lastError = code
     this.clearHealth()
-    if (this.running) {
+    // Identifiants refusés : réessayer ne corrige rien et remplit le journal du routeur (voire déclenche
+    // son blocage anti-intrusion). On attend « Reconnecter » ou l'enregistrement d'un nouveau mot de passe.
+    if (this.running && code !== 'ROUTER_AUTH_FAILED') {
       const delay = this.backoffMs[Math.min(this.failures - 1, this.backoffMs.length - 1)] ?? 60000
       this.nextRetryAt = iso(Date.now() + delay)
       this.retryTimer = setTimeout(() => {

@@ -29,6 +29,7 @@ export class AuthService extends EventEmitter<{ locked: [AuthState] }> {
   private idleTimer: ReturnType<typeof setTimeout> | null = null
   private failures = 0
   private blockedUntil = 0
+  private loginQueue: Promise<unknown> = Promise.resolve()
 
   constructor(
     private readonly db: DB,
@@ -74,7 +75,14 @@ export class AuthService extends EventEmitter<{ locked: [AuthState] }> {
     return this.state()
   }
 
-  async login(input: LoginInput): Promise<AuthState> {
+  /** Un essai à la fois : chaque échec est compté avant que l'essai suivant soit vérifié (pas de contournement en parallèle). */
+  login(input: LoginInput): Promise<AuthState> {
+    const attempt = this.loginQueue.then(() => this.tryLogin(input))
+    this.loginQueue = attempt.catch(() => undefined)
+    return attempt
+  }
+
+  private async tryLogin(input: LoginInput): Promise<AuthState> {
     const manager = this.manager()
     if (!manager) throw new AppError('NO_ACCOUNT')
     this.throwIfBlocked()
