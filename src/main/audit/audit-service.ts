@@ -1,0 +1,30 @@
+import type { DB } from '../db/database'
+
+export type AuditAction =
+  | 'router.create'
+  | 'router.update'
+  | 'router.delete'
+  | 'auth.setup'
+  | 'auth.password-changed'
+  | 'auth.lockout'
+
+export interface AuditEntry {
+  at: string
+  action: AuditAction
+  detail: string
+}
+
+/** Journal des actions sensibles (jamais de mot de passe dans `detail`). */
+export class AuditService {
+  constructor(private readonly db: DB) {}
+
+  record(action: AuditAction, detail: string): void {
+    this.db.prepare('insert into audit_log(action, detail) values (?, ?)').run(action, detail)
+  }
+
+  recent(limit: number): AuditEntry[] {
+    return this.db
+      .prepare('select at, action, detail from audit_log order by id desc limit ?')
+      .all(limit) as AuditEntry[]
+  }
+}

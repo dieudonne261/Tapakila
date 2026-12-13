@@ -1,0 +1,40 @@
+import type { UiSettings } from '../../shared/api'
+import type { DB } from '../db/database'
+
+const DEFAULTS: UiSettings = { mica: true, businessName: 'Dede Services' }
+
+function isKey(key: string): key is keyof UiSettings {
+  return Object.hasOwn(DEFAULTS, key)
+}
+
+/** Réglages de l'application : une valeur JSON par clé dans la table `settings`. */
+export class SettingsService {
+  constructor(private readonly db: DB) {}
+
+  get(): UiSettings {
+    const rows = this.db.prepare('select key, value from settings').all() as { key: string; value: string }[]
+    const settings: Record<string, unknown> = { ...DEFAULTS }
+    for (const row of rows) {
+      if (!isKey(row.key)) continue
+      try {
+        const value: unknown = JSON.parse(row.value)
+        if (typeof value === typeof DEFAULTS[row.key]) settings[row.key] = value
+      } catch {
+        // Valeur illisible : on garde la valeur par défaut.
+      }
+    }
+    return settings as unknown as UiSettings
+  }
+
+  set(patch: Partial<UiSettings>): UiSettings {
+    const upsert = this.db.prepare(
+      'insert into settings(key, value) values (?, ?) on conflict(key) do update set value = excluded.value'
+    )
+    this.db.transaction(() => {
+      for (const [key, value] of Object.entries(patch)) {
+        if (isKey(key) && value !== undefined) upsert.run(key, JSON.stringify(value))
+      }
+    })()
+    return this.get()
+  }
+}

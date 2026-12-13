@@ -1,11 +1,17 @@
-import { app, BrowserWindow, nativeTheme } from 'electron'
+import { app, BrowserWindow, dialog, nativeTheme } from 'electron'
+import { mkdirSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { runDailyBackup } from './db/backup'
+import { migrate, openDatabase, type DB } from './db/database'
+import { MIGRATIONS } from './db/migrations'
+import { createFileLogger, type Logger } from './logger'
 import { supportsMica } from './platform'
 import { hardenApp } from './security'
 import { applyWindowLook, createMainWindow } from './window'
 
+const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000
 const micaSupported = supportsMica(process.platform, release())
 let mainWindow: BrowserWindow | null = null
 
@@ -22,7 +28,43 @@ if (!app.requestSingleInstanceLock()) {
   void app.whenReady().then(start)
 }
 
+function openData(dataDir: string, logger: Logger): DB | null {
+  try {
+    mkdirSync(join(dataDir, 'data'), { recursive: true })
+    const db = openDatabase(join(dataDir, 'data', 'mikrodede.db'))
+    migrate(db, MIGRATIONS)
+    return db
+  } catch (err) {
+    logger.error('Ouverture de la base impossible', err)
+    dialog.showErrorBox(
+      'MikroDede',
+      "La base de données n'a pas pu être ouverte. Détails dans le journal :\n" + join(dataDir, 'logs', 'mikrodede.log')
+    )
+    return null
+  }
+}
+
 function start(): void {
+  const dataDir = app.getPath('userData')
+  const logger = createFileLogger(join(dataDir, 'logs'))
+  process.on('uncaughtException', (err) => logger.error('Exception non gérée', err))
+  process.on('unhandledRejection', (err) => logger.error('Promesse rejetée non gérée', err))
+
+  const db = openData(dataDir, logger)
+  if (!db) {
+    app.quit()
+    return
+  }
+  app.on('will-quit', () => db.close())
+
+  const backup = (): void => {
+    runDailyBackup(db, join(dataDir, 'backups'), new Date())
+      .then((path) => path && logger.info('Sauvegarde créée', { path }))
+      .catch((err: unknown) => logger.error('Sauvegarde impossible', err))
+  }
+  backup()
+  setInterval(backup, BACKUP_INTERVAL_MS).unref()
+
   // L'URL de dev n'est jamais prise en compte dans la version installée.
   const devUrl = app.isPackaged ? null : (process.env['ELECTRON_RENDERER_URL'] ?? null)
   const indexHtml = join(__dirname, '../renderer/index.html')
