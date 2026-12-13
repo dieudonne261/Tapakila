@@ -9,7 +9,23 @@ export const fr = {
     lock: 'Verrouiller'
   },
   placeholder: {
-    comingInLot: 'Ce module arrive au lot {lot}.'
+    comingInLot: 'Ce module arrive au lot {lot}.',
+    comingSoon: 'À venir.'
+  },
+  settings: {
+    tabs: {
+      routers: 'Routeurs',
+      appearance: 'Apparence',
+      account: 'Compte'
+    },
+    appearance: {
+      mica: 'Effet Mica (Windows 11)',
+      micaUnavailable: 'Disponible sous Windows 11 uniquement',
+      businessName: "Nom de l'entreprise",
+      businessNameHint: "Affiché sur l'écran de connexion.",
+      businessNameInvalid: 'Entre 1 et 60 caractères.'
+    },
+    saved: 'Réglage enregistré'
   },
   nav: {
     dashboard: 'Tableau de bord',

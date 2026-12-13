@@ -1,2 +1,54 @@
-// Pont sécurisé vers l'interface : rempli en tâche 4.
-export {}
+// Preload (sandbox) : expose la liste fermée des canaux, rien d'autre.
+import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
+import type { MikroApi } from '../shared/api'
+import { EVENTS, INVOKE, SEND } from '../shared/channels'
+import type { Result } from '../shared/result'
+
+type Invoke<I, O> = (input: I) => Promise<Result<O>>
+
+function invoke<I = void, O = unknown>(channel: string): Invoke<I, O> {
+  return (input) => ipcRenderer.invoke(channel, input) as Promise<Result<O>>
+}
+
+function subscribe<T>(channel: string) {
+  return (cb: (payload: T) => void): (() => void) => {
+    const listener = (_event: IpcRendererEvent, payload: T): void => cb(payload)
+    ipcRenderer.on(channel, listener)
+    return () => {
+      ipcRenderer.removeListener(channel, listener)
+    }
+  }
+}
+
+const api: MikroApi = {
+  app: {
+    info: invoke(INVOKE.appInfo)
+  },
+  auth: {
+    state: invoke(INVOKE.authState),
+    setup: invoke(INVOKE.authSetup),
+    login: invoke(INVOKE.authLogin),
+    lock: invoke(INVOKE.authLock),
+    changePassword: invoke(INVOKE.authChangePassword),
+    activity: () => ipcRenderer.send(SEND.authActivity)
+  },
+  settings: {
+    get: invoke(INVOKE.settingsGet),
+    set: invoke(INVOKE.settingsSet)
+  },
+  routers: {
+    list: invoke(INVOKE.routersList),
+    create: invoke(INVOKE.routersCreate),
+    update: invoke(INVOKE.routersUpdate),
+    remove: invoke(INVOKE.routersRemove),
+    test: invoke(INVOKE.routersTest),
+    statuses: invoke(INVOKE.routersStatuses),
+    reconnect: invoke(INVOKE.routersReconnect)
+  },
+  on: {
+    routerStatus: subscribe(EVENTS.routerStatus),
+    authLocked: subscribe(EVENTS.authLocked)
+  }
+}
+
+contextBridge.exposeInMainWorld('mikro', api)

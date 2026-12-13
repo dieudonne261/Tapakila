@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
 import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
+import { SettingsPage } from '../pages/settings/SettingsPage'
 import { COMING_IN_LOT, NavMenu, type PageId } from './NavMenu'
 
 const useStyles = makeStyles({
@@ -41,7 +42,7 @@ function renderPage(page: PageId): ReactNode {
   if (page === 'dashboard') return <DashboardPage />
   const lot = COMING_IN_LOT[page]
   if (lot !== undefined) return <PlaceholderPage titleKey={`nav.${page}`} lot={lot} />
-  return <PlaceholderPage titleKey="nav.settings" lot={1} />
+  return <SettingsPage />
 }
 
 export function AppShell(props: { page: PageId; onNavigate: (page: PageId) => void }) {

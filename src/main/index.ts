@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, nativeTheme } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
@@ -6,9 +6,13 @@ import { pathToFileURL } from 'node:url'
 import { runDailyBackup } from './db/backup'
 import { migrate, openDatabase, type DB } from './db/database'
 import { MIGRATIONS } from './db/migrations'
+import { registerIpc } from './ipc/handlers'
+import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
 import { supportsMica } from './platform'
 import { hardenApp } from './security'
+import { SettingsService } from './settings/settings-service'
+import { isTrustedSender, type TrustedOrigins } from './trusted'
 import { applyWindowLook, createMainWindow } from './window'
 
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000
@@ -68,12 +72,30 @@ function start(): void {
   // L'URL de dev n'est jamais prise en compte dans la version installée.
   const devUrl = app.isPackaged ? null : (process.env['ELECTRON_RENDERER_URL'] ?? null)
   const indexHtml = join(__dirname, '../renderer/index.html')
-  hardenApp({
+  const trusted: TrustedOrigins = {
     devOrigin: devUrl ? new URL(devUrl).origin : null,
     rendererFileUrl: pathToFileURL(indexHtml).href
+  }
+  hardenApp(trusted)
+
+  const settings = new SettingsService(db)
+  let micaActive = settings.get().mica && micaSupported
+
+  const registry = createIpcRegistry({
+    ipcMain,
+    isUnlocked: () => true, // Remplacé par le compte gérant (tâche 5).
+    isTrustedSender: (url) => isTrustedSender(url, trusted),
+    logger
+  })
+  registerIpc(registry, {
+    appInfo: { version: app.getVersion(), micaSupported },
+    settings,
+    applyMica: (on) => {
+      micaActive = on
+      if (mainWindow) applyWindowLook(mainWindow, nativeTheme.shouldUseDarkColors, micaActive)
+    }
   })
 
-  const micaActive = micaSupported
   mainWindow = createMainWindow({
     micaActive,
     dark: nativeTheme.shouldUseDarkColors,
