@@ -50,7 +50,7 @@ Cas que la spec implique sans les nommer, et qui gêneraient le plus le gérant 
 
 ---
 
-### Tâche 1 : projet Electron + TypeScript, socle partagé (types de résultat, traductions)
+### Task 1: projet Electron + TypeScript, socle partagé (types de résultat, traductions)
 
 **Fichiers :**
 - Créer : `package.json`, `electron.vite.config.ts`, `tsconfig.json`, `tsconfig.node.json`, `tsconfig.web.json`, `vitest.config.ts`, `.gitignore`
@@ -120,7 +120,7 @@ Run : `npm test` → PASS (4 tests) ; `npm run typecheck` → aucune erreur ; `n
 
 ---
 
-### Tâche 2 : fenêtre Fluent (Mica, thème Windows, barre de titre intégrée, durcissement, coquille de navigation)
+### Task 2: fenêtre Fluent (Mica, thème Windows, barre de titre intégrée, durcissement, coquille de navigation)
 
 **Fichiers :**
 - Créer : `src/shared/window-colors.ts`, `src/main/platform.ts`, `src/main/trusted.ts`, `src/main/window.ts`, `src/main/security.ts`
@@ -204,7 +204,7 @@ Run : `npm run dev`. Vérifier : Mica visible derrière le menu (Windows 11), bo
 
 ---
 
-### Tâche 3 : base SQLite (migrations, sauvegarde quotidienne), journal d'erreurs, réglages, audit
+### Task 3: base SQLite (migrations, sauvegarde quotidienne), journal d'erreurs, réglages, audit
 
 **Fichiers :**
 - Créer : `migrations/001_init.sql`, `src/main/env.d.ts` (`declare module '*.sql?raw'`), `src/main/db/database.ts`, `src/main/db/migrations.ts`, `src/main/db/backup.ts`, `src/main/logger.ts`, `src/main/errors.ts`, `src/main/settings/settings-service.ts`, `src/main/audit/audit-service.ts`, `src/main/testing/db.ts` (aides de test : `tempDir()`, `migratedDb()`)
@@ -310,7 +310,7 @@ Run : `npm run dev`, fermer, puis `Get-ChildItem "$env:APPDATA\MikroDede" -Recur
 
 ---
 
-### Tâche 4 : registre IPC vérifié, preload, réglages Apparence
+### Task 4: registre IPC vérifié, preload, réglages Apparence
 
 **Fichiers :**
 - Créer : `src/shared/channels.ts`, `src/shared/schemas.ts`, `src/main/ipc/registry.ts`, `src/main/ipc/handlers.ts`, `src/renderer/src/api.ts`, `src/renderer/src/pages/settings/SettingsPage.tsx`, `src/renderer/src/pages/settings/AppearanceTab.tsx`
@@ -385,7 +385,7 @@ test('businessName est nettoyé et limité', () => {
 
 ---
 
-### Tâche 5 : compte gérant (création, connexion, verrouillage automatique)
+### Task 5: compte gérant (création, connexion, verrouillage automatique)
 
 **Fichiers :**
 - Créer : `src/main/auth/password.ts`, `src/main/auth/auth-service.ts`, `src/renderer/src/auth/SetupScreen.tsx`, `src/renderer/src/auth/LoginScreen.tsx`, `src/renderer/src/auth/AuthGate.tsx`, `src/renderer/src/hooks/useActivityPing.ts`, `src/renderer/src/pages/settings/AccountTab.tsx`
@@ -468,7 +468,7 @@ Interface : `AuthGate` lit `auth.state()` au chargement et s'abonne à `on.authL
 
 ---
 
-### Tâche 6 : protocole de l'API RouterOS (encodage des mots et des phrases)
+### Task 6: protocole de l'API RouterOS (encodage des mots et des phrases)
 
 **Fichiers :**
 - Créer : `src/main/routeros/protocol.ts`
@@ -519,7 +519,7 @@ test('parseReply', () => {
 
 ---
 
-### Tâche 7 : client RouterOS (connexion, ouverture de session v6, commandes, délai de 5 s) et faux routeur de test
+### Task 7: client RouterOS (connexion, ouverture de session v6, commandes, délai de 5 s) et faux routeur de test
 
 **Fichiers :**
 - Créer : `src/main/routeros/client.ts`, `src/main/routeros/testing/fake-router.ts`
@@ -577,7 +577,7 @@ test('coupure : commandes en cours rejetées, close émis une fois', async () =>
 
 ---
 
-### Tâche 8 : connexion suivie par routeur (file de requêtes, reconnexion 5 s / 15 s / 60 s, contrôle de santé)
+### Task 8: connexion suivie par routeur (file de requêtes, reconnexion 5 s / 15 s / 60 s, contrôle de santé)
 
 **Fichiers :**
 - Créer : `src/main/routers/router-connection.ts`, `src/main/routers/testing/fake-session.ts`
@@ -634,7 +634,7 @@ test('stop annule les tentatives', async () => {
 
 ---
 
-### Tâche 9 : service Routeurs (enregistrement chiffré, test de connexion, audit, canaux IPC)
+### Task 9: service Routeurs (enregistrement chiffré, test de connexion, audit, canaux IPC)
 
 **Fichiers :**
 - Créer : `src/main/secrets/secret-box.ts`, `src/main/secrets/testing.ts`, `src/main/routers/router-repository.ts`, `src/main/routers/router-service.ts`
@@ -723,7 +723,7 @@ test('RouterInputSchema', () => {
 
 ---
 
-### Tâche 10 : écrans Routeurs (Réglages, sélecteur et état en haut, tableau de bord)
+### Task 10: écrans Routeurs (Réglages, sélecteur et état en haut, tableau de bord)
 
 **Fichiers :**
 - Créer : `scripts/fake-router.ts`, `src/renderer/src/hooks/useRouters.ts`, `src/renderer/src/hooks/useRouterStatuses.ts`, `src/renderer/src/shell/RouterPicker.tsx`, `src/renderer/src/components/StatusBadge.tsx`, `src/renderer/src/pages/settings/RoutersTab.tsx`, `src/renderer/src/pages/settings/RouterDialog.tsx`, `src/renderer/src/components/ConfirmDialog.tsx`
@@ -754,7 +754,7 @@ Parcours attendu : Réglages › Routeurs › « Ajouter un routeur » : Nom `Te
 
 ---
 
-### Tâche 11 : vérification finale du lot 1 (version compilée, mesures, guide)
+### Task 11: vérification finale du lot 1 (version compilée, mesures, guide)
 
 **Fichiers :**
 - Créer : `README.md`
