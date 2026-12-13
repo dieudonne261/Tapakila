@@ -1,15 +1,15 @@
-import { Body1, makeStyles, Tab, TabList, Title2, tokens } from '@fluentui/react-components'
+import { makeStyles, Tab, TabList, Title2, tokens } from '@fluentui/react-components'
 import { useState } from 'react'
 import { t } from '../../../../shared/i18n'
 import { AccountTab } from './AccountTab'
 import { AppearanceTab } from './AppearanceTab'
+import { RoutersTab } from './RoutersTab'
 
 type SettingsTab = 'routers' | 'appearance' | 'account'
 
 const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL },
-  panel: { paddingTop: tokens.spacingVerticalS },
-  note: { color: tokens.colorNeutralForeground2 }
+  panel: { paddingTop: tokens.spacingVerticalS }
 })
 
 export function SettingsPage() {
@@ -26,7 +26,7 @@ export function SettingsPage() {
       <div className={styles.panel} role="tabpanel">
         {tab === 'appearance' ? <AppearanceTab /> : null}
         {tab === 'account' ? <AccountTab /> : null}
-        {tab === 'routers' ? <Body1 className={styles.note}>{t('placeholder.comingSoon')}</Body1> : null}
+        {tab === 'routers' ? <RoutersTab /> : null}
       </div>
     </div>
   )

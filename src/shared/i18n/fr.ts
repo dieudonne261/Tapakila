@@ -4,6 +4,9 @@ export const fr = {
   app: {
     name: 'MikroDede'
   },
+  common: {
+    cancel: 'Annuler'
+  },
   shell: {
     menu: 'Menu',
     lock: 'Verrouiller'
@@ -46,6 +49,68 @@ export const fr = {
       businessNameInvalid: 'Entre 1 et 60 caractères.'
     },
     saved: 'Réglage enregistré'
+  },
+  routers: {
+    add: 'Ajouter un routeur',
+    empty: 'Aucun routeur. Ajoutez votre premier MikroTik.',
+    columns: {
+      name: 'Nom',
+      address: 'Adresse',
+      username: 'Utilisateur',
+      currency: 'Devise',
+      state: 'État',
+      actions: 'Actions'
+    },
+    ssl: 'SSL',
+    edit: 'Modifier',
+    remove: 'Supprimer',
+    removeTitle: 'Supprimer le routeur',
+    removeMessage: "Supprimer « {name} » de MikroDede ? Le routeur lui-même n'est pas modifié.",
+    saved: 'Routeur enregistré',
+    removed: 'Routeur supprimé',
+    dialog: {
+      addTitle: 'Ajouter un routeur',
+      editTitle: 'Modifier le routeur',
+      name: 'Nom',
+      host: 'Adresse IP',
+      port: 'Port API',
+      tls: 'Connexion chiffrée (SSL)',
+      username: 'Utilisateur',
+      password: 'Mot de passe',
+      passwordHint: "Laissez vide si l'utilisateur n'a pas de mot de passe.",
+      changePassword: 'Changer le mot de passe',
+      hotspotName: 'Nom du hotspot',
+      currency: 'Devise',
+      test: 'Tester la connexion',
+      testing: 'Test en cours…',
+      testOk: 'Connecté à {identity} — RouterOS {version}, {board}',
+      save: 'Enregistrer',
+      shortcut: 'Enregistrer (Ctrl+Entrée)'
+    },
+    rules: {
+      name: 'Entre 1 et 40 caractères.',
+      host: "Adresse IP ou nom d'hôte, sans espace.",
+      port: 'Nombre entre 1 et 65535.',
+      username: 'Entre 1 et 64 caractères.',
+      password: '128 caractères au plus.',
+      hotspotName: '40 caractères au plus.',
+      currency: 'Entre 1 et 8 caractères.'
+    },
+    status: {
+      online: 'En ligne',
+      connecting: 'Connexion…',
+      offline: 'Hors ligne'
+    },
+    picker: 'Routeur',
+    lastSeen: 'Dernière réponse : {when}',
+    lastSeenLabel: 'Dernière réponse',
+    never: 'jamais',
+    secondsAgo: 'il y a {n} s',
+    minutesAgo: 'il y a {n} min',
+    hoursAgo: 'il y a {n} h',
+    identity: 'Identité',
+    version: 'RouterOS',
+    reconnect: 'Reconnecter'
   },
   nav: {
     dashboard: 'Tableau de bord',

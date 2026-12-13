@@ -8,6 +8,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { COMING_IN_LOT, NavMenu, type PageId } from './NavMenu'
+import { RouterPicker } from './RouterPicker'
 import { TitleBar } from './TitleBar'
 
 const useStyles = makeStyles({
@@ -31,8 +32,8 @@ const useStyles = makeStyles({
   }
 })
 
-function renderPage(page: PageId): ReactNode {
-  if (page === 'dashboard') return <DashboardPage />
+function renderPage(page: PageId, onNavigate: (page: PageId) => void): ReactNode {
+  if (page === 'dashboard') return <DashboardPage onAddRouter={() => onNavigate('settings')} />
   const lot = COMING_IN_LOT[page]
   if (lot !== undefined) return <PlaceholderPage titleKey={`nav.${page}`} lot={lot} />
   return <SettingsPage />
@@ -54,6 +55,7 @@ export function AppShell(props: { page: PageId; onNavigate: (page: PageId) => vo
             onClick={() => setNavOpen((open) => !open)}
           />
         }
+        middle={<RouterPicker onAddRouter={() => props.onNavigate('settings')} />}
         end={
           <Tooltip content={t('shell.lock')} relationship="label">
             <Button
@@ -68,7 +70,7 @@ export function AppShell(props: { page: PageId; onNavigate: (page: PageId) => vo
       <div className={styles.nav}>
         <NavMenu page={props.page} open={navOpen} onNavigate={props.onNavigate} />
       </div>
-      <main className={styles.content}>{renderPage(props.page)}</main>
+      <main className={styles.content}>{renderPage(props.page, props.onNavigate)}</main>
     </div>
   )
 }
