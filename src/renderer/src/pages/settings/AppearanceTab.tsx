@@ -1,22 +1,16 @@
-import {
-  Field,
-  Input,
-  makeStyles,
-  Switch,
-  Toast,
-  ToastTitle,
-  tokens,
-  useToastController
-} from '@fluentui/react-components'
+import { Field, Input, makeStyles, Switch, Toast, ToastTitle, useToastController } from '@fluentui/react-components'
+import { Building24Regular, WindowBrush24Regular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 import type { AppInfo, UiSettings } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { SettingsPatchSchema } from '../../../../shared/schemas'
 import { api } from '../../api'
+import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
+import { publishBusinessName } from '../../hooks/useIdentity'
 import { TOASTER_ID } from '../../toaster'
 
 const useStyles = makeStyles({
-  root: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXL, maxWidth: '480px' }
+  name: { width: '280px' }
 })
 
 export function AppearanceTab() {
@@ -54,6 +48,7 @@ export function AppearanceTab() {
     }
     setSettings(res.value)
     setBusinessName(res.value.businessName)
+    publishBusinessName(res.value.businessName)
     notify(t('settings.saved'), 'success')
   }
 
@@ -75,31 +70,48 @@ export function AppearanceTab() {
   if (!info || !settings) return null
 
   return (
-    <div className={styles.root}>
-      <Field hint={info.micaSupported ? undefined : t('settings.appearance.micaUnavailable')}>
-        <Switch
-          label={t('settings.appearance.mica')}
-          checked={settings.mica && info.micaSupported}
-          disabled={!info.micaSupported}
-          onChange={(_e, data) => void save({ mica: data.checked })}
-        />
-      </Field>
-      <Field
-        label={t('settings.appearance.businessName')}
-        hint={t('settings.appearance.businessNameHint')}
-        validationState={nameError ? 'error' : 'none'}
-        validationMessage={nameError ?? undefined}
-      >
-        <Input
-          value={businessName}
-          maxLength={60}
-          onChange={(_e, data) => setBusinessName(data.value)}
-          onBlur={saveBusinessName}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') e.currentTarget.blur()
-          }}
-        />
-      </Field>
-    </div>
+    <SettingsGroup>
+      <SettingsCard
+        icon={<WindowBrush24Regular />}
+        title={t('settings.appearance.mica')}
+        description={t(
+          info.micaSupported ? 'settings.appearance.micaDescription' : 'settings.appearance.micaUnavailable'
+        )}
+        control={
+          <Switch
+            aria-label={t('settings.appearance.mica')}
+            // Comme Paramètres : l'état écrit à gauche de l'interrupteur.
+            label={t(settings.mica && info.micaSupported ? 'common.on' : 'common.off')}
+            labelPosition="before"
+            checked={settings.mica && info.micaSupported}
+            disabled={!info.micaSupported}
+            onChange={(_e, data) => void save({ mica: data.checked })}
+          />
+        }
+      />
+      <SettingsCard
+        icon={<Building24Regular />}
+        title={t('settings.appearance.businessName')}
+        description={t('settings.appearance.businessNameHint')}
+        control={
+          <Field
+            className={styles.name}
+            validationState={nameError ? 'error' : 'none'}
+            validationMessage={nameError ?? undefined}
+          >
+            <Input
+              aria-label={t('settings.appearance.businessName')}
+              value={businessName}
+              maxLength={60}
+              onChange={(_e, data) => setBusinessName(data.value)}
+              onBlur={saveBusinessName}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') e.currentTarget.blur()
+              }}
+            />
+          </Field>
+        }
+      />
+    </SettingsGroup>
   )
 }

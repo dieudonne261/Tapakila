@@ -16,3 +16,33 @@ body,
 .no-drag {
   -webkit-app-region: no-drag;
 }
+
+/* Barres de défilement fines et arrondies, comme dans Windows 11. */
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--win-scrollbar);
+  background-clip: padding-box;
+  border: 4px solid transparent;
+  border-radius: 6px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  border-width: 3px;
+}
+
+/* Cahier des charges : texte de 14 px au moins, y compris les aides et messages sous les champs. */
+/* Classe doublée : passe devant les styles de Fluent, injectés après ce fichier. */
+.fui-Field__hint.fui-Field__hint,
+.fui-Field__validationMessage.fui-Field__validationMessage {
+  font-size: 14px;
+  line-height: 20px;
+}

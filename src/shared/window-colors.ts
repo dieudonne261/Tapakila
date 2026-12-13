@@ -1,3 +1,6 @@
+/** Hauteur de la barre de titre (48 px : barre qui porte des contrôles, comme le Microsoft Store). */
+export const TITLE_BAR_HEIGHT = 48
+
 export interface WindowColors {
   /** Fond de la zone des boutons natifs (titleBarOverlay.color). */
   overlay: string

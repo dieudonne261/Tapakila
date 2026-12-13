@@ -1,12 +1,30 @@
-import { Button, Field, Input, makeStyles, Subtitle2, Toast, ToastTitle, tokens, useToastController } from '@fluentui/react-components'
+import {
+  Button,
+  Field,
+  Input,
+  makeStyles,
+  Toast,
+  ToastTitle,
+  tokens,
+  useToastController
+} from '@fluentui/react-components'
+import { Password24Regular } from '@fluentui/react-icons'
 import { useState, type FormEvent } from 'react'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { ChangePasswordSchema } from '../../../../shared/schemas'
 import { api } from '../../api'
+import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
 import { TOASTER_ID } from '../../toaster'
 
 const useStyles = makeStyles({
-  form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL, maxWidth: '400px' },
+  // Aligné sous le titre de la carte (icône 20 px + espace de 16 px).
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalL,
+    maxWidth: '400px',
+    paddingLeft: '36px'
+  },
   actions: { display: 'flex', justifyContent: 'flex-end' }
 })
 
@@ -17,7 +35,11 @@ export function AccountTab() {
   const styles = useStyles()
   const { dispatchToast } = useToastController(TOASTER_ID)
   const [values, setValues] = useState(EMPTY)
-  const [touched, setTouched] = useState<Record<FieldName, boolean>>({ current: false, next: false, confirm: false })
+  const [touched, setTouched] = useState<Record<FieldName, boolean>>({
+    current: false,
+    next: false,
+    confirm: false
+  })
   const [currentError, setCurrentError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -44,7 +66,10 @@ export function AccountTab() {
     setTouched({ current: true, next: true, confirm: true })
     if (errors.current || errors.next || errors.confirm) return
     setBusy(true)
-    const res = await api.auth.changePassword({ current: values.current, next: values.next })
+    const res = await api.auth.changePassword({
+      current: values.current,
+      next: values.next
+    })
     setBusy(false)
     if (res.ok) {
       setValues(EMPTY)
@@ -68,22 +93,29 @@ export function AccountTab() {
   }
 
   return (
-    <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
-      <Subtitle2 as="h2">{t('auth.changeTitle')}</Subtitle2>
-      <Field label={t('auth.currentPassword')} required validationMessage={shown('current')}>
-        <Input {...field('current')} />
-      </Field>
-      <Field label={t('auth.newPassword')} required validationMessage={shown('next')}>
-        <Input {...field('next')} />
-      </Field>
-      <Field label={t('auth.confirmNew')} required validationMessage={shown('confirm')}>
-        <Input {...field('confirm')} />
-      </Field>
-      <div className={styles.actions}>
-        <Button appearance="primary" type="submit" disabled={busy}>
-          {t('auth.save')}
-        </Button>
-      </div>
-    </form>
+    <SettingsGroup>
+      <SettingsCard
+        icon={<Password24Regular />}
+        title={t('auth.changeTitle')}
+        description={t('auth.changeDescription')}
+      >
+        <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
+          <Field label={t('auth.currentPassword')} required validationMessage={shown('current')}>
+            <Input {...field('current')} />
+          </Field>
+          <Field label={t('auth.newPassword')} required validationMessage={shown('next')}>
+            <Input {...field('next')} />
+          </Field>
+          <Field label={t('auth.confirmNew')} required validationMessage={shown('confirm')}>
+            <Input {...field('confirm')} />
+          </Field>
+          <div className={styles.actions}>
+            <Button appearance="primary" type="submit" disabled={busy}>
+              {t('auth.save')}
+            </Button>
+          </div>
+        </form>
+      </SettingsCard>
+    </SettingsGroup>
   )
 }

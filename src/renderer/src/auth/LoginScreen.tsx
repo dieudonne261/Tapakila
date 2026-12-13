@@ -1,14 +1,45 @@
-import { Body1, Button, Field, Input, makeStyles, Title2, tokens } from '@fluentui/react-components'
+import { Body1, Button, Field, Input, makeStyles, tokens } from '@fluentui/react-components'
+import { ArrowRight20Regular } from '@fluentui/react-icons'
 import { useEffect, useState, type FormEvent } from 'react'
 import type { AuthState } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { api } from '../api'
+import { BrandMark } from '../components/BrandMark'
+import { win } from '../win11'
 import { AuthLayout } from './AuthLayout'
 
 const useStyles = makeStyles({
-  form: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL },
-  manager: { color: tokens.colorNeutralForeground2 },
-  actions: { display: 'flex', justifyContent: 'flex-end', paddingTop: tokens.spacingVerticalS }
+  // Comme l'ouverture de session Windows : logo dans un disque, nom, puis le mot de passe avec la flèche.
+  form: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'center',
+    textAlign: 'center'
+  },
+  avatar: {
+    display: 'grid',
+    placeItems: 'center',
+    width: '128px',
+    height: '128px',
+    borderRadius: '50%',
+    backgroundColor: win.card,
+    border: `1px solid ${win.cardStroke}`,
+    boxSizing: 'border-box',
+    marginBottom: tokens.spacingVerticalXL
+  },
+  name: {
+    margin: 0,
+    fontFamily: win.fontDisplay,
+    fontSize: tokens.fontSizeHero700,
+    lineHeight: tokens.lineHeightHero700,
+    fontWeight: tokens.fontWeightSemibold
+  },
+  manager: { color: win.textSecondary },
+  field: {
+    width: '320px',
+    marginTop: tokens.spacingVerticalXXL,
+    textAlign: 'left'
+  }
 })
 
 export function LoginScreen(props: { state: AuthState; onUnlocked: (state: AuthState) => void }) {
@@ -18,7 +49,9 @@ export function LoginScreen(props: { state: AuthState; onUnlocked: (state: AuthS
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   // Fin du blocage après trop d'essais (horloge locale), 0 si aucun blocage.
-  const [blockedUntil, setBlockedUntil] = useState(() => (props.state.retryAfterMs > 0 ? Date.now() + props.state.retryAfterMs : 0))
+  const [blockedUntil, setBlockedUntil] = useState(() =>
+    props.state.retryAfterMs > 0 ? Date.now() + props.state.retryAfterMs : 0
+  )
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -79,12 +112,28 @@ export function LoginScreen(props: { state: AuthState; onUnlocked: (state: AuthS
   return (
     <AuthLayout>
       <form className={styles.form} onSubmit={(e) => void submit(e)} noValidate>
-        <Title2 as="h1">{businessName || t('app.name')}</Title2>
+        <span className={styles.avatar} aria-hidden>
+          <BrandMark height={48} />
+        </span>
+        <h1 className={styles.name}>{businessName || t('app.name')}</h1>
         {props.state.managerName ? (
           <Body1 className={styles.manager}>{t('auth.manager', { name: props.state.managerName })}</Body1>
         ) : null}
-        <Field label={t('auth.password')} validationMessage={message ?? undefined}>
+        <Field className={styles.field} validationMessage={message ?? undefined}>
           <Input
+            aria-label={t('auth.password')}
+            placeholder={t('auth.password')}
+            contentAfter={
+              <Button
+                type="submit"
+                appearance="transparent"
+                size="small"
+                icon={<ArrowRight20Regular />}
+                aria-label={t('auth.login')}
+                title={t('auth.login')}
+                disabled={busy || secondsLeft > 0}
+              />
+            }
             type="password"
             value={password}
             maxLength={128}
@@ -95,11 +144,6 @@ export function LoginScreen(props: { state: AuthState; onUnlocked: (state: AuthS
             }}
           />
         </Field>
-        <div className={styles.actions}>
-          <Button appearance="primary" type="submit" disabled={busy || secondsLeft > 0}>
-            {t('auth.login')}
-          </Button>
-        </div>
       </form>
     </AuthLayout>
   )

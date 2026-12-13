@@ -12,32 +12,55 @@ import {
   makeStyles,
   TableCellLayout,
   Toast,
+  Tooltip,
   ToastTitle,
   tokens,
   useToastController,
   type TableColumnDefinition
 } from '@fluentui/react-components'
-import { Add20Regular, Delete20Regular, Edit20Regular } from '@fluentui/react-icons'
+import { Add20Regular, Delete20Regular, Edit20Regular, Router24Regular } from '@fluentui/react-icons'
 import { useMemo, useState } from 'react'
 import type { ConnState, RouterStatus, RouterView } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { StatusBadge } from '../../components/StatusBadge'
+import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
+import { StatusText } from '../../components/StatusText'
 import { useRouters } from '../../hooks/useRouters'
 import { useRouterStatuses } from '../../hooks/useRouterStatuses'
 import { TOASTER_ID } from '../../toaster'
+import { win } from '../../win11'
 import { RouterDialog } from './RouterDialog'
 
 const useStyles = makeStyles({
-  root: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL },
-  toolbar: { display: 'flex', justifyContent: 'flex-end' },
-  empty: { display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: tokens.spacingVerticalM },
-  address: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS },
+  // Tableau posé dans une carte, comme les listes de Paramètres.
+  table: {
+    backgroundColor: win.card,
+    border: `1px solid ${win.cardStroke}`,
+    borderRadius: win.radiusControl,
+    padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`
+  },
+  empty: {
+    backgroundColor: win.card,
+    border: `1px solid ${win.cardStroke}`,
+    borderRadius: win.radiusControl,
+    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`,
+    color: win.textSecondary,
+    textAlign: 'center'
+  },
+  address: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalS
+  },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXS }
 })
 
-const STATE_ORDER: Record<ConnState, number> = { online: 0, connecting: 1, offline: 2 }
+const STATE_ORDER: Record<ConnState, number> = {
+  online: 0,
+  connecting: 1,
+  offline: 2
+}
 
 /** Ouvert : `null` = ajout, sinon le routeur à modifier. */
 type Editing = { router: RouterView | null } | null
@@ -110,64 +133,66 @@ export function RoutersTab() {
         compare: (a, b) =>
           STATE_ORDER[stateOf(a)?.state ?? 'connecting'] - STATE_ORDER[stateOf(b)?.state ?? 'connecting'],
         renderHeaderCell: () => t('routers.columns.state'),
-        renderCell: (r) => <StatusBadge status={stateOf(r)} />
+        renderCell: (r) => <StatusText status={stateOf(r)} />
       }),
       createTableColumn<RouterView>({
         columnId: 'actions',
         renderHeaderCell: () => t('routers.columns.actions'),
         renderCell: (r) => (
           <div className={styles.actions}>
-            <Button size="small" icon={<Edit20Regular />} onClick={() => setEditing({ router: r })}>
-              {t('routers.edit')}
-            </Button>
-            <Button size="small" icon={<Delete20Regular />} onClick={() => setToDelete(r)}>
-              {t('routers.remove')}
-            </Button>
+            <Tooltip content={t('routers.edit')} relationship="label">
+              <Button appearance="subtle" icon={<Edit20Regular />} onClick={() => setEditing({ router: r })} />
+            </Tooltip>
+            <Tooltip content={t('routers.remove')} relationship="label">
+              <Button appearance="subtle" icon={<Delete20Regular />} onClick={() => setToDelete(r)} />
+            </Tooltip>
           </div>
         )
       })
     ]
   }, [statuses, styles.address, styles.actions])
 
-  const addButton = (
-    <Button appearance="primary" icon={<Add20Regular />} onClick={() => setEditing({ router: null })}>
-      {t('routers.add')}
-    </Button>
-  )
-
   return (
-    <div className={styles.root}>
-      {routers.length === 0 ? (
-        <div className={styles.empty}>
-          <Body1>{t('routers.empty')}</Body1>
-          {addButton}
-        </div>
-      ) : (
-        <>
-          <div className={styles.toolbar}>{addButton}</div>
-          <DataGrid
-            items={routers}
-            columns={columns}
-            sortable
-            getRowId={(r: RouterView) => r.id}
-            focusMode="composite"
-            aria-label={t('settings.tabs.routers')}
-          >
-            <DataGridHeader>
-              <DataGridRow>
-                {({ renderHeaderCell }) => <DataGridHeaderCell>{renderHeaderCell()}</DataGridHeaderCell>}
-              </DataGridRow>
-            </DataGridHeader>
-            <DataGridBody<RouterView>>
-              {({ item, rowId }) => (
-                <DataGridRow<RouterView> key={rowId}>
-                  {({ renderCell }) => <DataGridCell>{renderCell(item)}</DataGridCell>}
+    <>
+      <SettingsGroup>
+        <SettingsCard
+          icon={<Router24Regular />}
+          title={t('routers.listTitle')}
+          description={t('routers.listDescription')}
+          control={
+            <Button appearance="primary" icon={<Add20Regular />} onClick={() => setEditing({ router: null })}>
+              {t('routers.add')}
+            </Button>
+          }
+        />
+        {routers.length === 0 ? (
+          <Body1 className={styles.empty}>{t('routers.empty')}</Body1>
+        ) : (
+          <div className={styles.table}>
+            <DataGrid
+              items={routers}
+              columns={columns}
+              sortable
+              getRowId={(r: RouterView) => r.id}
+              focusMode="composite"
+              aria-label={t('routers.listTitle')}
+            >
+              <DataGridHeader>
+                <DataGridRow>
+                  {({ renderHeaderCell }) => <DataGridHeaderCell>{renderHeaderCell()}</DataGridHeaderCell>}
                 </DataGridRow>
-              )}
-            </DataGridBody>
-          </DataGrid>
-        </>
-      )}
+              </DataGridHeader>
+              <DataGridBody<RouterView>>
+                {({ item, rowId }) => (
+                  <DataGridRow<RouterView> key={rowId}>
+                    {({ renderCell }) => <DataGridCell>{renderCell(item)}</DataGridCell>}
+                  </DataGridRow>
+                )}
+              </DataGridBody>
+            </DataGrid>
+          </div>
+        )}
+      </SettingsGroup>
 
       {editing ? (
         <RouterDialog
@@ -188,6 +213,6 @@ export function RoutersTab() {
         onConfirm={() => (toDelete ? remove(toDelete) : undefined)}
         onCancel={() => setToDelete(null)}
       />
-    </div>
+    </>
   )
 }

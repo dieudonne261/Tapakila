@@ -5,10 +5,15 @@ export const fr = {
     name: 'MikroDede'
   },
   common: {
-    cancel: 'Annuler'
+    cancel: 'Annuler',
+    breadcrumb: "Fil d'Ariane",
+    on: 'Activé',
+    off: 'Désactivé'
   },
   shell: {
     menu: 'Menu',
+    openMenu: 'Afficher le menu',
+    closeMenu: 'Masquer le menu',
     lock: 'Verrouiller'
   },
   placeholder: {
@@ -29,6 +34,7 @@ export const fr = {
     manager: 'Gérant : {name}',
     login: 'Se connecter',
     changeTitle: 'Changer le mot de passe',
+    changeDescription: "Protège l'accès à MikroDede sur ce PC.",
     currentPassword: 'Mot de passe actuel',
     newPassword: 'Nouveau mot de passe',
     confirmNew: 'Confirmation du nouveau mot de passe',
@@ -43,14 +49,23 @@ export const fr = {
     },
     appearance: {
       mica: 'Effet Mica (Windows 11)',
-      micaUnavailable: 'Disponible sous Windows 11 uniquement',
+      micaDescription: 'Laisse transparaître la couleur du bureau dans la fenêtre.',
+      micaUnavailable: 'Disponible sous Windows 11 uniquement.',
       businessName: "Nom de l'entreprise",
-      businessNameHint: "Affiché sur l'écran de connexion.",
+      businessNameHint: "Affiché dans le menu et sur l'écran de connexion.",
       businessNameInvalid: 'Entre 1 et 60 caractères.'
     },
-    saved: 'Réglage enregistré'
+    saved: 'Réglage enregistré',
+    home: {
+      routers: 'Ajouter, modifier et surveiller vos MikroTik',
+      appearance: "Effet Mica et nom de l'entreprise",
+      account: 'Mot de passe du gérant'
+    }
   },
   routers: {
+    listTitle: 'Vos routeurs',
+    listDescription: 'MikroDede garde une connexion ouverte avec chacun et se reconnecte seul.',
+    summary: '{online} en ligne sur {total}',
     add: 'Ajouter un routeur',
     empty: 'Aucun routeur. Ajoutez votre premier MikroTik.',
     columns: {
@@ -133,12 +148,10 @@ export const fr = {
     TOO_MANY_ATTEMPTS: "Trop d'essais. Réessayez dans {seconds} s.",
     NOT_FOUND: 'Élément introuvable.',
     DUPLICATE_NAME: 'Un routeur porte déjà ce nom.',
-    ROUTER_UNREACHABLE:
-      "Routeur injoignable : vérifiez l'adresse IP, le port et que le service API est activé.",
+    ROUTER_UNREACHABLE: "Routeur injoignable : vérifiez l'adresse IP, le port et que le service API est activé.",
     ROUTER_TIMEOUT: 'Le routeur ne répond pas (délai de 5 s dépassé).',
     ROUTER_AUTH_FAILED: 'Utilisateur ou mot de passe du routeur refusé.',
-    ROUTER_TLS_FAILED:
-      "Connexion SSL impossible : vérifiez qu'un certificat est installé pour api-ssl sur le routeur.",
+    ROUTER_TLS_FAILED: "Connexion SSL impossible : vérifiez qu'un certificat est installé pour api-ssl sur le routeur.",
     ROUTER_TRAP: 'Le routeur a refusé la commande : {detail}',
     ROUTER_OFFLINE: 'Routeur hors ligne.',
     INTERNAL: 'Erreur interne. Consultez le journal.'

@@ -1,19 +1,32 @@
-import { Caption1, Dropdown, Link, makeStyles, Option, tokens } from '@fluentui/react-components'
+import { Body1, Button, Dropdown, makeStyles, Option, tokens } from '@fluentui/react-components'
+import { Add20Regular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 import { t } from '../../../shared/i18n'
-import { StatusBadge } from '../components/StatusBadge'
+import { StatusText } from '../components/StatusText'
 import { useNow } from '../hooks/useNow'
 import { useRouters } from '../hooks/useRouters'
 import { useRouterStatuses } from '../hooks/useRouterStatuses'
 import { lastSeenText, pickRouter } from '../routers/router-form'
+import { win } from '../win11'
 
 const STORAGE_KEY = 'mikrodede.selectedRouter'
 
 const useStyles = makeStyles({
-  root: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, minWidth: 0 },
-  dropdown: { minWidth: '180px', maxWidth: '260px' },
-  option: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacingHorizontalM, width: '100%' },
-  lastSeen: { color: tokens.colorNeutralForeground2, whiteSpace: 'nowrap' }
+  root: {
+    display: 'flex',
+    alignItems: 'center',
+    gap: tokens.spacingHorizontalM,
+    minWidth: 0
+  },
+  dropdown: { minWidth: '200px', maxWidth: '260px' },
+  option: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: tokens.spacingHorizontalL,
+    width: '100%'
+  },
+  lastSeen: { color: win.textSecondary, whiteSpace: 'nowrap' }
 })
 
 function readSaved(): number | null {
@@ -22,7 +35,7 @@ function readSaved(): number | null {
   return Number.isInteger(id) ? id : null
 }
 
-/** Sélecteur du routeur courant (barre du haut), avec son état et sa dernière réponse. */
+/** Sélecteur du routeur courant, au centre de la barre de titre, avec son état et sa dernière réponse. */
 export function RouterPicker(props: { onAddRouter: () => void }) {
   const styles = useStyles()
   const { routers } = useRouters()
@@ -41,9 +54,9 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
 
   if (routers.length === 0) {
     return (
-      <Link className="no-drag" onClick={props.onAddRouter}>
+      <Button className="no-drag" appearance="subtle" icon={<Add20Regular />} onClick={props.onAddRouter}>
         {t('routers.add')}
-      </Link>
+      </Button>
     )
   }
 
@@ -53,7 +66,6 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
     <div className={`${styles.root} no-drag`}>
       <Dropdown
         className={styles.dropdown}
-        size="small"
         aria-label={t('routers.picker')}
         value={router?.name ?? ''}
         selectedOptions={selected === null ? [] : [String(selected)]}
@@ -67,15 +79,13 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
           <Option key={r.id} value={String(r.id)} text={r.name}>
             <span className={styles.option}>
               {r.name}
-              <StatusBadge status={statuses.get(r.id)} />
+              <StatusText status={statuses.get(r.id)} />
             </span>
           </Option>
         ))}
       </Dropdown>
-      <StatusBadge status={status} />
-      <Caption1 className={styles.lastSeen}>
-        {t('routers.lastSeen', { when: lastSeenText(status?.lastSeenAt ?? null, now) })}
-      </Caption1>
+      <StatusText status={status} />
+      <Body1 className={styles.lastSeen}>{lastSeenText(status?.lastSeenAt ?? null, now)}</Body1>
     </div>
   )
 }
