@@ -1,10 +1,14 @@
-import { Hamburger, makeStyles, Text, tokens } from '@fluentui/react-components'
+import { Button, Hamburger, makeStyles, tokens, Tooltip } from '@fluentui/react-components'
+import { LockClosed20Regular } from '@fluentui/react-icons'
 import { useState, type ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
+import { api } from '../api'
+import { useActivityPing } from '../hooks/useActivityPing'
 import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { COMING_IN_LOT, NavMenu, type PageId } from './NavMenu'
+import { TitleBar } from './TitleBar'
 
 const useStyles = makeStyles({
   root: {
@@ -14,18 +18,7 @@ const useStyles = makeStyles({
     height: '100vh',
     color: tokens.colorNeutralForeground1
   },
-  titleBar: {
-    gridColumn: '1 / -1',
-    display: 'flex',
-    alignItems: 'center',
-    gap: tokens.spacingHorizontalS,
-    paddingLeft: tokens.spacingHorizontalXS,
-    height: '40px',
-    // Ne pas passer sous les boutons natifs réduire / agrandir / fermer.
-    width: 'env(titlebar-area-width, 100%)',
-    boxSizing: 'border-box'
-  },
-  appName: { fontWeight: tokens.fontWeightSemibold },
+  titleBar: { gridColumn: '1 / -1' },
   nav: { minHeight: 0, overflowY: 'auto', overflowX: 'hidden' },
   content: {
     minWidth: 0,
@@ -48,17 +41,30 @@ function renderPage(page: PageId): ReactNode {
 export function AppShell(props: { page: PageId; onNavigate: (page: PageId) => void }) {
   const styles = useStyles()
   const [navOpen, setNavOpen] = useState(true)
+  useActivityPing()
   return (
     <div className={styles.root}>
-      <header className={`${styles.titleBar} drag`}>
-        <Hamburger
-          className="no-drag"
-          aria-label={t('shell.menu')}
-          aria-expanded={navOpen}
-          onClick={() => setNavOpen((open) => !open)}
-        />
-        <Text className={styles.appName}>{t('app.name')}</Text>
-      </header>
+      <TitleBar
+        className={styles.titleBar}
+        start={
+          <Hamburger
+            className="no-drag"
+            aria-label={t('shell.menu')}
+            aria-expanded={navOpen}
+            onClick={() => setNavOpen((open) => !open)}
+          />
+        }
+        end={
+          <Tooltip content={t('shell.lock')} relationship="label">
+            <Button
+              className="no-drag"
+              appearance="subtle"
+              icon={<LockClosed20Regular />}
+              onClick={() => void api.auth.lock()}
+            />
+          </Tooltip>
+        }
+      />
       <div className={styles.nav}>
         <NavMenu page={props.page} open={navOpen} onNavigate={props.onNavigate} />
       </div>

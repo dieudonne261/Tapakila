@@ -12,6 +12,26 @@ export const fr = {
     comingInLot: 'Ce module arrive au lot {lot}.',
     comingSoon: 'À venir.'
   },
+  auth: {
+    setupTitle: 'Créer le compte gérant',
+    setupIntro: "Ce compte protège l'accès au logiciel. Gardez son mot de passe en lieu sûr.",
+    managerName: 'Nom du gérant',
+    password: 'Mot de passe',
+    confirm: 'Confirmation du mot de passe',
+    create: 'Créer le compte',
+    nameRule: 'Entre 1 et 60 caractères.',
+    passwordRule: 'Entre 8 et 128 caractères.',
+    passwordRequired: 'Saisissez le mot de passe.',
+    mismatch: 'Les deux mots de passe ne correspondent pas',
+    manager: 'Gérant : {name}',
+    login: 'Se connecter',
+    changeTitle: 'Changer le mot de passe',
+    currentPassword: 'Mot de passe actuel',
+    newPassword: 'Nouveau mot de passe',
+    confirmNew: 'Confirmation du nouveau mot de passe',
+    save: 'Enregistrer',
+    changed: 'Mot de passe modifié'
+  },
   settings: {
     tabs: {
       routers: 'Routeurs',

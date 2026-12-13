@@ -1,6 +1,9 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { z } from 'zod'
+import { AuditService } from '../audit/audit-service'
+import { AuthService } from '../auth/auth-service'
 import { AppError } from '../errors'
+import { migratedDb } from '../testing/db'
 import { fakeIpcMain, recordingLogger, TRUSTED } from '../testing/ipc'
 import { createIpcRegistry, type IpcRegistry } from './registry'
 
@@ -79,3 +82,29 @@ test('on : message sans réponse, bloqué si verrouillé ou non fiable', () => {
   ipc.send('x:ping')
   expect(handler).toHaveBeenCalledTimes(1)
 })
+
+test('les appels IPC ne prolongent pas la session', async () => {
+  const db = migratedDb()
+  const auth = new AuthService(db, new AuditService(db))
+  vi.useFakeTimers()
+  await auth.setup({ managerName: 'Dede', password: 'motdepasse1' })
+  const ipc2 = fakeIpcMain()
+  const reg2 = createIpcRegistry({
+    ipcMain: ipc2.ipcMain,
+    isUnlocked: () => auth.isUnlocked(),
+    isTrustedSender: (url) => url === TRUSTED,
+    logger
+  })
+  reg2.handle('x:prive', null, () => 1)
+  try {
+    for (let elapsed = 30_000; elapsed < 600_000; elapsed += 30_000) {
+      vi.advanceTimersByTime(30_000)
+      expect(await ipc2.call('x:prive')).toEqual({ ok: true, value: 1 })
+    }
+    vi.advanceTimersByTime(31_000)
+    expect(await ipc2.call('x:prive')).toEqual({ ok: false, code: 'LOCKED' })
+  } finally {
+    auth.lock()
+    vi.useRealTimers()
+  }
+}, 20_000)

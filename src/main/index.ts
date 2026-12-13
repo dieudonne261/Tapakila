@@ -1,8 +1,11 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, powerMonitor } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { EVENTS } from '../shared/channels'
+import { AuditService } from './audit/audit-service'
+import { AuthService } from './auth/auth-service'
 import { runDailyBackup } from './db/backup'
 import { migrate, openDatabase, type DB } from './db/database'
 import { MIGRATIONS } from './db/migrations'
@@ -79,11 +82,13 @@ function start(): void {
   hardenApp(trusted)
 
   const settings = new SettingsService(db)
+  const audit = new AuditService(db)
+  const auth = new AuthService(db, audit)
   let micaActive = settings.get().mica && micaSupported
 
   const registry = createIpcRegistry({
     ipcMain,
-    isUnlocked: () => true, // Remplacé par le compte gérant (tâche 5).
+    isUnlocked: () => auth.isUnlocked(),
     isTrustedSender: (url) => isTrustedSender(url, trusted),
     logger
   })
@@ -93,8 +98,14 @@ function start(): void {
     applyMica: (on) => {
       micaActive = on
       if (mainWindow) applyWindowLook(mainWindow, nativeTheme.shouldUseDarkColors, micaActive)
-    }
+    },
+    auth
   })
+
+  // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.
+  auth.on('locked', (state) => mainWindow?.webContents.send(EVENTS.authLocked, state))
+  powerMonitor.on('lock-screen', () => auth.lock())
+  powerMonitor.on('suspend', () => auth.lock())
 
   mainWindow = createMainWindow({
     micaActive,
