@@ -16,7 +16,11 @@ Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre
 npm install
 ```
 
-Les scripts d'installation d'Electron et d'esbuild sont déjà autorisés dans `package.json` (`allowScripts`) ; aucune autre étape n'est nécessaire.
+Les scripts d'installation d'Electron et d'esbuild sont autorisés dans `package.json` (`allowScripts`). Si `npm run dev` répond ensuite « Electron failed to install correctly » (cela s'est produit avec npm 11), terminez l'installation d'Electron à la main :
+
+```powershell
+node node_modules/electron/install.js
+```
 
 ## Commandes
 
