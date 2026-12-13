@@ -1,6 +1,16 @@
 import type { ErrorCode } from '../result'
 
 export const fr = {
+  app: {
+    name: 'MikroDede'
+  },
+  shell: {
+    menu: 'Menu',
+    lock: 'Verrouiller'
+  },
+  placeholder: {
+    comingInLot: 'Ce module arrive au lot {lot}.'
+  },
   nav: {
     dashboard: 'Tableau de bord',
     tickets: 'Tickets',

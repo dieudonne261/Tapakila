@@ -1,9 +1,10 @@
-import { FluentProvider, Title1, webLightTheme } from '@fluentui/react-components'
+import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { t } from '../../shared/i18n'
+import { App } from './App'
+import './global.css'
 
 createRoot(document.getElementById('root')!).render(
-  <FluentProvider theme={webLightTheme}>
-    <Title1>{t('nav.dashboard')}</Title1>
-  </FluentProvider>
+  <StrictMode>
+    <App />
+  </StrictMode>
 )
