@@ -1,4 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest'
+import type { ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import { AuditService } from '../audit/audit-service'
 import { AuthService } from '../auth/auth-service'
@@ -16,6 +17,8 @@ import { createIpcRegistry } from './registry'
 let ipc: ReturnType<typeof fakeIpcMain>
 let unlocked: boolean
 let applyMica: ReturnType<typeof vi.fn<(on: boolean) => void>>
+let applyTheme: ReturnType<typeof vi.fn<(theme: ThemeMode) => void>>
+let quit: ReturnType<typeof vi.fn<() => void>>
 
 function setup(micaSupported: boolean): void {
   const reg = createIpcRegistry({
@@ -27,7 +30,9 @@ function setup(micaSupported: boolean): void {
   registerIpc(reg, {
     appInfo: { version: '0.1.0', micaSupported },
     settings: new SettingsService(migratedDb()),
-    applyMica
+    applyMica,
+    applyTheme,
+    quit
   })
 }
 
@@ -35,17 +40,34 @@ beforeEach(() => {
   ipc = fakeIpcMain()
   unlocked = true
   applyMica = vi.fn<(on: boolean) => void>()
+  applyTheme = vi.fn<(theme: ThemeMode) => void>()
+  quit = vi.fn<() => void>()
 })
 
 test('settings:set enregistre puis applique Mica', async () => {
   setup(true)
   expect(await ipc.call(INVOKE.settingsSet, { mica: false, businessName: '  Cyber Dede ' })).toEqual({
     ok: true,
-    value: { mica: false, businessName: 'Cyber Dede' }
+    value: { mica: false, businessName: 'Cyber Dede', theme: 'system' }
   })
   expect(applyMica).toHaveBeenLastCalledWith(false)
   await ipc.call(INVOKE.settingsSet, { mica: true })
   expect(applyMica).toHaveBeenLastCalledWith(true)
+})
+
+test('settings:set enregistre puis applique le thème', async () => {
+  setup(true)
+  expect(await ipc.call(INVOKE.settingsSet, { theme: 'dark' })).toMatchObject({ ok: true, value: { theme: 'dark' } })
+  expect(applyTheme).toHaveBeenLastCalledWith('dark')
+  expect(await ipc.call(INVOKE.settingsSet, { theme: 'bleu' })).toMatchObject({ ok: false, code: 'INVALID_INPUT' })
+  expect(applyTheme).toHaveBeenCalledTimes(1)
+})
+
+test('app:quit ferme l’application, même session verrouillée', async () => {
+  setup(true)
+  unlocked = false
+  expect(await ipc.call(INVOKE.appQuit)).toEqual({ ok: true, value: undefined })
+  expect(quit).toHaveBeenCalledTimes(1)
 })
 
 test('Mica reste coupé si Windows ne le permet pas', async () => {
@@ -58,7 +80,10 @@ test('session verrouillée : infos et réglages lisibles, modification refusée'
   setup(true)
   unlocked = false
   expect(await ipc.call(INVOKE.appInfo)).toEqual({ ok: true, value: { version: '0.1.0', micaSupported: true } })
-  expect(await ipc.call(INVOKE.settingsGet)).toEqual({ ok: true, value: { mica: true, businessName: 'Dede Services' } })
+  expect(await ipc.call(INVOKE.settingsGet)).toEqual({
+    ok: true,
+    value: { mica: true, businessName: 'Dede Services', theme: 'system' }
+  })
   expect(await ipc.call(INVOKE.settingsSet, { mica: false })).toEqual({ ok: false, code: 'LOCKED' })
   expect(applyMica).not.toHaveBeenCalled()
 })
@@ -72,7 +97,14 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
     isTrustedSender: (url) => url === TRUSTED,
     logger: nullLogger
   })
-  registerIpc(reg, { appInfo: { version: '0.1.0', micaSupported: true }, settings: new SettingsService(db), applyMica, auth })
+  registerIpc(reg, {
+    appInfo: { version: '0.1.0', micaSupported: true },
+    settings: new SettingsService(db),
+    applyMica,
+    applyTheme,
+    quit,
+    auth
+  })
   vi.useFakeTimers()
   try {
     expect(await ipc.call(INVOKE.authState)).toMatchObject({ ok: true, value: { hasAccount: false } })
@@ -95,7 +127,10 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
       code: 'LOCKED'
     })
     expect(await ipc.call(INVOKE.authLogin, { password: 'faux' })).toEqual({ ok: false, code: 'BAD_PASSWORD' })
-    expect(await ipc.call(INVOKE.authLogin, { password: 'motdepasse1' })).toMatchObject({ ok: true, value: { unlocked: true } })
+    expect(await ipc.call(INVOKE.authLogin, { password: 'motdepasse1' })).toMatchObject({
+      ok: true,
+      value: { unlocked: true }
+    })
   } finally {
     auth.lock()
     vi.useRealTimers()
@@ -116,22 +151,56 @@ test('canaux des routeurs : privés, validés, sans mot de passe en sortie', asy
     isTrustedSender: (url) => url === TRUSTED,
     logger: nullLogger
   })
-  registerIpc(reg, { appInfo: { version: '0.1.0', micaSupported: true }, settings: new SettingsService(db), applyMica, routers })
-  const input = { name: 'Cyber 1', host: '192.168.88.1', port: 8728, useTls: false, username: 'admin', password: 'secret', hotspotName: '', currency: 'Ar' }
+  registerIpc(reg, {
+    appInfo: { version: '0.1.0', micaSupported: true },
+    settings: new SettingsService(db),
+    applyMica,
+    applyTheme,
+    quit,
+    routers
+  })
+  const input = {
+    name: 'Cyber 1',
+    host: '192.168.88.1',
+    port: 8728,
+    useTls: false,
+    username: 'admin',
+    password: 'secret',
+    hotspotName: '',
+    currency: 'Ar'
+  }
   try {
     const created = (await ipc.call(INVOKE.routersCreate, input)) as { ok: true; value: { id: number } }
     expect(created).toMatchObject({ ok: true, value: { name: 'Cyber 1' } })
     expect(JSON.stringify(await ipc.call(INVOKE.routersList))).not.toContain('secret')
-    expect(await ipc.call(INVOKE.routersCreate, { ...input, port: 0 })).toEqual({ ok: false, code: 'INVALID_INPUT', detail: 'port' })
-    expect(await ipc.call(INVOKE.routersCreate, { ...input, name: 'CYBER 1' })).toEqual({ ok: false, code: 'DUPLICATE_NAME' })
+    expect(await ipc.call(INVOKE.routersCreate, { ...input, port: 0 })).toEqual({
+      ok: false,
+      code: 'INVALID_INPUT',
+      detail: 'port'
+    })
+    expect(await ipc.call(INVOKE.routersCreate, { ...input, name: 'CYBER 1' })).toEqual({
+      ok: false,
+      code: 'DUPLICATE_NAME'
+    })
     await vi.waitFor(async () =>
       expect(await ipc.call(INVOKE.routersStatuses)).toMatchObject({ ok: true, value: [{ state: 'online' }] })
     )
-    expect(await ipc.call(INVOKE.routersTest, { id: created.value.id, host: '192.168.88.1', port: 8728, useTls: false, username: 'admin', password: null })).toEqual({
+    expect(
+      await ipc.call(INVOKE.routersTest, {
+        id: created.value.id,
+        host: '192.168.88.1',
+        port: 8728,
+        useTls: false,
+        username: 'admin',
+        password: null
+      })
+    ).toEqual({
       ok: true,
       value: { identity: 'R1', version: '6.49.18', board: 'hAP' }
     })
-    expect(await ipc.call(INVOKE.routersUpdate, { ...input, id: created.value.id, password: null, host: '10.0.0.2' })).toMatchObject({
+    expect(
+      await ipc.call(INVOKE.routersUpdate, { ...input, id: created.value.id, password: null, host: '10.0.0.2' })
+    ).toMatchObject({
       ok: true,
       value: { host: '10.0.0.2' }
     })

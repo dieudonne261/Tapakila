@@ -15,6 +15,7 @@ test('businessName est nettoyé et limité', () => {
   expect(SettingsPatchSchema.safeParse({ businessName: '' }).success).toBe(false)
   expect(SettingsPatchSchema.safeParse({ businessName: 'x'.repeat(61) }).success).toBe(false)
   expect(SettingsPatchSchema.safeParse({ theme: 'x' }).success).toBe(false)
+  for (const theme of ['system', 'light', 'dark']) expect(SettingsPatchSchema.parse({ theme })).toEqual({ theme })
   expect(SettingsPatchSchema.safeParse({ mica: 'oui' }).success).toBe(false)
 })
 

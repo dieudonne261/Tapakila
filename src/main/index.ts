@@ -106,12 +106,13 @@ function start(): void {
   const audit = new AuditService(db)
   const auth = new AuthService(db, audit)
   let micaActive = settings.get().mica && micaSupported
+  // Thème choisi (Système, Clair, Sombre) : fenêtre, boutons natifs et interface (prefers-color-scheme) le suivent.
+  nativeTheme.themeSource = settings.get().theme
   const routers = new RouterService({
     repo: new RouterRepository(db),
     secrets,
     audit,
-    open: (t) =>
-      openSession({ host: t.host, port: t.port, tls: t.useTls, username: t.username, password: t.password })
+    open: (t) => openSession({ host: t.host, port: t.port, tls: t.useTls, username: t.username, password: t.password })
   })
 
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
@@ -142,6 +143,11 @@ function start(): void {
       micaActive = on
       if (mainWindow) applyWindowLook(mainWindow, nativeTheme.shouldUseDarkColors, micaActive)
     },
+    // nativeTheme émet alors 'updated', qui remet la fenêtre au bon thème (plus bas).
+    applyTheme: (theme) => {
+      nativeTheme.themeSource = theme
+    },
+    quit: () => app.quit(),
     auth,
     routers
   })
@@ -156,7 +162,8 @@ function start(): void {
   // Journal : une ligne par changement (pas une par tentative de reconnexion).
   const lastLogged = new Map<number, string>()
   routers.on('status', (status) => {
-    const key = status.state === 'online' ? 'online' : status.state === 'offline' ? (status.lastError ?? 'offline') : null
+    const key =
+      status.state === 'online' ? 'online' : status.state === 'offline' ? (status.lastError ?? 'offline') : null
     if (key === null || lastLogged.get(status.id) === key) return
     if (key === 'online') {
       if (lastLogged.has(status.id)) logger.info('Routeur en ligne', { id: status.id })
@@ -179,7 +186,10 @@ function start(): void {
   })
   // Premier affichage seulement (un rechargement en développement ne compte pas).
   mainWindow.webContents.once('did-finish-load', () => {
-    logger.info('Démarrage', { ms: Math.round(performance.now()), depuisModule: Math.round(performance.now() - MODULE_LOADED_MS) })
+    logger.info('Démarrage', {
+      ms: Math.round(performance.now()),
+      depuisModule: Math.round(performance.now() - MODULE_LOADED_MS)
+    })
   })
   nativeTheme.on('updated', () => {
     if (mainWindow) applyWindowLook(mainWindow, nativeTheme.shouldUseDarkColors, micaActive)

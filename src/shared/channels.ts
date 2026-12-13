@@ -3,6 +3,7 @@
 /** Appels avec réponse (`ipcRenderer.invoke`). */
 export const INVOKE = {
   appInfo: 'app:info',
+  appQuit: 'app:quit',
   authState: 'auth:state',
   authSetup: 'auth:setup',
   authLogin: 'auth:login',

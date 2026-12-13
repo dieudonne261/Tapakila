@@ -1,4 +1,4 @@
-import type { AppInfo } from '../../shared/api'
+import type { AppInfo, ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import {
   ChangePasswordSchema,
@@ -20,6 +20,10 @@ export interface IpcDeps {
   settings: SettingsService
   /** Active ou coupe Mica sur la fenêtre (déjà combiné avec la prise en charge par Windows). */
   applyMica: (on: boolean) => void
+  /** Applique le thème à la fenêtre et à l'interface (nativeTheme.themeSource). */
+  applyTheme: (theme: ThemeMode) => void
+  /** Ferme l'application (menu Fichier › Quitter). */
+  quit: () => void
   auth?: AuthService
   routers?: RouterService
 }
@@ -27,11 +31,14 @@ export interface IpcDeps {
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
 export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   reg.handle(INVOKE.appInfo, null, () => deps.appInfo, { public: true })
+  // Public : quitter reste possible session verrouillée (comme Alt+F4).
+  reg.handle(INVOKE.appQuit, null, () => deps.quit(), { public: true })
   // Public : l'écran de connexion affiche le nom de l'entreprise.
   reg.handle(INVOKE.settingsGet, null, () => deps.settings.get(), { public: true })
   reg.handle(INVOKE.settingsSet, SettingsPatchSchema, (patch) => {
     const settings = deps.settings.set(patch)
     deps.applyMica(settings.mica && deps.appInfo.micaSupported)
+    if (patch.theme !== undefined) deps.applyTheme(settings.theme)
     return settings
   })
 

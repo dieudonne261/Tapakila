@@ -59,5 +59,6 @@ export const IdSchema = z.strictObject({ id })
 
 export const SettingsPatchSchema = z.strictObject({
   mica: z.boolean().optional(),
-  businessName: z.string().trim().min(1).max(60).optional()
+  businessName: z.string().trim().min(1).max(60).optional(),
+  theme: z.enum(['system', 'light', 'dark']).optional()
 })

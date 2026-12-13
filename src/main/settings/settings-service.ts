@@ -1,7 +1,13 @@
-import type { UiSettings } from '../../shared/api'
+import { THEME_MODES, type UiSettings } from '../../shared/api'
 import type { DB } from '../db/database'
 
-const DEFAULTS: UiSettings = { mica: true, businessName: 'Dede Services' }
+const DEFAULTS: UiSettings = { mica: true, businessName: 'Dede Services', theme: 'system' }
+
+/** Valeur enregistrée acceptable pour cette clé (même type que la valeur par défaut, thème connu). */
+function isValid(key: keyof UiSettings, value: unknown): boolean {
+  if (typeof value !== typeof DEFAULTS[key]) return false
+  return key !== 'theme' || (THEME_MODES as readonly unknown[]).includes(value)
+}
 
 function isKey(key: string): key is keyof UiSettings {
   return Object.hasOwn(DEFAULTS, key)
@@ -18,7 +24,7 @@ export class SettingsService {
       if (!isKey(row.key)) continue
       try {
         const value: unknown = JSON.parse(row.value)
-        if (typeof value === typeof DEFAULTS[row.key]) settings[row.key] = value
+        if (isValid(row.key, value)) settings[row.key] = value
       } catch {
         // Valeur illisible : on garde la valeur par défaut.
       }

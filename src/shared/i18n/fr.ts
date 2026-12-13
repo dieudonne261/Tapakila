@@ -12,9 +12,41 @@ export const fr = {
   },
   shell: {
     menu: 'Menu',
-    openMenu: 'Afficher le menu',
-    closeMenu: 'Masquer le menu',
-    lock: 'Verrouiller'
+    openMenu: 'Déplier le menu latéral',
+    closeMenu: 'Replier le menu latéral',
+    lock: 'Verrouiller',
+    navigation: 'Navigation principale',
+    statusBar: "Barre d'état",
+    showStatusBar: "Afficher la barre d'état",
+    hideStatusBar: "Masquer la barre d'état",
+    menus: {
+      file: 'Fichier',
+      view: 'Affichage',
+      go: 'Aller',
+      help: 'Aide',
+      quit: 'Quitter',
+      navExpanded: 'Menu latéral déplié',
+      theme: 'Thème',
+      about: 'À propos de MikroDede'
+    },
+    about: {
+      title: 'À propos de MikroDede',
+      version: 'Version {version}',
+      owner: 'Logiciel de gestion des hotspots MikroTik de Dede Services.',
+      close: 'Fermer'
+    },
+    status: {
+      noRouter: 'Aucun routeur',
+      routers: '{online} en ligne sur {total}',
+      manager: 'Gérant : {name}',
+      theme: 'Thème : {theme}',
+      version: 'MikroDede {version}'
+    }
+  },
+  theme: {
+    system: 'Système',
+    light: 'Clair',
+    dark: 'Sombre'
   },
   placeholder: {
     comingInLot: 'Ce module arrive au lot {lot}.',
@@ -48,6 +80,8 @@ export const fr = {
       account: 'Compte'
     },
     appearance: {
+      theme: 'Thème',
+      themeDescription: 'Couleurs de MikroDede ; « Système » suit le réglage de Windows.',
       mica: 'Effet Mica (Windows 11)',
       micaDescription: 'Laisse transparaître la couleur du bureau dans la fenêtre.',
       micaUnavailable: 'Disponible sous Windows 11 uniquement.',

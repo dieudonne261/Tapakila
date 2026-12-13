@@ -6,9 +6,14 @@ export interface AppInfo {
   micaSupported: boolean
 }
 
+/** Thème choisi dans Réglages › Apparence ; `system` suit le réglage de Windows. */
+export type ThemeMode = 'system' | 'light' | 'dark'
+export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark']
+
 export interface UiSettings {
   mica: boolean
   businessName: string
+  theme: ThemeMode
 }
 
 // Compte gérant (tâche 5)
@@ -91,6 +96,7 @@ export interface RouterView extends Omit<RouterInput, 'password'> {
 export interface MikroApi {
   app: {
     info(): Promise<Result<AppInfo>>
+    quit(): Promise<Result<void>>
   }
   auth: {
     state(): Promise<Result<AuthState>>

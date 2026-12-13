@@ -1,34 +1,39 @@
-import { Field, Input, makeStyles, Switch, Toast, ToastTitle, useToastController } from '@fluentui/react-components'
-import { Building24Regular, WindowBrush24Regular } from '@fluentui/react-icons'
+import {
+  Dropdown,
+  Field,
+  Input,
+  makeStyles,
+  Option,
+  Switch,
+  Toast,
+  ToastTitle,
+  useToastController
+} from '@fluentui/react-components'
+import { Building24Regular, DarkTheme20Regular, WindowBrush24Regular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
-import type { AppInfo, UiSettings } from '../../../../shared/api'
+import { THEME_MODES, type AppInfo, type ThemeMode, type UiSettings } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { SettingsPatchSchema } from '../../../../shared/schemas'
 import { api } from '../../api'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
-import { publishBusinessName } from '../../hooks/useIdentity'
+import { updateSettings, useUiSettings } from '../../hooks/useUiSettings'
 import { TOASTER_ID } from '../../toaster'
 
 const useStyles = makeStyles({
-  name: { width: '280px' }
+  control: { width: '280px' },
+  themeIcon: { fontSize: '24px' }
 })
 
 export function AppearanceTab() {
   const styles = useStyles()
   const { dispatchToast } = useToastController(TOASTER_ID)
+  const settings = useUiSettings()
   const [info, setInfo] = useState<AppInfo | null>(null)
-  const [settings, setSettings] = useState<UiSettings | null>(null)
-  const [businessName, setBusinessName] = useState('')
+  const [businessName, setBusinessName] = useState<string | null>(null)
   const [nameError, setNameError] = useState<string | null>(null)
 
   useEffect(() => {
-    void Promise.all([api.app.info(), api.settings.get()]).then(([i, s]) => {
-      if (i.ok) setInfo(i.value)
-      if (s.ok) {
-        setSettings(s.value)
-        setBusinessName(s.value.businessName)
-      }
-    })
+    void api.app.info().then((res) => res.ok && setInfo(res.value))
   }, [])
 
   function notify(title: string, intent: 'success' | 'error'): void {
@@ -41,19 +46,17 @@ export function AppearanceTab() {
   }
 
   async function save(patch: Partial<UiSettings>): Promise<void> {
-    const res = await api.settings.set(patch)
+    const res = await updateSettings(patch)
     if (!res.ok) {
       notify(errorMessage(res.code, res.detail), 'error')
       return
     }
-    setSettings(res.value)
-    setBusinessName(res.value.businessName)
-    publishBusinessName(res.value.businessName)
+    setBusinessName(null)
     notify(t('settings.saved'), 'success')
   }
 
   function saveBusinessName(): void {
-    if (!settings) return
+    if (!settings || businessName === null) return
     const parsed = SettingsPatchSchema.safeParse({ businessName })
     if (!parsed.success) {
       setNameError(t('settings.appearance.businessNameInvalid'))
@@ -61,7 +64,7 @@ export function AppearanceTab() {
     }
     setNameError(null)
     if (parsed.data.businessName === settings.businessName) {
-      setBusinessName(settings.businessName)
+      setBusinessName(null)
       return
     }
     void save({ businessName })
@@ -71,6 +74,30 @@ export function AppearanceTab() {
 
   return (
     <SettingsGroup>
+      <SettingsCard
+        icon={<DarkTheme20Regular className={styles.themeIcon} />}
+        title={t('settings.appearance.theme')}
+        description={t('settings.appearance.themeDescription')}
+        control={
+          <Dropdown
+            className={styles.control}
+            aria-label={t('settings.appearance.theme')}
+            value={t(`theme.${settings.theme}`)}
+            selectedOptions={[settings.theme]}
+            onOptionSelect={(_e, data) => {
+              if (data.optionValue && data.optionValue !== settings.theme) {
+                void save({ theme: data.optionValue as ThemeMode })
+              }
+            }}
+          >
+            {THEME_MODES.map((mode) => (
+              <Option key={mode} value={mode}>
+                {t(`theme.${mode}`)}
+              </Option>
+            ))}
+          </Dropdown>
+        }
+      />
       <SettingsCard
         icon={<WindowBrush24Regular />}
         title={t('settings.appearance.mica')}
@@ -95,13 +122,13 @@ export function AppearanceTab() {
         description={t('settings.appearance.businessNameHint')}
         control={
           <Field
-            className={styles.name}
+            className={styles.control}
             validationState={nameError ? 'error' : 'none'}
             validationMessage={nameError ?? undefined}
           >
             <Input
               aria-label={t('settings.appearance.businessName')}
-              value={businessName}
+              value={businessName ?? settings.businessName}
               maxLength={60}
               onChange={(_e, data) => setBusinessName(data.value)}
               onBlur={saveBusinessName}

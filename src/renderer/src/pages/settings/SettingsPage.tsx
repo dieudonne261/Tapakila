@@ -1,18 +1,11 @@
-import { makeStyles } from '@fluentui/react-components'
 import { PaintBrush24Regular, Person24Regular, Router24Regular } from '@fluentui/react-icons'
 import { t } from '../../../../shared/i18n'
-import { PageHeader } from '../../components/PageHeader'
+import { Page } from '../../components/Page'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
 import type { Navigate, SettingsSection } from '../../shell/routes'
 import { AccountTab } from './AccountTab'
 import { AppearanceTab } from './AppearanceTab'
 import { RoutersTab } from './RoutersTab'
-
-const useStyles = makeStyles({
-  // Comme Paramètres : contenu aligné à gauche, limité à 1000 px.
-  // L'en-tête de page porte déjà l'espace sous le titre.
-  root: { maxWidth: '1000px' }
-})
 
 const SECTIONS = [
   { id: 'routers', Icon: Router24Regular },
@@ -20,15 +13,13 @@ const SECTIONS = [
   { id: 'account', Icon: Person24Regular }
 ] as const
 
-/** Réglages à la manière de l'application Paramètres : accueil en cartes, puis sous-page avec fil d'Ariane. */
+/** Réglages : accueil en cartes, puis sous-page avec fil d'Ariane dans la barre d'outils. Pleine largeur. */
 export function SettingsPage(props: { section: SettingsSection; onNavigate: Navigate }) {
-  const styles = useStyles()
   const open = (section: SettingsSection) => props.onNavigate({ page: 'settings', section })
 
   if (props.section === 'home') {
     return (
-      <div className={styles.root}>
-        <PageHeader title={t('nav.settings')} />
+      <Page title={t('nav.settings')}>
         <SettingsGroup>
           {SECTIONS.map(({ id, Icon }) => (
             <SettingsCard
@@ -40,19 +31,18 @@ export function SettingsPage(props: { section: SettingsSection; onNavigate: Navi
             />
           ))}
         </SettingsGroup>
-      </div>
+      </Page>
     )
   }
 
   return (
-    <div className={styles.root}>
-      <PageHeader
-        title={t(`settings.tabs.${props.section}`)}
-        parent={{ label: t('nav.settings'), onClick: () => open('home') }}
-      />
+    <Page
+      title={t(`settings.tabs.${props.section}`)}
+      parent={{ label: t('nav.settings'), onClick: () => open('home') }}
+    >
       {props.section === 'routers' ? <RoutersTab /> : null}
       {props.section === 'appearance' ? <AppearanceTab /> : null}
       {props.section === 'account' ? <AccountTab /> : null}
-    </div>
+    </Page>
   )
 }

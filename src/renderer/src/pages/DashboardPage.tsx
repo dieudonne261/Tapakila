@@ -16,7 +16,7 @@ import { Add20Regular, ArrowSync20Regular, Router24Regular } from '@fluentui/rea
 import type { RouterStatus, RouterView } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { api } from '../api'
-import { PageHeader } from '../components/PageHeader'
+import { Page } from '../components/Page'
 import { StatusText } from '../components/StatusText'
 import { useNow } from '../hooks/useNow'
 import { useRouters } from '../hooks/useRouters'
@@ -39,7 +39,6 @@ const useStyles = makeStyles({
     flexDirection: 'column',
     alignItems: 'flex-start',
     gap: tokens.spacingVerticalL,
-    maxWidth: '1000px',
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXL}`,
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
@@ -47,7 +46,8 @@ const useStyles = makeStyles({
   },
   grid: {
     display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fill, minmax(320px, 1fr))',
+    // auto-fit : les cartes s'étirent sur toute la largeur, même avec un seul routeur.
+    gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
     gap: tokens.spacingHorizontalL,
     alignItems: 'start'
   },
@@ -176,8 +176,16 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
   const online = routers.filter((r) => statuses.get(r.id)?.state === 'online').length
   const addRouter = () => props.onNavigate({ page: 'settings', section: 'routers' })
   return (
-    <>
-      <PageHeader title={t('nav.dashboard')} />
+    <Page
+      title={t('nav.dashboard')}
+      actions={
+        routers.length > 0 ? (
+          <Button icon={<Add20Regular />} onClick={addRouter}>
+            {t('routers.add')}
+          </Button>
+        ) : null
+      }
+    >
       {routers.length === 0 ? (
         <div className={styles.empty}>
           <Body1>{t('routers.empty')}</Body1>
@@ -200,6 +208,6 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
           </div>
         </section>
       )}
-    </>
+    </Page>
   )
 }
