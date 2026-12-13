@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, nativeTheme, powerMonitor } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, nativeTheme, powerMonitor, safeStorage } from 'electron'
 import { mkdirSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
@@ -13,6 +13,10 @@ import { registerIpc } from './ipc/handlers'
 import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
 import { supportsMica } from './platform'
+import { openSession } from './routeros/client'
+import { RouterRepository } from './routers/router-repository'
+import { RouterService } from './routers/router-service'
+import { createSafeStorageBox, type SecretBox } from './secrets/secret-box'
 import { hardenApp } from './security'
 import { SettingsService } from './settings/settings-service'
 import { isTrustedSender, type TrustedOrigins } from './trusted'
@@ -62,7 +66,19 @@ function start(): void {
     app.quit()
     return
   }
-  app.on('will-quit', () => db.close())
+  let secrets: SecretBox
+  try {
+    secrets = createSafeStorageBox(safeStorage)
+  } catch (err) {
+    logger.error('Chiffrement indisponible', err)
+    dialog.showErrorBox(
+      'MikroDede',
+      "Le chiffrement de Windows est indisponible : les mots de passe des routeurs ne peuvent pas être protégés. L'application va se fermer."
+    )
+    db.close()
+    app.quit()
+    return
+  }
 
   const backup = (): void => {
     runDailyBackup(db, join(dataDir, 'backups'), new Date())
@@ -85,6 +101,28 @@ function start(): void {
   const audit = new AuditService(db)
   const auth = new AuthService(db, audit)
   let micaActive = settings.get().mica && micaSupported
+  const routers = new RouterService({
+    repo: new RouterRepository(db),
+    secrets,
+    audit,
+    open: (t) =>
+      openSession({ host: t.host, port: t.port, tls: t.useTls, username: t.username, password: t.password })
+  })
+
+  // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
+  let quitting = false
+  app.on('will-quit', (event) => {
+    if (quitting) return
+    quitting = true
+    event.preventDefault()
+    void routers
+      .stopAll()
+      .catch((err: unknown) => logger.error('Arrêt des connexions aux routeurs', err))
+      .finally(() => {
+        db.close()
+        app.quit()
+      })
+  })
 
   const registry = createIpcRegistry({
     ipcMain,
@@ -99,13 +137,30 @@ function start(): void {
       micaActive = on
       if (mainWindow) applyWindowLook(mainWindow, nativeTheme.shouldUseDarkColors, micaActive)
     },
-    auth
+    auth,
+    routers
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.
   auth.on('locked', (state) => mainWindow?.webContents.send(EVENTS.authLocked, state))
   powerMonitor.on('lock-screen', () => auth.lock())
   powerMonitor.on('suspend', () => auth.lock())
+
+  // Les connexions démarrent sans attendre le déverrouillage ; l'interface reçoit chaque changement d'état.
+  routers.on('status', (status) => mainWindow?.webContents.send(EVENTS.routerStatus, status))
+  // Journal : une ligne par changement (pas une par tentative de reconnexion).
+  const lastLogged = new Map<number, string>()
+  routers.on('status', (status) => {
+    const key = status.state === 'online' ? 'online' : status.state === 'offline' ? (status.lastError ?? 'offline') : null
+    if (key === null || lastLogged.get(status.id) === key) return
+    if (key === 'online') {
+      if (lastLogged.has(status.id)) logger.info('Routeur en ligne', { id: status.id })
+    } else {
+      logger.warn('Routeur hors ligne', { id: status.id, code: key })
+    }
+    lastLogged.set(status.id, key)
+  })
+  routers.startAll()
 
   mainWindow = createMainWindow({
     micaActive,

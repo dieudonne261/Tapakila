@@ -1,7 +1,17 @@
 import type { AppInfo } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
-import { ChangePasswordSchema, LoginSchema, SettingsPatchSchema, SetupSchema } from '../../shared/schemas'
+import {
+  ChangePasswordSchema,
+  IdSchema,
+  LoginSchema,
+  RouterInputSchema,
+  RouterTestSchema,
+  RouterUpdateSchema,
+  SettingsPatchSchema,
+  SetupSchema
+} from '../../shared/schemas'
 import type { AuthService } from '../auth/auth-service'
+import type { RouterService } from '../routers/router-service'
 import type { SettingsService } from '../settings/settings-service'
 import type { IpcRegistry } from './registry'
 
@@ -11,6 +21,7 @@ export interface IpcDeps {
   /** Active ou coupe Mica sur la fenêtre (déjà combiné avec la prise en charge par Windows). */
   applyMica: (on: boolean) => void
   auth?: AuthService
+  routers?: RouterService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -33,5 +44,16 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.authChangePassword, ChangePasswordSchema, (input) => auth.changePassword(input))
     // Seule l'activité du gérant prolonge la session (jamais les rafraîchissements automatiques).
     reg.on(SEND.authActivity, () => auth.touch())
+  }
+
+  const routers = deps.routers
+  if (routers) {
+    reg.handle(INVOKE.routersList, null, () => routers.list())
+    reg.handle(INVOKE.routersCreate, RouterInputSchema, (input) => routers.create(input))
+    reg.handle(INVOKE.routersUpdate, RouterUpdateSchema, (input) => routers.update(input))
+    reg.handle(INVOKE.routersRemove, IdSchema, ({ id }) => routers.remove(id))
+    reg.handle(INVOKE.routersTest, RouterTestSchema, (input) => routers.test(input))
+    reg.handle(INVOKE.routersStatuses, null, () => routers.statuses())
+    reg.handle(INVOKE.routersReconnect, IdSchema, ({ id }) => routers.reconnect(id))
   }
 }

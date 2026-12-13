@@ -3,6 +3,10 @@ import { INVOKE, SEND } from '../../shared/channels'
 import { AuditService } from '../audit/audit-service'
 import { AuthService } from '../auth/auth-service'
 import { nullLogger } from '../logger'
+import { RouterRepository } from '../routers/router-repository'
+import { RouterService } from '../routers/router-service'
+import { FakeSession, okRun } from '../routers/testing/fake-session'
+import { fakeSecretBox } from '../secrets/testing'
 import { SettingsService } from '../settings/settings-service'
 import { migratedDb } from '../testing/db'
 import { fakeIpcMain, TRUSTED } from '../testing/ipc'
@@ -97,3 +101,47 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
     vi.useRealTimers()
   }
 }, 30_000)
+
+test('canaux des routeurs : privés, validés, sans mot de passe en sortie', async () => {
+  const db = migratedDb()
+  const routers = new RouterService({
+    repo: new RouterRepository(db),
+    secrets: fakeSecretBox(),
+    audit: new AuditService(db),
+    open: async () => new FakeSession(okRun)
+  })
+  const reg = createIpcRegistry({
+    ipcMain: ipc.ipcMain,
+    isUnlocked: () => unlocked,
+    isTrustedSender: (url) => url === TRUSTED,
+    logger: nullLogger
+  })
+  registerIpc(reg, { appInfo: { version: '0.1.0', micaSupported: true }, settings: new SettingsService(db), applyMica, routers })
+  const input = { name: 'Cyber 1', host: '192.168.88.1', port: 8728, useTls: false, username: 'admin', password: 'secret', hotspotName: '', currency: 'Ar' }
+  try {
+    const created = (await ipc.call(INVOKE.routersCreate, input)) as { ok: true; value: { id: number } }
+    expect(created).toMatchObject({ ok: true, value: { name: 'Cyber 1' } })
+    expect(JSON.stringify(await ipc.call(INVOKE.routersList))).not.toContain('secret')
+    expect(await ipc.call(INVOKE.routersCreate, { ...input, port: 0 })).toEqual({ ok: false, code: 'INVALID_INPUT', detail: 'port' })
+    expect(await ipc.call(INVOKE.routersCreate, { ...input, name: 'CYBER 1' })).toEqual({ ok: false, code: 'DUPLICATE_NAME' })
+    await vi.waitFor(async () =>
+      expect(await ipc.call(INVOKE.routersStatuses)).toMatchObject({ ok: true, value: [{ state: 'online' }] })
+    )
+    expect(await ipc.call(INVOKE.routersTest, { id: created.value.id, host: '192.168.88.1', port: 8728, useTls: false, username: 'admin', password: null })).toEqual({
+      ok: true,
+      value: { identity: 'R1', version: '6.49.18', board: 'hAP' }
+    })
+    expect(await ipc.call(INVOKE.routersUpdate, { ...input, id: created.value.id, password: null, host: '10.0.0.2' })).toMatchObject({
+      ok: true,
+      value: { host: '10.0.0.2' }
+    })
+    expect(await ipc.call(INVOKE.routersReconnect, { id: created.value.id })).toEqual({ ok: true, value: undefined })
+    unlocked = false
+    expect(await ipc.call(INVOKE.routersList)).toEqual({ ok: false, code: 'LOCKED' })
+    unlocked = true
+    expect(await ipc.call(INVOKE.routersRemove, { id: created.value.id })).toEqual({ ok: true, value: undefined })
+    expect(await ipc.call(INVOKE.routersRemove, { id: created.value.id })).toEqual({ ok: false, code: 'NOT_FOUND' })
+  } finally {
+    await routers.stopAll()
+  }
+})

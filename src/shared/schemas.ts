@@ -17,6 +17,46 @@ export const ChangePasswordSchema = z.strictObject({
   next: managerPassword
 })
 
+const id = z.number().int().min(1)
+const host = z
+  .string()
+  .trim()
+  .min(1)
+  .max(253)
+  .regex(/^[A-Za-z0-9.-]+$/)
+const port = z.number().int().min(1).max(65535)
+const username = z.string().trim().min(1).max(64)
+// Mot de passe de routeur : jamais nettoyé (les espaces comptent), vide permis (valeur d'usine).
+const routerPassword = z.string().max(128)
+
+const routerFields = {
+  name: z.string().trim().min(1).max(40),
+  host,
+  port,
+  useTls: z.boolean(),
+  username,
+  password: routerPassword,
+  hotspotName: z.string().trim().max(40),
+  currency: z.string().trim().min(1).max(8)
+}
+
+export const RouterInputSchema = z.strictObject(routerFields)
+
+/** `password: null` = mot de passe inchangé. */
+export const RouterUpdateSchema = z.strictObject({ ...routerFields, id, password: routerPassword.nullable() })
+
+/** `password: null` = mot de passe enregistré du routeur `id`. */
+export const RouterTestSchema = z.strictObject({
+  id: id.nullable(),
+  host,
+  port,
+  useTls: z.boolean(),
+  username,
+  password: routerPassword.nullable()
+})
+
+export const IdSchema = z.strictObject({ id })
+
 export const SettingsPatchSchema = z.strictObject({
   mica: z.boolean().optional(),
   businessName: z.string().trim().min(1).max(60).optional()
