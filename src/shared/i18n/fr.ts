@@ -1,0 +1,35 @@
+import type { ErrorCode } from '../result'
+
+export const fr = {
+  nav: {
+    dashboard: 'Tableau de bord',
+    tickets: 'Tickets',
+    profiles: 'Profils',
+    active: 'Connectés',
+    sales: 'Ventes',
+    cash: 'Caisse',
+    traffic: 'Trafic',
+    network: 'Réseau',
+    pppoe: 'PPPoE',
+    settings: 'Réglages'
+  },
+  errors: {
+    INVALID_INPUT: 'Certaines valeurs sont invalides.',
+    LOCKED: 'Session verrouillée. Reconnectez-vous.',
+    NO_ACCOUNT: "Aucun compte gérant n'existe encore.",
+    ACCOUNT_EXISTS: 'Le compte gérant existe déjà.',
+    BAD_PASSWORD: 'Mot de passe incorrect.',
+    TOO_MANY_ATTEMPTS: "Trop d'essais. Réessayez dans {seconds} s.",
+    NOT_FOUND: 'Élément introuvable.',
+    DUPLICATE_NAME: 'Un routeur porte déjà ce nom.',
+    ROUTER_UNREACHABLE:
+      "Routeur injoignable : vérifiez l'adresse IP, le port et que le service API est activé.",
+    ROUTER_TIMEOUT: 'Le routeur ne répond pas (délai de 5 s dépassé).',
+    ROUTER_AUTH_FAILED: 'Utilisateur ou mot de passe du routeur refusé.',
+    ROUTER_TLS_FAILED:
+      "Connexion SSL impossible : vérifiez qu'un certificat est installé pour api-ssl sur le routeur.",
+    ROUTER_TRAP: 'Le routeur a refusé la commande : {detail}',
+    ROUTER_OFFLINE: 'Routeur hors ligne.',
+    INTERNAL: 'Erreur interne. Consultez le journal.'
+  } satisfies Record<ErrorCode, string>
+} as const
