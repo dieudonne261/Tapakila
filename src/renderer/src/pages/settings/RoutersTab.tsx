@@ -36,13 +36,14 @@ const useStyles = makeStyles({
   table: {
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusControl,
+    borderRadius: win.radiusCard,
+    boxShadow: win.shadow,
     padding: `${tokens.spacingVerticalXS} ${tokens.spacingHorizontalS}`
   },
   empty: {
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusControl,
+    borderRadius: win.radiusCard,
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`,
     color: win.textSecondary,
     textAlign: 'center'

@@ -3,15 +3,12 @@ import type { ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { BrandMark } from '../components/BrandMark'
-import { win } from '../win11'
 
 const useStyles = makeStyles({
-  // Fond et bordure sur toute la largeur : les boutons natifs (zone transparente) se posent dessus.
+  // Sur le fond de la fenêtre, sans bordure : les boutons natifs (zone transparente) se posent dessus.
   root: {
     height: `${TITLE_BAR_HEIGHT}px`,
-    boxSizing: 'border-box',
-    backgroundColor: win.chrome,
-    borderBottom: `1px solid ${win.border}`
+    boxSizing: 'border-box'
   },
   // Les contrôles s'arrêtent avant les boutons réduire / agrandir / fermer.
   inner: {
@@ -21,7 +18,7 @@ const useStyles = makeStyles({
     columnGap: tokens.spacingHorizontalM,
     height: '100%',
     width: 'env(titlebar-area-width, 100%)',
-    paddingLeft: tokens.spacingHorizontalM,
+    paddingLeft: tokens.spacingHorizontalL,
     paddingRight: tokens.spacingHorizontalS,
     boxSizing: 'border-box'
   },

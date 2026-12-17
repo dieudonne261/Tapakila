@@ -30,18 +30,19 @@ import { TitleBar } from './TitleBar'
 const NAV_KEY = 'mikrodede.navCollapsed'
 const STATUS_KEY = 'mikrodede.statusBar'
 
-// Poste de travail de VS Code : barre de titre, menu latéral, zone de travail, barre d'état, séparés par des bordures.
+// Fond de fenêtre uni ; le menu latéral flotte dessus, arrondi, et les pages posent leurs cartes à côté.
 const useStyles = makeStyles({
   root: {
     display: 'grid',
     gridTemplateColumns: 'auto minmax(0, 1fr)',
     height: '100vh',
-    color: tokens.colorNeutralForeground1
+    color: tokens.colorNeutralForeground1,
+    backgroundColor: win.canvas
   },
   titleBar: { gridColumn: '1 / -1' },
-  nav: { minHeight: 0 },
-  // Zone de travail : opaque, sans marge ni coin arrondi, sur toute la largeur restante.
-  content: { minWidth: 0, minHeight: 0, overflow: 'auto', backgroundColor: win.editor },
+  nav: { minHeight: 0, padding: `0 0 ${win.gutter} ${win.gutter}` },
+  // Zone de travail : sur le fond de la fenêtre, sur toute la largeur restante.
+  content: { minWidth: 0, minHeight: 0, overflow: 'auto' },
   statusBar: { gridColumn: '1 / -1' }
 })
 

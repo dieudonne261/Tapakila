@@ -42,7 +42,8 @@ const useStyles = makeStyles({
     padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalXXL}`,
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusOverlay
+    borderRadius: win.radiusCard,
+    boxShadow: win.shadow
   },
   grid: {
     display: 'grid',
@@ -58,7 +59,8 @@ const useStyles = makeStyles({
     padding: tokens.spacingHorizontalL,
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusOverlay
+    borderRadius: win.radiusCard,
+    boxShadow: win.shadow
   },
   head: {
     display: 'grid',

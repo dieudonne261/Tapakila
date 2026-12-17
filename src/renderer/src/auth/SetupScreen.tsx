@@ -20,7 +20,7 @@ const useStyles = makeStyles({
     padding: '32px',
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusOverlay
+    borderRadius: win.radiusPanel
   },
   title: {
     margin: 0,

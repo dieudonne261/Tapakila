@@ -49,32 +49,36 @@ export const COMING_IN_LOT: Partial<Record<PageId, number>> = {
 
 // Comme la barre d'activité de VS Code : icônes seules une fois replié, trait de sélection à gauche.
 const useStyles = makeStyles({
+  // Panneau flottant : coin de 16 px, marge intérieure de 8 px, donc éléments à 8 px (coins concentriques).
   root: {
     display: 'flex',
     flexDirection: 'column',
+    gap: '6px',
     height: '100%',
     boxSizing: 'border-box',
-    backgroundColor: win.chrome,
-    borderRight: `1px solid ${win.border}`,
+    padding: win.gutter,
+    backgroundColor: win.panel,
+    border: `1px solid ${win.border}`,
+    borderRadius: win.radiusPanel,
+    boxShadow: win.shadow,
     overflowX: 'hidden',
     overflowY: 'auto'
   },
   expanded: { width: '240px' },
-  collapsed: { width: '48px' },
+  collapsed: { width: '58px' },
   identity: {
     display: 'grid',
-    gridTemplateColumns: '36px minmax(0, 1fr)',
+    gridTemplateColumns: '40px minmax(0, 1fr)',
     alignItems: 'center',
     columnGap: tokens.spacingHorizontalM,
-    padding: `${tokens.spacingVerticalM} 6px`,
-    borderBottom: `1px solid ${win.border}`
+    paddingBottom: '6px'
   },
-  identityCollapsed: { gridTemplateColumns: '36px' },
+  identityCollapsed: { gridTemplateColumns: '40px' },
   tile: {
     display: 'grid',
     placeItems: 'center',
-    width: '36px',
-    height: '36px',
+    width: '40px',
+    height: '40px',
     borderRadius: win.radiusControl,
     backgroundColor: win.subtle,
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}` }
@@ -82,16 +86,17 @@ const useStyles = makeStyles({
   names: { display: 'flex', flexDirection: 'column', minWidth: 0 },
   ellipsis: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
   secondary: { color: win.textSecondary },
+  // Trait court entre les groupes, en retrait des bords du panneau.
+  divider: { height: '1px', margin: '0 8px', backgroundColor: win.divider, flexShrink: 0 },
   list: {
     listStyle: 'none',
     margin: 0,
-    padding: `${tokens.spacingVerticalXS} 0`,
+    padding: 0,
     display: 'flex',
     flexDirection: 'column',
     gap: '2px'
   },
   grow: { flexGrow: 1 },
-  footer: { borderTop: `1px solid ${win.border}` },
   item: {
     position: 'relative',
     display: 'flex',
@@ -99,9 +104,8 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalM,
     boxSizing: 'border-box',
     height: '40px',
-    margin: '0 4px',
-    width: 'calc(100% - 8px)',
-    padding: `0 ${tokens.spacingHorizontalM}`,
+    width: '100%',
+    padding: `0 10px`,
     border: 'none',
     borderRadius: win.radiusControl,
     backgroundColor: 'transparent',
@@ -120,15 +124,6 @@ const useStyles = makeStyles({
     color: tokens.colorNeutralForeground1,
     fontWeight: tokens.fontWeightSemibold,
     ':hover': { backgroundColor: win.itemSelected }
-  },
-  indicator: {
-    position: 'absolute',
-    left: 0,
-    top: '10px',
-    bottom: '10px',
-    width: '3px',
-    borderRadius: '2px',
-    backgroundColor: win.indicator
   },
   icon: { display: 'flex', fontSize: '20px', flexShrink: 0 }
 })
@@ -149,7 +144,6 @@ export function NavMenu(props: { page: PageId; collapsed: boolean; onNavigate: (
         aria-current={selected ? 'page' : undefined}
         onClick={() => props.onNavigate(id)}
       >
-        {selected ? <span className={styles.indicator} aria-hidden /> : null}
         <span className={styles.icon} aria-hidden>
           <Icon />
         </span>
@@ -194,8 +188,10 @@ export function NavMenu(props: { page: PageId; collapsed: boolean; onNavigate: (
           </>
         )}
       </div>
+      <div className={styles.divider} aria-hidden />
       <ul className={mergeClasses(styles.list, styles.grow)}>{PAGES.map(({ id, Icon }) => item(id, Icon))}</ul>
-      <ul className={mergeClasses(styles.list, styles.footer)}>{item('settings', SETTINGS_ICON)}</ul>
+      <div className={styles.divider} aria-hidden />
+      <ul className={styles.list}>{item('settings', SETTINGS_ICON)}</ul>
     </nav>
   )
 }

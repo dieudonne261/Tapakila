@@ -14,7 +14,7 @@ export interface WindowColors {
 export function windowColors(dark: boolean, micaActive: boolean): WindowColors {
   const symbol = dark ? '#ffffff' : '#000000'
   if (micaActive) return { overlay: '#00000000', symbol, background: '#00000000' }
-  const solid = dark ? '#202020' : '#f3f3f3'
+  const solid = dark ? '#121316' : '#eef0f3'
   // Zone des boutons natifs transparente : la barre de titre dessinée par l'interface passe dessous, sur toute la largeur.
   return { overlay: '#00000000', symbol, background: solid }
 }

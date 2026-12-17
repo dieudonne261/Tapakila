@@ -15,7 +15,8 @@ const useStyles = makeStyles({
     width: '100%',
     backgroundColor: win.card,
     border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusControl,
+    borderRadius: win.radiusCard,
+    boxShadow: win.shadow,
     color: tokens.colorNeutralForeground1,
     textAlign: 'left',
     fontFamily: 'inherit'
@@ -98,11 +99,11 @@ export function SettingsCard(props: SettingsCardProps) {
 }
 
 const useGroupStyles = makeStyles({
-  group: { display: 'flex', flexDirection: 'column', gap: '4px' },
+  group: { display: 'flex', flexDirection: 'column', gap: '6px' },
   title: { marginBottom: tokens.spacingVerticalXS }
 })
 
-/** Groupe de cartes : 4 px entre les cartes, titre facultatif au-dessus. */
+/** Groupe de cartes : 6 px entre les cartes, titre facultatif au-dessus. */
 export function SettingsGroup(props: { title?: string; children: ReactNode }) {
   const styles = useGroupStyles()
   return (

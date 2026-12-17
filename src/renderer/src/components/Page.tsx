@@ -5,58 +5,64 @@ import { t } from '../../../shared/i18n'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
-  root: { display: 'flex', flexDirection: 'column', minHeight: '100%' },
-  // Barre d'outils de la page, comme la barre de titre d'un éditeur de VS Code : titre ou fil d'Ariane, actions à droite.
-  toolbar: {
-    position: 'sticky',
-    top: 0,
-    zIndex: 1,
+  // Sur le fond de la fenêtre, à côté du menu latéral : 16 px d'écart à gauche, 24 px au bord droit.
+  root: {
     display: 'flex',
-    alignItems: 'center',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalXL,
+    minHeight: '100%',
+    boxSizing: 'border-box',
+    padding: `12px 24px 24px 16px`
+  },
+  // En-tête : fil d'Ariane (sous-pages), grand titre, actions à droite.
+  header: {
+    display: 'flex',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
     gap: tokens.spacingHorizontalL,
-    minHeight: '48px',
-    padding: `0 ${tokens.spacingHorizontalXXL}`,
-    boxSizing: 'border-box',
-    backgroundColor: win.editor,
-    borderBottom: `1px solid ${win.border}`
+    minHeight: '40px'
   },
-  title: {
+  heading: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+  crumbs: {
     display: 'flex',
     alignItems: 'center',
-    gap: tokens.spacingHorizontalXS,
-    minWidth: 0,
+    gap: '2px',
     margin: 0,
-    fontFamily: win.fontDisplay,
-    fontSize: tokens.fontSizeBase500,
-    lineHeight: tokens.lineHeightBase500,
-    fontWeight: tokens.fontWeightSemibold
+    padding: 0,
+    listStyle: 'none',
+    color: win.textSecondary,
+    fontSize: tokens.fontSizeBase300,
+    lineHeight: tokens.lineHeightBase300
   },
   parent: {
     font: 'inherit',
-    color: win.textSecondary,
+    color: 'inherit',
     background: 'none',
     border: 'none',
-    padding: `0 ${tokens.spacingHorizontalXXS}`,
-    borderRadius: win.radiusControl,
+    padding: '0 4px',
+    marginLeft: '-4px',
+    borderRadius: '6px',
     cursor: 'pointer',
-    ':hover': { color: tokens.colorNeutralForeground1 },
+    ':hover': { color: tokens.colorNeutralForeground1, backgroundColor: win.itemHover },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}` }
   },
-  chevron: { color: win.textSecondary, flexShrink: 0 },
-  current: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
+  chevron: { display: 'flex', flexShrink: 0 },
+  title: {
+    margin: 0,
+    overflow: 'hidden',
+    textOverflow: 'ellipsis',
+    whiteSpace: 'nowrap',
+    fontFamily: win.fontDisplay,
+    fontSize: tokens.fontSizeBase600,
+    lineHeight: tokens.lineHeightBase600,
+    fontWeight: tokens.fontWeightSemibold,
+    letterSpacing: '-0.01em'
+  },
   actions: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, flexShrink: 0 },
-  // Contenu sur toute la largeur de la zone de travail.
-  body: {
-    flexGrow: 1,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalL,
-    padding: `${tokens.spacingVerticalXL} ${tokens.spacingHorizontalXXL}`
-  }
+  body: { flexGrow: 1, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL }
 })
 
-/** Page de la zone de travail : barre d'outils (titre, fil d'Ariane, actions) puis contenu pleine largeur. */
+/** Page de la zone de travail : fil d'Ariane (sous-pages), titre, actions, puis contenu pleine largeur. */
 export function Page(props: {
   title: string
   parent?: { label: string; onClick: () => void }
@@ -66,22 +72,25 @@ export function Page(props: {
   const styles = useStyles()
   return (
     <div className={styles.root}>
-      <div className={styles.toolbar}>
-        {props.parent ? (
-          <nav aria-label={t('common.breadcrumb')}>
-            <h1 className={styles.title}>
-              <button type="button" className={styles.parent} onClick={props.parent.onClick}>
-                {props.parent.label}
-              </button>
-              <ChevronRight16Regular className={styles.chevron} aria-hidden />
-              <span className={styles.current} aria-current="page">
-                {props.title}
-              </span>
-            </h1>
-          </nav>
-        ) : (
+      <div className={styles.header}>
+        <div className={styles.heading}>
+          {props.parent ? (
+            <nav aria-label={t('common.breadcrumb')}>
+              <ol className={styles.crumbs}>
+                <li>
+                  <button type="button" className={styles.parent} onClick={props.parent.onClick}>
+                    {props.parent.label}
+                  </button>
+                </li>
+                <li className={styles.chevron} aria-hidden>
+                  <ChevronRight16Regular />
+                </li>
+                <li aria-current="page">{props.title}</li>
+              </ol>
+            </nav>
+          ) : null}
           <h1 className={styles.title}>{props.title}</h1>
-        )}
+        </div>
         {props.actions ? <div className={styles.actions}>{props.actions}</div> : null}
       </div>
       <div className={styles.body}>{props.children}</div>

@@ -32,7 +32,7 @@ export const STATUS_BAR_HEIGHT = 28
 
 const THEME_ICONS = { system: Desktop20Regular, light: WeatherSunny20Regular, dark: WeatherMoon20Regular } as const
 
-// Barre d'état de VS Code : fine, sur toute la largeur, éléments cliquables à gauche et à droite.
+// Barre d'état fine, sur le fond de la fenêtre : éléments cliquables à gauche et à droite.
 const useStyles = makeStyles({
   root: {
     display: 'flex',
@@ -40,9 +40,7 @@ const useStyles = makeStyles({
     justifyContent: 'space-between',
     height: `${STATUS_BAR_HEIGHT}px`,
     boxSizing: 'border-box',
-    padding: `0 ${tokens.spacingHorizontalS}`,
-    backgroundColor: win.chrome,
-    borderTop: `1px solid ${win.border}`,
+    padding: `0 ${win.gutter} 2px`,
     fontSize: tokens.fontSizeBase300,
     lineHeight: tokens.lineHeightBase300,
     color: tokens.colorNeutralForeground2
@@ -58,6 +56,7 @@ const useStyles = makeStyles({
     color: 'inherit',
     font: 'inherit',
     whiteSpace: 'nowrap',
+    borderRadius: '6px',
     cursor: 'pointer',
     ':hover': { backgroundColor: win.itemHover, color: tokens.colorNeutralForeground1 },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' }
