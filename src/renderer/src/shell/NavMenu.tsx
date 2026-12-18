@@ -90,8 +90,39 @@ const useStyles = makeStyles({
   collapsed: { width: '64px' },
   toggleRow: { padding: '0 0 4px' },
   toggle: { width: '48px', padding: 0, justifyContent: 'center' },
-  group: { display: 'flex', flexDirection: 'column', gap: '2px', paddingBottom: tokens.spacingVerticalS },
-  groupTitle: { padding: '4px 14px', color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
+  group: { display: 'flex', flexDirection: 'column', gap: '2px', paddingBottom: '8px' },
+  // En-tête de groupe : titre (déplié, 32 px) ou petit trait centré sur les icônes (replié, 17 px = 8 + 1 + 8).
+  // La hauteur glisse avec la largeur du menu : l'écart entre les groupes reste régulier dans les deux états.
+  groupHead: {
+    position: 'relative',
+    height: '32px',
+    flexShrink: 0,
+    transitionProperty: 'height',
+    transitionDuration: '260ms',
+    transitionTimingFunction: tokens.curveEasyEase
+  },
+  groupHeadCollapsed: { height: '17px' },
+  groupTitle: {
+    position: 'absolute',
+    left: 0,
+    bottom: '4px',
+    padding: '0 14px',
+    color: tokens.colorNeutralForeground1,
+    whiteSpace: 'nowrap'
+  },
+  groupRule: {
+    position: 'absolute',
+    left: '12px',
+    top: '8px',
+    width: '24px',
+    height: '1px',
+    borderRadius: '1px',
+    backgroundColor: win.textSecondary,
+    opacity: 0.35,
+    transitionProperty: 'opacity',
+    transitionDuration: '200ms',
+    transitionTimingFunction: tokens.curveEasyEase
+  },
   // Libellés (titres, pages, gérant) : s'effacent quand le menu se replie, reviennent quand il se déplie.
   fade: { transitionProperty: 'opacity', transitionDuration: '200ms', transitionTimingFunction: tokens.curveEasyEase },
   hidden: { opacity: 0, transitionDuration: '120ms' },
@@ -263,12 +294,12 @@ export function NavMenu(props: {
           const title = t(`nav.groups.${group.key}`)
           return (
             <div key={group.key} className={styles.group} role="group" aria-label={title}>
-              <Body1Strong
-                className={mergeClasses(styles.groupTitle, styles.fade, props.collapsed && styles.hidden)}
-                aria-hidden
-              >
-                {title}
-              </Body1Strong>
+              <div className={mergeClasses(styles.groupHead, props.collapsed && styles.groupHeadCollapsed)} aria-hidden>
+                <Body1Strong className={mergeClasses(styles.groupTitle, styles.fade, props.collapsed && styles.hidden)}>
+                  {title}
+                </Body1Strong>
+                <span className={mergeClasses(styles.groupRule, !props.collapsed && styles.hidden)} />
+              </div>
               <ul className={styles.list}>{group.pages.map(({ id, Icon }) => item(id, Icon))}</ul>
             </div>
           )

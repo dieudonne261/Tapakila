@@ -49,7 +49,7 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 ## Disposition
 
 ```
- [Dd]                        [ Cyber 1                ▾ ] ● En ligne  il y a 3 s           ☾ 🔒 ⋯  — □ ×   ← 48 px
+ [Dd]                        [ Cyber 1                ▾ ] ● En ligne  il y a 3 s           ☾ 🔒    — □ ×   ← 48 px
   ☰                    ╭───────────────────────────────────────────────────────────────────────╮
   Activité             │  Bonjour Dede                                     [+ Ajouter un routeur] │
  ▌⌂ Tableau de bord    │  vendredi 18 décembre 2026, un routeur hors ligne                      │
@@ -66,10 +66,10 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
   (GT) Gérant Test     ╰───────────────────────────────────────────────────────────────────────╯
 ```
 
-- **Barre de titre (48 px)** : logo seul à gauche, sans menus texte. Le champ du routeur choisi est **centré sur toute la largeur de la fenêtre** (boutons natifs compris) ; son état et sa dernière réponse sont accrochés à sa droite sans décaler le champ. À droite : bascule clair / sombre, verrouillage (Ctrl+L), menu ⋯ (barre d'état, À propos, Quitter).
-- **Menu latéral** : sur le fond, sans cadre. Bouton ☰ en haut (Ctrl+B) ; déplié (260 px) avec les titres de groupe **Activité**, **Gestion**, **Configuration**, ou replié (64 px, icônes seules avec info-bulle, traits courts entre les groupes). Page ouverte : trait d'accent de 3 px au bord gauche, icône et texte appuyés. En bas : encart des routeurs (masqué si la fenêtre fait moins de 820 px de haut), Réglages, puis le gérant (avatar à initiales, nom, entreprise). L'état replié ou déplié est gardé d'une session à l'autre.
+- **Barre de titre (48 px)** : logo seul à gauche, sans menus texte. Le champ du routeur choisi est **centré sur toute la largeur de la fenêtre** (boutons natifs compris) ; son état et sa dernière réponse sont accrochés à sa droite sans décaler le champ. À droite : bascule clair / sombre et verrouillage (Ctrl+L). **F11** bascule le plein écran.
+- **Menu latéral** : sur le fond, sans cadre. Bouton ☰ en haut (Ctrl+B) ; déplié (260 px) avec les titres de groupe **Activité**, **Gestion**, **Configuration** (32 px), ou replié (64 px, icônes seules avec info-bulle) où chaque titre devient un petit trait de 24 px centré sur les icônes (bande de 17 px : 8 + 1 + 8). Écart régulier : 42 px entre deux pages d'un groupe, 8 px + en-tête entre deux groupes. Page ouverte : trait d'accent de 3 px au bord gauche, icône et texte appuyés. En bas : encart des routeurs (masqué si la fenêtre fait moins de 820 px de haut), Réglages, puis le gérant (avatar à initiales, nom, entreprise). L'état replié ou déplié est gardé d'une session à l'autre.
 - **Zone de travail** : grand panneau arrondi à 8 px du bord droit (et du bas sans barre d'état). Chaque page commence par un en-tête (fil d'Ariane pour les sous-pages, grand titre, sous-titre, actions à droite), puis son contenu **sur toute la largeur**, sans largeur maximale. Les grilles de cartes s'étirent (`auto-fit`).
-- **Barre d'état (28 px)** : masquée par défaut, affichable par le menu ⋯ › Barre d'état. À gauche, l'état des routeurs ; à droite, le gérant, le thème et la version.
+- **Barre d'état et menu ⋯** : retirés de l'écran pour l'instant (composants `StatusBar`, `MoreMenu`, `AboutDialog` gardés dans le code). Quitter : bouton × ou Alt+F4.
 
 ## Composants
 

@@ -1,13 +1,4 @@
-import {
-  Button,
-  makeStyles,
-  mergeClasses,
-  Toast,
-  ToastTitle,
-  tokens,
-  Tooltip,
-  useToastController
-} from '@fluentui/react-components'
+import { Button, makeStyles, Toast, ToastTitle, tokens, Tooltip, useToastController } from '@fluentui/react-components'
 import { LockClosed20Regular, WeatherMoon20Regular, WeatherSunny20Regular } from '@fluentui/react-icons'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ThemeMode } from '../../../shared/api'
@@ -22,17 +13,13 @@ import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
-import { AboutDialog } from './AboutDialog'
-import { MoreMenu } from './MoreMenu'
 import { COMING_IN_LOT, NavMenu } from './NavMenu'
 import { RouterPicker } from './RouterPicker'
 import type { Navigate, Route } from './routes'
 import { readFlag, shortcutAction } from './shell-logic'
-import { STATUS_BAR_HEIGHT, StatusBar } from './StatusBar'
 import { TitleBar } from './TitleBar'
 
 const NAV_KEY = 'mikrodede.navCollapsed'
-const STATUS_KEY = 'mikrodede.statusBar'
 
 // Fond de fenêtre uni portant la barre de titre et le menu ; les pages dans un grand panneau arrondi à droite.
 const useStyles = makeStyles({
@@ -40,6 +27,7 @@ const useStyles = makeStyles({
     display: 'grid',
     gridTemplateColumns: 'auto minmax(0, 1fr)',
     height: '100vh',
+    gridTemplateRows: `${TITLE_BAR_HEIGHT}px minmax(0, 1fr)`,
     color: tokens.colorNeutralForeground1,
     backgroundColor: win.canvas
   },
@@ -50,12 +38,11 @@ const useStyles = makeStyles({
     minWidth: 0,
     minHeight: 0,
     overflow: 'auto',
-    marginRight: win.gutter,
+    margin: `0 ${win.gutter} ${win.gutter} 0`,
     backgroundColor: win.panel,
     border: `1px solid ${win.border}`,
     borderRadius: win.radiusPanel
   },
-  contentBottom: { marginBottom: win.gutter },
   // Changement de page : la nouvelle page monte de 12 px en apparaissant (décélération, 320 ms).
   page: {
     height: '100%',
@@ -63,8 +50,7 @@ const useStyles = makeStyles({
     animationDuration: '320ms',
     animationTimingFunction: tokens.curveDecelerateMax,
     animationFillMode: 'both'
-  },
-  statusBar: { gridColumn: '1 / -1' }
+  }
 })
 
 function renderPage(route: Route, navigate: Navigate): ReactNode {
@@ -79,16 +65,9 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const { dispatchToast } = useToastController(TOASTER_ID)
   const settings = useUiSettings()
   const [navCollapsed, setNavCollapsed] = useState(() => readFlag(localStorage.getItem(NAV_KEY), false))
-  const [statusBar, setStatusBar] = useState(() => readFlag(localStorage.getItem(STATUS_KEY), false))
-  const [aboutOpen, setAboutOpen] = useState(false)
-  const [version, setVersion] = useState('')
   useActivityPing()
 
   useEffect(() => localStorage.setItem(NAV_KEY, String(navCollapsed)), [navCollapsed])
-  useEffect(() => localStorage.setItem(STATUS_KEY, String(statusBar)), [statusBar])
-  useEffect(() => {
-    void api.app.info().then((res) => res.ok && setVersion(res.value.version))
-  }, [])
 
   const { onNavigate } = props
   const toggleNav = () => setNavCollapsed((c) => !c)
@@ -127,12 +106,7 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const navigatePage = (page: Route['page']) => onNavigate({ page, section: page === 'settings' ? 'home' : undefined })
 
   return (
-    <div
-      className={styles.root}
-      style={{
-        gridTemplateRows: `${TITLE_BAR_HEIGHT}px minmax(0, 1fr)${statusBar ? ` ${STATUS_BAR_HEIGHT}px` : ''}`
-      }}
-    >
+    <div className={styles.root}>
       <TitleBar
         className={styles.titleBar}
         middle={<RouterPicker onAddRouter={() => onNavigate({ page: 'settings', section: 'routers' })} />}
@@ -149,29 +123,17 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
             <Tooltip content={`${t('shell.lock')} (Ctrl+L)`} relationship="label">
               <Button className="no-drag" appearance="subtle" icon={<LockClosed20Regular />} onClick={lock} />
             </Tooltip>
-            <MoreMenu
-              statusBarVisible={statusBar}
-              onToggleStatusBar={() => setStatusBar((v) => !v)}
-              onAbout={() => setAboutOpen(true)}
-              onQuit={() => void api.app.quit()}
-            />
           </>
         }
       />
       <div className={styles.nav}>
         <NavMenu page={props.route.page} collapsed={navCollapsed} onNavigate={navigatePage} onToggle={toggleNav} />
       </div>
-      <main className={mergeClasses(styles.content, !statusBar && styles.contentBottom)}>
+      <main className={styles.content}>
         <div key={`${props.route.page}/${props.route.section ?? ''}`} className={styles.page}>
           {renderPage(props.route, onNavigate)}
         </div>
       </main>
-      {statusBar ? (
-        <div className={styles.statusBar}>
-          <StatusBar theme={theme} onTheme={(mode) => void setTheme(mode)} onNavigate={onNavigate} version={version} />
-        </div>
-      ) : null}
-      <AboutDialog open={aboutOpen} version={version} onClose={() => setAboutOpen(false)} />
     </div>
   )
 }
