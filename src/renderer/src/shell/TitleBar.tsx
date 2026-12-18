@@ -18,12 +18,12 @@ const useStyles = makeStyles({
     columnGap: tokens.spacingHorizontalM,
     height: '100%',
     width: 'env(titlebar-area-width, 100%)',
-    paddingLeft: tokens.spacingHorizontalL,
+    paddingLeft: '20px',
     paddingRight: tokens.spacingHorizontalS,
     boxSizing: 'border-box'
   },
   start: { display: 'flex', alignItems: 'center', gap: '2px', minWidth: 0 },
-  logo: { marginRight: tokens.spacingHorizontalS },
+  logo: { marginRight: tokens.spacingHorizontalL },
   title: { color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
   middle: { display: 'flex', alignItems: 'center', minWidth: 0 },
   end: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px' }
@@ -39,7 +39,7 @@ export function TitleBar(props: { menus?: ReactNode; middle?: ReactNode; end?: R
     <header className={mergeClasses(styles.root, props.className, 'drag')}>
       <div className={styles.inner}>
         <div className={styles.start}>
-          <BrandMark height={16} className={styles.logo} />
+          <BrandMark height={22} className={styles.logo} />
           {props.menus ?? <Caption1 className={styles.title}>{t('app.name')}</Caption1>}
         </div>
         <div className={styles.middle}>{props.middle}</div>

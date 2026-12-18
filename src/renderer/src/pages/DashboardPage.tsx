@@ -12,21 +12,58 @@ import {
   tokens,
   useToastController
 } from '@fluentui/react-components'
-import { Add20Regular, ArrowSync20Regular, Router24Regular } from '@fluentui/react-icons'
+import {
+  Add20Regular,
+  ArrowSync20Regular,
+  Gauge20Regular,
+  PlugConnected20Regular,
+  PlugDisconnected20Regular,
+  Router24Regular,
+  type FluentIcon
+} from '@fluentui/react-icons'
+import type { ReactNode } from 'react'
 import type { RouterStatus, RouterView } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { api } from '../api'
 import { Page } from '../components/Page'
 import { StatusText } from '../components/StatusText'
+import { useIdentity } from '../hooks/useIdentity'
 import { useNow } from '../hooks/useNow'
 import { useRouters } from '../hooks/useRouters'
 import { useRouterStatuses } from '../hooks/useRouterStatuses'
 import { lastSeenText } from '../routers/router-form'
 import type { Navigate } from '../shell/routes'
+import { availabilityPercent, longDate, routerSummary } from '../shell/shell-logic'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
+  // Indicateurs : une ligne de cartes égales, icône et libellé, grand chiffre, détail.
+  kpis: {
+    display: 'grid',
+    gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+    gap: tokens.spacingHorizontalL
+  },
+  kpi: {
+    display: 'flex',
+    flexDirection: 'column',
+    gap: tokens.spacingVerticalS,
+    padding: '24px 28px',
+    backgroundColor: win.card,
+    border: `1px solid ${win.cardStroke}`,
+    borderRadius: win.radiusCard
+  },
+  kpiLabel: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: win.textSecondary },
+  kpiIcon: { display: 'flex', fontSize: '20px', color: tokens.colorNeutralForeground1 },
+  kpiValue: {
+    margin: 0,
+    fontFamily: win.fontDisplay,
+    fontSize: tokens.fontSizeHero800,
+    lineHeight: tokens.lineHeightHero800,
+    fontWeight: tokens.fontWeightSemibold
+  },
+  kpiTrack: { height: '4px', borderRadius: '2px', backgroundColor: win.track, overflow: 'hidden' },
+  kpiBar: { height: '100%', borderRadius: '2px', backgroundColor: tokens.colorBrandBackground },
   sectionHead: {
     display: 'flex',
     alignItems: 'baseline',
@@ -170,45 +207,101 @@ function RouterCard(props: { router: RouterView; status: RouterStatus | undefine
   )
 }
 
+function Kpi(props: { icon: FluentIcon; label: string; value: string; detail: string; children?: ReactNode }) {
+  const styles = useStyles()
+  const Icon = props.icon
+  return (
+    <section className={styles.kpi} aria-label={props.label}>
+      <Body1 className={styles.kpiLabel}>
+        <span className={styles.kpiIcon} aria-hidden>
+          <Icon />
+        </span>
+        {props.label}
+      </Body1>
+      <p className={styles.kpiValue}>{props.value}</p>
+      {props.children}
+      <Body1 className={styles.secondary}>{props.detail}</Body1>
+    </section>
+  )
+}
+
+/** Résumé sous le titre : état d'ensemble des routeurs. */
+function routersLine(summary: { total: number; online: number; offline: number }): string {
+  if (summary.total === 0) return t('dashboard.noRouter')
+  if (summary.offline === 1) return t('dashboard.offlineOne')
+  if (summary.offline > 1) return t('dashboard.offlineMany', { n: summary.offline })
+  return t('dashboard.allOnline')
+}
+
 export function DashboardPage(props: { onNavigate: Navigate }) {
   const styles = useStyles()
   const { routers } = useRouters()
   const statuses = useRouterStatuses()
+  const { managerName } = useIdentity()
   const now = useNow(5000)
-  const online = routers.filter((r) => statuses.get(r.id)?.state === 'online').length
+  const summary = routerSummary(routers, statuses)
+  const percent = availabilityPercent(summary)
   const addRouter = () => props.onNavigate({ page: 'settings', section: 'routers' })
   return (
     <Page
-      title={t('nav.dashboard')}
+      title={managerName ? t('dashboard.greeting', { name: managerName }) : t('dashboard.greetingAnonymous')}
+      subtitle={`${longDate(new Date(now))}, ${routersLine(summary)}`}
       actions={
-        routers.length > 0 ? (
-          <Button icon={<Add20Regular />} onClick={addRouter}>
-            {t('routers.add')}
-          </Button>
-        ) : null
+        <Button appearance="primary" icon={<Add20Regular />} onClick={addRouter}>
+          {t('routers.add')}
+        </Button>
       }
     >
       {routers.length === 0 ? (
         <div className={styles.empty}>
           <Body1>{t('routers.empty')}</Body1>
-          <Button appearance="primary" icon={<Add20Regular />} onClick={addRouter}>
-            {t('routers.add')}
-          </Button>
         </div>
       ) : (
-        <section aria-labelledby="dashboard-routers">
-          <div className={styles.sectionHead}>
-            <Body1Strong as="h2" id="dashboard-routers" className={styles.heading}>
-              {t('settings.tabs.routers')}
-            </Body1Strong>
-            <Body1 className={styles.summary}>{t('routers.summary', { online, total: routers.length })}</Body1>
+        <>
+          <div className={styles.kpis}>
+            <Kpi
+              icon={PlugConnected20Regular}
+              label={t('dashboard.onlineLabel')}
+              value={String(summary.online)}
+              detail={
+                summary.total === 1
+                  ? t('dashboard.onlineDetailOne')
+                  : t('dashboard.onlineDetail', { total: summary.total })
+              }
+            />
+            <Kpi
+              icon={PlugDisconnected20Regular}
+              label={t('dashboard.offlineLabel')}
+              value={String(summary.offline)}
+              detail={summary.offline > 0 ? t('dashboard.offlineSome') : t('dashboard.offlineNone')}
+            />
+            <Kpi
+              icon={Gauge20Regular}
+              label={t('dashboard.availabilityLabel')}
+              value={`${percent} %`}
+              detail={t('dashboard.availabilityDetail', { online: summary.online, total: summary.total })}
+            >
+              <div className={styles.kpiTrack} aria-hidden>
+                <div className={styles.kpiBar} style={{ width: `${percent}%` }} />
+              </div>
+            </Kpi>
           </div>
-          <div className={styles.grid}>
-            {routers.map((r) => (
-              <RouterCard key={r.id} router={r} status={statuses.get(r.id)} now={now} />
-            ))}
-          </div>
-        </section>
+          <section aria-labelledby="dashboard-routers">
+            <div className={styles.sectionHead}>
+              <Subtitle2 as="h2" id="dashboard-routers" className={styles.heading}>
+                {t('settings.tabs.routers')}
+              </Subtitle2>
+              <Body1 className={styles.summary}>
+                {t('routers.summary', { online: summary.online, total: summary.total })}
+              </Body1>
+            </div>
+            <div className={styles.grid}>
+              {routers.map((r) => (
+                <RouterCard key={r.id} router={r} status={statuses.get(r.id)} now={now} />
+              ))}
+            </div>
+          </section>
+        </>
       )}
     </Page>
   )

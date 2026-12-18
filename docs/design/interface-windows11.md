@@ -1,6 +1,6 @@
-# Interface MikroDede : panneaux flottants arrondis, sur Windows 11
+# Interface MikroDede : menu à plat, pages dans un grand panneau arrondi
 
-Ce document fixe le style de l'interface pour tous les lots. La fenêtre a un fond uni (ou Mica) ; le menu latéral et les cartes flottent dessus, arrondis, avec une bordure fine. La barre de titre (menus) et la barre d'état restent sur le fond, sans bordure. Les contrôles sont ceux de Fluent UI (Microsoft), en noir et blanc pour la marque Dede Services, comme l'exige le cahier des charges.
+Ce document fixe le style de l'interface pour tous les lots. Disposition reprise du logiciel L'Avocatier : la fenêtre a un fond uni (ou Mica) qui porte la barre de titre et le menu latéral, à plat, sans cadre ; à droite, un grand panneau blanc arrondi porte les pages. Les contrôles sont ceux de Fluent UI (Microsoft). Couleur d'accent noire en clair, blanche en sombre (cahier des charges) : le vert de L'Avocatier n'est pas repris, le vert reste réservé à l'état « en ligne ».
 
 ## Thème
 
@@ -12,28 +12,26 @@ Exposées en variables CSS (`--win-*`) par `src/renderer/src/win11.ts`.
 
 | Rôle | Clair | Sombre | Emploi |
 | --- | --- | --- | --- |
-| Fond de fenêtre | `#EEF0F3` (90 %) | `#121316` (90 %) | Barre de titre, barre d'état, autour des panneaux ; Mica passe légèrement au travers |
-| Panneau / carte | `#FFFFFF` | `#18191D` / `#1A1B1F` | Menu latéral, cartes, tableaux |
-| Bordure | `#E1E4E8` | `#26282D` | Contour des panneaux et des cartes |
-| Séparateur | `#ECEEF1` | `#24262B` | Traits dans les cartes et le menu |
-| Survol / sélection | `#0000000A` / `#00000012` | `#FFFFFF0D` / `#FFFFFF17` | Entrées du menu latéral, éléments de la barre d'état |
-| Texte secondaire | `#5F6368` | `#9A9CA3` | Descriptions ; contraste AA dans les deux thèmes |
-| Accent | `#000000` | `#FFFFFF` | Bouton principal, focus |
+| Fond de fenêtre | `#F3F3F3` (90 %) | `#1C1C1E` (90 %) | Barre de titre, menu latéral ; Mica passe légèrement au travers |
+| Panneau / carte | `#FFFFFF` | `#232326` | Grand panneau des pages, cartes, tableaux |
+| Bordure | `#E3E3E3` | `#333338` | Contour du panneau et des cartes ; pas d'ombre |
+| Séparateur | `#EBEBEB` | `#2E2E33` | Traits dans les cartes |
+| Fond de barre de progression | `#E6E6E6` | `#3A3A3F` | Disponibilité des routeurs |
+| Survol / sélection | `#0000000A` / `#00000012` | `#FFFFFF0D` / `#FFFFFF17` | Entrées du menu, encart des routeurs |
+| Texte secondaire | `#5C5C5C` | `#A3A3A8` | Descriptions ; contraste AA dans les deux thèmes |
+| Accent | `#000000` | `#FFFFFF` | Bouton principal, trait de la page ouverte, barres de progression, focus |
 | États | succès `#0F7B0F`, alerte `#9D5D00`, erreur `#C42B1C` | `#6CCB5F`, `#FCE100`, `#FF99A4` | En ligne, connexion, hors ligne, erreurs |
-
-Ombre : une seule, très légère (1 px), sous les panneaux et les cartes.
 
 ## Coins arrondis
 
-Plus la surface est grande, plus le coin est rond. Les coins sont concentriques : le menu (16 px) a 8 px de marge intérieure, ses entrées ont donc des coins de 8 px.
+Plus la surface est grande, plus le coin est rond.
 
 | Surface | Coin |
 | --- | --- |
-| Boutons, champs, listes déroulantes, entrées du menu, pastilles d'icône | 8 px (`borderRadiusMedium` de Fluent) |
-| Menus déroulants | 10 px |
-| Cartes (tableau de bord, réglages, tableaux) | 12 px |
-| Menu latéral, dialogues, carte de première installation | 16 px |
-| Éléments de la barre d'état | 6 px |
+| Boutons, champs, listes déroulantes, entrées du menu, pastilles d'icône | 6 px (`borderRadiusMedium` de Fluent) |
+| Menus déroulants | 8 px |
+| Cartes (indicateurs, routeurs, réglages, tableaux) | 10 px |
+| Grand panneau des pages, dialogues | 12 px |
 
 ## Typographie
 
@@ -41,7 +39,9 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 
 | Niveau | Taille / interligne | Graisse |
 | --- | --- | --- |
-| Titre de page | 24 / 32, coupe Display | Semibold |
+| Titre de page (« Bonjour … » sur le tableau de bord) | 32 / 40, coupe Display | Semibold |
+| Chiffre d'un indicateur | 32 / 40, coupe Display | Semibold |
+| Sous-titre de page, entrées du menu | 16 / 22 | Regular (Semibold pour la page ouverte) |
 | Nom d'un routeur sur sa carte | 16 / 22 | Semibold |
 | Titre de groupe, fil d'Ariane | 14 / 20 | Semibold / Regular |
 | Corps, descriptions, tableaux, menus, barre d'état | 14 / 20 | Regular |
@@ -49,28 +49,32 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 ## Disposition
 
 ```
-  [Dd] Fichier Affichage Aller Aide      [ Cyber 1 ▾ ] ● En ligne  il y a 3 s    ◧ ⬓ 🔒  — □ ×   ← barre de titre 40 px
- ╭──────────────────╮
- │ [Dd] Dede Services│   Réglages › Routeurs
- │      Gérant : Dede│   Routeurs                                           [Ajouter un routeur]
- │  ──────────────── │   ╭──────────────────────────────────────────────────────────────────╮
- │ ▢ Tableau de bord │   │ carte, coin 12 px                                                │
- │   Tickets         │   ╰──────────────────────────────────────────────────────────────────╯
- │   …               │
- │  ──────────────── │
- │   Réglages        │
- ╰──────────────────╯
-  ● 1 en ligne sur 2                            Gérant : Dede   ☀ Thème : Clair   MikroDede 0.1.0   ← barre d'état 28 px
+ [Dd]  Fichier Affichage Aller Aide   [ Cyber 1                ▾ ] ● En ligne  il y a 3 s       ☾ 🔒  — □ ×   ← 48 px
+  ☰                    ╭───────────────────────────────────────────────────────────────────────╮
+  Activité             │  Bonjour Dede                                     [+ Ajouter un routeur] │
+ ▌⌂ Tableau de bord    │  vendredi 18 décembre 2026, un routeur hors ligne                      │
+   Connectés           │  ╭────────────╮ ╭────────────╮ ╭────────────╮                          │
+   Trafic              │  │ En ligne   │ │ Hors ligne │ │ Disponib.  │   indicateurs            │
+  Gestion              │  ╰────────────╯ ╰────────────╯ ╰────────────╯                          │
+   Tickets …           │  Routeurs                                                              │
+  Configuration        │  ╭──────────────────────────────────────────────────────────────────╮  │
+   Réseau, PPPoE       │  │ carte d'un routeur                                               │  │
+  ╭ Routeurs ────────╮ │  ╰──────────────────────────────────────────────────────────────────╯  │
+  │ 1 sur 2 en ligne │ │                                                                        │
+  ╰──────────────────╯ │                                                                        │
+   ⚙ Réglages          │                                                                        │
+  (GT) Gérant Test     ╰───────────────────────────────────────────────────────────────────────╯
 ```
 
-- **Barre de titre (40 px)** : logo, menus **Fichier** (Verrouiller Ctrl+L, Quitter), **Affichage** (menu latéral Ctrl+B, barre d'état, thème), **Aller** (toutes les pages, Réglages Ctrl+,), **Aide** (À propos). Au centre, le routeur choisi et son état. À droite, les boutons de disposition (menu latéral, barre d'état) et le verrouillage. Les boutons natifs se posent sur la barre.
-- **Menu latéral** : panneau flottant à 8 px du bord de la fenêtre. Déplié (240 px, icônes et noms) ou replié (58 px, icônes seules avec info-bulle). L'entrée choisie est une pastille pleine. Identité de l'entreprise en haut, Réglages en bas, séparés par des traits courts. L'état replié ou déplié est gardé d'une session à l'autre.
-- **Zone de travail** : chaque page commence par un en-tête sur le fond (fil d'Ariane pour les sous-pages, grand titre, actions à droite), puis son contenu **sur toute la largeur**, sans largeur maximale. Les grilles de cartes s'étirent (`auto-fit`) : pas d'espace vide à droite.
-- **Barre d'état (28 px, masquable)** : à gauche, l'état des routeurs (clic : tableau de bord) ; à droite, le gérant (clic : Compte), le thème (clic : choix du thème) et la version.
+- **Barre de titre (48 px)** : logo, menus **Fichier** (Verrouiller Ctrl+L, Quitter), **Affichage** (menu latéral Ctrl+B, barre d'état, thème), **Aller** (toutes les pages, Réglages Ctrl+,), **Aide** (À propos). Au centre, le routeur choisi et son état. À droite, la bascule clair / sombre et le verrouillage, puis les boutons natifs.
+- **Menu latéral** : sur le fond, sans cadre. Bouton ☰ en haut (Ctrl+B) ; déplié (260 px) avec les titres de groupe **Activité**, **Gestion**, **Configuration**, ou replié (64 px, icônes seules avec info-bulle, traits courts entre les groupes). Page ouverte : trait d'accent de 3 px au bord gauche, icône et texte appuyés. En bas : encart des routeurs (masqué si la fenêtre fait moins de 820 px de haut), Réglages, puis le gérant (avatar à initiales, nom, entreprise). L'état replié ou déplié est gardé d'une session à l'autre.
+- **Zone de travail** : grand panneau arrondi à 8 px du bord droit (et du bas sans barre d'état). Chaque page commence par un en-tête (fil d'Ariane pour les sous-pages, grand titre, sous-titre, actions à droite), puis son contenu **sur toute la largeur**, sans largeur maximale. Les grilles de cartes s'étirent (`auto-fit`).
+- **Barre d'état (28 px)** : masquée par défaut, affichable par Affichage › Barre d'état. À gauche, l'état des routeurs ; à droite, le gérant, le thème et la version.
 
 ## Composants
 
-- `Page` : en-tête (fil d'Ariane, titre, actions) + contenu pleine largeur.
+- `Page` : en-tête (fil d'Ariane, titre, sous-titre, actions) + contenu pleine largeur.
+- Indicateur (tableau de bord) : icône et libellé, grand chiffre, barre de progression facultative, détail.
 - `SettingsCard` : icône, titre, description, contrôle à droite ; cliquable avec un chevron quand elle mène à une sous-page. Cartes d'un groupe espacées de 6 px.
 - `StatusText` : état d'un routeur, toujours icône colorée + texte (« En ligne », « Connexion… », « Hors ligne »).
 - Connexion : écran du type ouverture de session Windows (logo dans un disque, nom, gérant, mot de passe avec la flèche).
@@ -80,7 +84,7 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 
 - Largeur maximale sur les pages, marges qui laissent un vide à droite.
 - Coins carrés, ou un même coin sur toutes les surfaces quelle que soit leur taille.
-- Couleurs vives hors des états, dégradés, ombres lourdes.
+- Couleurs vives hors des états (le vert de L'Avocatier compris), dégradés, ombres.
 - Couleur seule pour porter une information.
 - Texte sous 14 px.
 - Icônes d'autres familles que Fluent System Icons, emojis.

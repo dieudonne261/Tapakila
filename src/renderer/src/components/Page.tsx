@@ -5,24 +5,30 @@ import { t } from '../../../shared/i18n'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
-  // Sur le fond de la fenêtre, à côté du menu latéral : 16 px d'écart à gauche, 24 px au bord droit.
+  // Dans le grand panneau : marges larges, comme une page de document.
   root: {
     display: 'flex',
     flexDirection: 'column',
-    gap: tokens.spacingVerticalXL,
+    gap: '28px',
     minHeight: '100%',
     boxSizing: 'border-box',
-    padding: `12px 24px 24px 16px`
+    padding: '36px 44px 44px'
   },
-  // En-tête : fil d'Ariane (sous-pages), grand titre, actions à droite.
+  // En-tête : fil d'Ariane (sous-pages), grand titre, sous-titre, actions alignées en bas à droite.
   header: {
     display: 'flex',
+    flexWrap: 'wrap',
     alignItems: 'flex-end',
     justifyContent: 'space-between',
-    gap: tokens.spacingHorizontalL,
-    minHeight: '40px'
+    gap: tokens.spacingHorizontalL
   },
-  heading: { display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 },
+  heading: { display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 },
+  subtitle: {
+    margin: 0,
+    color: tokens.colorNeutralForeground2,
+    fontSize: tokens.fontSizeBase400,
+    lineHeight: tokens.lineHeightBase400
+  },
   crumbs: {
     display: 'flex',
     alignItems: 'center',
@@ -53,8 +59,8 @@ const useStyles = makeStyles({
     textOverflow: 'ellipsis',
     whiteSpace: 'nowrap',
     fontFamily: win.fontDisplay,
-    fontSize: tokens.fontSizeBase600,
-    lineHeight: tokens.lineHeightBase600,
+    fontSize: tokens.fontSizeHero800,
+    lineHeight: tokens.lineHeightHero800,
     fontWeight: tokens.fontWeightSemibold,
     letterSpacing: '-0.01em'
   },
@@ -62,9 +68,11 @@ const useStyles = makeStyles({
   body: { flexGrow: 1, display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalL }
 })
 
-/** Page de la zone de travail : fil d'Ariane (sous-pages), titre, actions, puis contenu pleine largeur. */
+/** Page de la zone de travail : fil d'Ariane (sous-pages), titre, sous-titre, actions, puis contenu pleine largeur. */
 export function Page(props: {
   title: string
+  /** Ligne sous le titre (date, résumé). */
+  subtitle?: string
   parent?: { label: string; onClick: () => void }
   actions?: ReactNode
   children?: ReactNode
@@ -90,6 +98,7 @@ export function Page(props: {
             </nav>
           ) : null}
           <h1 className={styles.title}>{props.title}</h1>
+          {props.subtitle ? <p className={styles.subtitle}>{props.subtitle}</p> : null}
         </div>
         {props.actions ? <div className={styles.actions}>{props.actions}</div> : null}
       </div>

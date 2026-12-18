@@ -1,47 +1,49 @@
-// Couleurs et coins du poste de travail, absents de Fluent UI React. Fond de fenêtre uni (ou Mica), panneaux
-// flottants arrondis posés dessus : menu latéral, cartes, dialogues. Voir docs/design/interface-windows11.md.
+// Couleurs et coins du poste de travail, absents de Fluent UI React. Fond de fenêtre uni (ou Mica) portant la barre
+// de titre et le menu latéral ; à droite, un grand panneau arrondi porte les pages. Voir docs/design/interface-windows11.md.
 
 const LIGHT = {
-  // Fond de la fenêtre (barre de titre, barre d'état, autour des panneaux) : légèrement transparent pour Mica.
-  '--win-canvas': '#EEF0F3E6',
-  // Panneaux flottants : menu latéral, cartes.
+  // Fond de la fenêtre (barre de titre, menu latéral, barre d'état) : légèrement transparent pour Mica.
+  '--win-canvas': '#F3F3F3E6',
+  // Grand panneau des pages.
   '--win-panel': '#FFFFFF',
-  '--win-border': '#E1E4E8',
+  '--win-border': '#E3E3E3',
   '--win-card': '#FFFFFF',
-  '--win-card-hover': '#F6F7F9',
-  '--win-card-pressed': '#F0F2F5',
-  '--win-card-stroke': '#E1E4E8',
+  '--win-card-hover': '#F7F7F7',
+  '--win-card-pressed': '#F1F1F1',
+  '--win-card-stroke': '#E3E3E3',
   '--win-item-hover': '#0000000A',
   '--win-item-selected': '#00000012',
   '--win-subtle': '#0000000A',
-  '--win-divider': '#ECEEF1',
-  '--win-text-secondary': '#5F6368',
+  '--win-divider': '#EBEBEB',
+  '--win-track': '#E6E6E6',
+  '--win-text-secondary': '#5C5C5C',
   '--win-success': '#0F7B0F',
   '--win-caution': '#9D5D00',
   '--win-critical': '#C42B1C',
   '--win-scrollbar': '#00000059',
-  '--win-shadow': '0 1px 2px #0000000D',
+  '--win-shadow': 'none',
   '--win-logo-filter': 'none'
 }
 
 const DARK: typeof LIGHT = {
-  '--win-canvas': '#121316E6',
-  '--win-panel': '#18191D',
-  '--win-border': '#26282D',
-  '--win-card': '#1A1B1F',
-  '--win-card-hover': '#202126',
-  '--win-card-pressed': '#17181B',
-  '--win-card-stroke': '#26282D',
+  '--win-canvas': '#1C1C1EE6',
+  '--win-panel': '#232326',
+  '--win-border': '#333338',
+  '--win-card': '#232326',
+  '--win-card-hover': '#2A2A2E',
+  '--win-card-pressed': '#202023',
+  '--win-card-stroke': '#333338',
   '--win-item-hover': '#FFFFFF0D',
   '--win-item-selected': '#FFFFFF17',
   '--win-subtle': '#FFFFFF0D',
-  '--win-divider': '#24262B',
-  '--win-text-secondary': '#9A9CA3',
+  '--win-divider': '#2E2E33',
+  '--win-track': '#3A3A3F',
+  '--win-text-secondary': '#A3A3A8',
   '--win-success': '#6CCB5F',
   '--win-caution': '#FCE100',
   '--win-critical': '#FF99A4',
   '--win-scrollbar': '#FFFFFF59',
-  '--win-shadow': '0 1px 2px #00000040',
+  '--win-shadow': 'none',
   // Logo noir de Dede Services : passé en blanc sur fond sombre.
   '--win-logo-filter': 'invert(1)'
 }
@@ -64,6 +66,8 @@ export const win = {
   itemSelected: 'var(--win-item-selected)',
   subtle: 'var(--win-subtle)',
   divider: 'var(--win-divider)',
+  /** Fond des barres de progression. */
+  track: 'var(--win-track)',
   textSecondary: 'var(--win-text-secondary)',
   success: 'var(--win-success)',
   caution: 'var(--win-caution)',
@@ -72,12 +76,12 @@ export const win = {
   logoFilter: 'var(--win-logo-filter)',
   // Coins, du plus petit au plus grand : plus la surface est grande, plus le coin est rond.
   /** Boutons, champs, éléments du menu, pastilles d'icône. */
-  radiusControl: '8px',
+  radiusControl: '6px',
   /** Cartes (tableau de bord, réglages). */
-  radiusCard: '12px',
-  /** Panneaux flottants (menu latéral) et dialogues. */
-  radiusPanel: '16px',
-  /** Écart entre les panneaux et le bord de la fenêtre. */
+  radiusCard: '10px',
+  /** Grand panneau des pages, dialogues. */
+  radiusPanel: '12px',
+  /** Écart entre le grand panneau et le bord de la fenêtre. */
   gutter: '8px',
   fontDisplay: '"Segoe UI Variable Display", "Segoe UI", sans-serif'
 } as const

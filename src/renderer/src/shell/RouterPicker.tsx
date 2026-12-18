@@ -18,7 +18,7 @@ const useStyles = makeStyles({
     gap: tokens.spacingHorizontalM,
     minWidth: 0
   },
-  dropdown: { minWidth: '200px', maxWidth: '260px' },
+  dropdown: { minWidth: '320px', maxWidth: '420px' },
   option: {
     display: 'flex',
     alignItems: 'center',

@@ -19,6 +19,15 @@ export const fr = {
     statusBar: "Barre d'état",
     showStatusBar: "Afficher la barre d'état",
     hideStatusBar: "Masquer la barre d'état",
+    toDark: 'Passer au thème sombre',
+    toLight: 'Passer au thème clair',
+    routersCard: {
+      title: 'Routeurs',
+      online: '{online} sur {total} en ligne',
+      allOnline: 'Tous répondent',
+      offline: '{n} hors ligne',
+      none: 'Aucun routeur'
+    },
     menus: {
       file: 'Fichier',
       view: 'Affichage',
@@ -171,7 +180,28 @@ export const fr = {
     traffic: 'Trafic',
     network: 'Réseau',
     pppoe: 'PPPoE',
-    settings: 'Réglages'
+    settings: 'Réglages',
+    groups: {
+      activity: 'Activité',
+      management: 'Gestion',
+      setup: 'Configuration'
+    }
+  },
+  dashboard: {
+    greeting: 'Bonjour {name}',
+    greetingAnonymous: 'Bonjour',
+    noRouter: 'aucun routeur enregistré',
+    allOnline: 'tous les routeurs répondent',
+    offlineOne: 'un routeur hors ligne',
+    offlineMany: '{n} routeurs hors ligne',
+    onlineLabel: 'Routeurs en ligne',
+    onlineDetail: 'sur {total} enregistrés',
+    onlineDetailOne: 'sur 1 enregistré',
+    offlineLabel: 'Hors ligne',
+    offlineNone: 'Aucun incident',
+    offlineSome: 'Détail sur les cartes ci-dessous',
+    availabilityLabel: 'Disponibilité',
+    availabilityDetail: '{online} / {total} routeurs répondent'
   },
   errors: {
     INVALID_INPUT: 'Certaines valeurs sont invalides.',

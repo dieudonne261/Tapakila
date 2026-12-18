@@ -1,17 +1,21 @@
-import { Button, makeStyles, Toast, ToastTitle, tokens, Tooltip, useToastController } from '@fluentui/react-components'
 import {
-  LockClosed20Regular,
-  PanelBottomContract20Regular,
-  PanelBottomExpand20Regular,
-  PanelLeftContract20Regular,
-  PanelLeftExpand20Regular
-} from '@fluentui/react-icons'
+  Button,
+  makeStyles,
+  mergeClasses,
+  Toast,
+  ToastTitle,
+  tokens,
+  Tooltip,
+  useToastController
+} from '@fluentui/react-components'
+import { LockClosed20Regular, WeatherMoon20Regular, WeatherSunny20Regular } from '@fluentui/react-icons'
 import { useEffect, useState, type ReactNode } from 'react'
 import type { ThemeMode } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { api } from '../api'
 import { useActivityPing } from '../hooks/useActivityPing'
+import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
 import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
@@ -30,7 +34,7 @@ import { TitleBar } from './TitleBar'
 const NAV_KEY = 'mikrodede.navCollapsed'
 const STATUS_KEY = 'mikrodede.statusBar'
 
-// Fond de fenêtre uni ; le menu latéral flotte dessus, arrondi, et les pages posent leurs cartes à côté.
+// Fond de fenêtre uni portant la barre de titre et le menu ; les pages dans un grand panneau arrondi à droite.
 const useStyles = makeStyles({
   root: {
     display: 'grid',
@@ -40,9 +44,18 @@ const useStyles = makeStyles({
     backgroundColor: win.canvas
   },
   titleBar: { gridColumn: '1 / -1' },
-  nav: { minHeight: 0, padding: `0 0 ${win.gutter} ${win.gutter}` },
-  // Zone de travail : sur le fond de la fenêtre, sur toute la largeur restante.
-  content: { minWidth: 0, minHeight: 0, overflow: 'auto' },
+  nav: { minHeight: 0 },
+  // Zone de travail : grand panneau arrondi sur toute la largeur restante.
+  content: {
+    minWidth: 0,
+    minHeight: 0,
+    overflow: 'auto',
+    marginRight: win.gutter,
+    backgroundColor: win.panel,
+    border: `1px solid ${win.border}`,
+    borderRadius: win.radiusPanel
+  },
+  contentBottom: { marginBottom: win.gutter },
   statusBar: { gridColumn: '1 / -1' }
 })
 
@@ -58,7 +71,7 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const { dispatchToast } = useToastController(TOASTER_ID)
   const settings = useUiSettings()
   const [navCollapsed, setNavCollapsed] = useState(() => readFlag(localStorage.getItem(NAV_KEY), false))
-  const [statusBar, setStatusBar] = useState(() => readFlag(localStorage.getItem(STATUS_KEY), true))
+  const [statusBar, setStatusBar] = useState(() => readFlag(localStorage.getItem(STATUS_KEY), false))
   const [aboutOpen, setAboutOpen] = useState(false)
   const [version, setVersion] = useState('')
   useActivityPing()
@@ -101,6 +114,8 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   }
 
   const theme = settings?.theme ?? 'system'
+  const systemDark = useSystemDark()
+  const dark = theme === 'dark' || (theme === 'system' && systemDark)
   const navigatePage = (page: Route['page']) => onNavigate({ page, section: page === 'settings' ? 'home' : undefined })
 
   return (
@@ -129,25 +144,12 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
         middle={<RouterPicker onAddRouter={() => onNavigate({ page: 'settings', section: 'routers' })} />}
         end={
           <>
-            <Tooltip
-              content={`${t(navCollapsed ? 'shell.openMenu' : 'shell.closeMenu')} (Ctrl+B)`}
-              relationship="label"
-            >
+            <Tooltip content={t(dark ? 'shell.toLight' : 'shell.toDark')} relationship="label">
               <Button
                 className="no-drag"
                 appearance="subtle"
-                aria-pressed={!navCollapsed}
-                icon={navCollapsed ? <PanelLeftExpand20Regular /> : <PanelLeftContract20Regular />}
-                onClick={toggleNav}
-              />
-            </Tooltip>
-            <Tooltip content={t(statusBar ? 'shell.hideStatusBar' : 'shell.showStatusBar')} relationship="label">
-              <Button
-                className="no-drag"
-                appearance="subtle"
-                aria-pressed={statusBar}
-                icon={statusBar ? <PanelBottomContract20Regular /> : <PanelBottomExpand20Regular />}
-                onClick={() => setStatusBar((v) => !v)}
+                icon={dark ? <WeatherSunny20Regular /> : <WeatherMoon20Regular />}
+                onClick={() => void setTheme(dark ? 'light' : 'dark')}
               />
             </Tooltip>
             <Tooltip content={`${t('shell.lock')} (Ctrl+L)`} relationship="label">
@@ -157,9 +159,11 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
         }
       />
       <div className={styles.nav}>
-        <NavMenu page={props.route.page} collapsed={navCollapsed} onNavigate={navigatePage} />
+        <NavMenu page={props.route.page} collapsed={navCollapsed} onNavigate={navigatePage} onToggle={toggleNav} />
       </div>
-      <main className={styles.content}>{renderPage(props.route, onNavigate)}</main>
+      <main className={mergeClasses(styles.content, !statusBar && styles.contentBottom)}>
+        {renderPage(props.route, onNavigate)}
+      </main>
       {statusBar ? (
         <div className={styles.statusBar}>
           <StatusBar theme={theme} onTheme={(mode) => void setTheme(mode)} onNavigate={onNavigate} version={version} />

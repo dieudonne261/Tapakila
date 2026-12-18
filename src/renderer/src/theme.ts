@@ -38,12 +38,12 @@ function accent(main: string, hover: string, pressed: string, selected: string, 
   }
 }
 
-// Coins arrondis : boutons et champs à 8 px, menus à 10 px, dialogues à 16 px (voir win11.ts).
+// Coins arrondis : boutons et champs à 6 px, menus à 8 px, dialogues à 12 px (voir win11.ts).
 const RADII: Partial<Theme> = {
   borderRadiusSmall: '4px',
-  borderRadiusMedium: '8px',
-  borderRadiusLarge: '10px',
-  borderRadiusXLarge: '16px'
+  borderRadiusMedium: '6px',
+  borderRadiusLarge: '8px',
+  borderRadiusXLarge: '12px'
 }
 
 export const lightTheme: Theme = {

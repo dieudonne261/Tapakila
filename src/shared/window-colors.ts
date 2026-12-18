@@ -1,5 +1,5 @@
-/** Hauteur de la barre de titre (40 px : menus et sélecteur de routeur, comme la barre de titre de VS Code). */
-export const TITLE_BAR_HEIGHT = 40
+/** Hauteur de la barre de titre (48 px : logo, menus, sélecteur de routeur au centre). */
+export const TITLE_BAR_HEIGHT = 48
 
 export interface WindowColors {
   /** Fond de la zone des boutons natifs (titleBarOverlay.color). */
@@ -14,7 +14,7 @@ export interface WindowColors {
 export function windowColors(dark: boolean, micaActive: boolean): WindowColors {
   const symbol = dark ? '#ffffff' : '#000000'
   if (micaActive) return { overlay: '#00000000', symbol, background: '#00000000' }
-  const solid = dark ? '#121316' : '#eef0f3'
+  const solid = dark ? '#1c1c1e' : '#f3f3f3'
   // Zone des boutons natifs transparente : la barre de titre dessinée par l'interface passe dessous, sur toute la largeur.
   return { overlay: '#00000000', symbol, background: solid }
 }

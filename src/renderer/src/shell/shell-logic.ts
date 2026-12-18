@@ -1,4 +1,4 @@
-// Logique sans React de la coquille : raccourcis, préférences de disposition, résumé des routeurs.
+// Logique sans React de la coquille : raccourcis, préférences de disposition, résumé des routeurs, date.
 import type { RouterStatus, RouterView } from '../../../shared/api'
 
 export type ShellAction = 'toggleNav' | 'lock' | 'settings'
@@ -45,4 +45,16 @@ export function routerSummary(
     else if (state === 'offline') offline += 1
   }
   return { total: routers.length, online, offline }
+}
+
+/** Part des routeurs en ligne, en pourcentage arrondi ; 0 sans routeur. */
+export function availabilityPercent(summary: { total: number; online: number }): number {
+  return summary.total === 0 ? 0 : Math.round((summary.online / summary.total) * 100)
+}
+
+const LONG_DATE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
+
+/** Date en toutes lettres : « vendredi 23 octobre 2026 ». */
+export function longDate(date: Date): string {
+  return LONG_DATE.format(date)
 }

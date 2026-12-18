@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { RouterStatus, RouterView } from '../../../shared/api'
-import { readFlag, routerSummary, shortcutAction } from './shell-logic'
+import { availabilityPercent, longDate, readFlag, routerSummary, shortcutAction } from './shell-logic'
 
 const key = (k: string, mods: Partial<Record<'ctrlKey' | 'shiftKey' | 'altKey' | 'metaKey', boolean>> = {}) => ({
   key: k,
@@ -51,7 +51,7 @@ const status = (id: number, state: RouterStatus['state']): RouterStatus => ({
   version: null
 })
 
-test('résumé des routeurs pour la barre d’état', () => {
+test('résumé des routeurs', () => {
   expect(routerSummary([], new Map())).toEqual({ total: 0, online: 0, offline: 0 })
   const statuses = new Map([
     [1, status(1, 'online')],
@@ -63,4 +63,14 @@ test('résumé des routeurs pour la barre d’état', () => {
     online: 1,
     offline: 1
   })
+})
+
+test('disponibilité : part des routeurs en ligne, arrondie, 0 sans routeur', () => {
+  expect(availabilityPercent({ total: 0, online: 0, offline: 0 })).toBe(0)
+  expect(availabilityPercent({ total: 5, online: 1, offline: 4 })).toBe(20)
+  expect(availabilityPercent({ total: 3, online: 2, offline: 0 })).toBe(67)
+})
+
+test('date du jour en toutes lettres, en français', () => {
+  expect(longDate(new Date(2026, 9, 23))).toBe('vendredi 23 octobre 2026')
 })
