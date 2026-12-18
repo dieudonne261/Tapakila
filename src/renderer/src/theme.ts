@@ -1,6 +1,5 @@
 import { createDarkTheme, createLightTheme, type BrandVariants, type Theme } from '@fluentui/react-components'
-
-export const FONT = '"Segoe UI Variable Text", "Segoe UI Variable", "Segoe UI", sans-serif'
+import { FONT } from './fonts'
 
 // Marque Dede Services : noir et blanc. Le dégradé reste en gris ; l'accent est forcé ci-dessous.
 const grey: BrandVariants = {

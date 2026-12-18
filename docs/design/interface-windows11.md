@@ -46,12 +46,12 @@ Plus la surface est grande, plus le coin est rond.
 
 ## Typographie
 
-Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au moins** (cahier des charges) : corps, descriptions, menus, barre d'état, info-bulles, aides et erreurs sous les champs. Seul le nom de l'application dans la barre de titre de l'écran de connexion est en 12 px, comme dans Windows.
+**Google Sans**, intégrée au logiciel (licence libre SIL OFL 1.1, utilisable dans un logiciel vendu) : paquet `@fontsource-variable/google-sans`, déclarée dans `src/renderer/src/fonts.css`. Seuls l'alphabet latin et ses extensions sont embarqués (57 Ko), en graisse variable de 400 à 700 ; Segoe UI ne sert qu'en secours. Elle remplace Segoe UI Variable, prévue par le cahier des charges. Ne pas utiliser les fichiers « Product Sans » qu'on trouve en ligne : cette police reste réservée à Google. **Tout le texte fait 14 px au moins** (cahier des charges) : corps, descriptions, menus, barre d'état, info-bulles, aides et erreurs sous les champs. Seul le nom de l'application dans la barre de titre de l'écran de connexion est en 12 px, comme dans Windows.
 
 | Niveau | Taille / interligne | Graisse |
 | --- | --- | --- |
-| Titre de page (« Bonjour … » sur le tableau de bord) | 32 / 40, coupe Display | Semibold |
-| Chiffre d'un indicateur | 32 / 40, coupe Display | Semibold |
+| Titre de page (« Bonjour … » sur le tableau de bord) | 32 / 40 | Semibold |
+| Chiffre d'un indicateur | 32 / 40 | Semibold |
 | Sous-titre de page, entrées du menu | 16 / 22 | Regular (Semibold pour la page ouverte) |
 | Nom d'un routeur sur sa carte | 16 / 22 | Semibold |
 | Titre de groupe, fil d'Ariane | 14 / 20 | Semibold / Regular |

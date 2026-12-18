@@ -1,3 +1,5 @@
+import { FONT_DISPLAY } from './fonts'
+
 // Couleurs et coins du poste de travail, absents de Fluent UI React. Fond de fenêtre uni (ou Mica) portant la barre
 // de titre et le menu latéral ; à droite, un grand panneau arrondi porte les pages. Voir docs/design/interface-windows11.md.
 
@@ -79,5 +81,5 @@ export const win = {
   radiusPanel: '12px',
   /** Écart entre le grand panneau et le bord de la fenêtre. */
   gutter: '8px',
-  fontDisplay: '"Segoe UI Variable Display", "Segoe UI", sans-serif'
+  fontDisplay: FONT_DISPLAY
 } as const
