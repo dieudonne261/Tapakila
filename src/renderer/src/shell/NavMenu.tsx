@@ -80,15 +80,21 @@ const useStyles = makeStyles({
     padding: `0 ${win.gutter} ${win.gutter}`,
     overflowX: 'hidden',
     overflowY: 'auto',
-    scrollbarWidth: 'thin'
+    scrollbarWidth: 'thin',
+    // Repli et dépli : la largeur glisse, les icônes restent en place, les libellés s'effacent.
+    transitionProperty: 'width',
+    transitionDuration: '260ms',
+    transitionTimingFunction: tokens.curveEasyEase
   },
   expanded: { width: '260px' },
   collapsed: { width: '64px' },
   toggleRow: { padding: '0 0 4px' },
   toggle: { width: '48px', padding: 0, justifyContent: 'center' },
   group: { display: 'flex', flexDirection: 'column', gap: '2px', paddingBottom: tokens.spacingVerticalS },
-  groupTitle: { padding: '4px 12px', color: tokens.colorNeutralForeground1 },
-  groupRule: { height: '1px', margin: '8px 12px 10px', backgroundColor: win.divider },
+  groupTitle: { padding: '4px 14px', color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
+  // Libellés (titres, pages, gérant) : s'effacent quand le menu se replie, reviennent quand il se déplie.
+  fade: { transitionProperty: 'opacity', transitionDuration: '200ms', transitionTimingFunction: tokens.curveEasyEase },
+  hidden: { opacity: 0, transitionDuration: '120ms' },
   list: { listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: '2px' },
   grow: { flexGrow: 1 },
   ellipsis: { overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' },
@@ -101,7 +107,7 @@ const useStyles = makeStyles({
     boxSizing: 'border-box',
     height: '40px',
     width: '100%',
-    padding: '0 12px',
+    padding: '0 14px',
     border: 'none',
     borderRadius: win.radiusControl,
     backgroundColor: 'transparent',
@@ -111,10 +117,12 @@ const useStyles = makeStyles({
     lineHeight: tokens.lineHeightBase400,
     textAlign: 'left',
     cursor: 'pointer',
+    transitionProperty: 'background-color',
+    transitionDuration: '150ms',
+    transitionTimingFunction: tokens.curveEasyEase,
     ':hover': { backgroundColor: win.itemHover },
     ':focus-visible': { outline: `2px solid ${tokens.colorStrokeFocus2}`, outlineOffset: '-2px' }
   },
-  itemCollapsed: { justifyContent: 'center', padding: 0 },
   selected: { fontWeight: tokens.fontWeightSemibold },
   // Trait de la page ouverte, au bord gauche, dans la couleur d'accent (noir en clair, blanc en sombre).
   indicator: {
@@ -124,7 +132,11 @@ const useStyles = makeStyles({
     bottom: '10px',
     width: '3px',
     borderRadius: '2px',
-    backgroundColor: tokens.colorBrandBackground
+    backgroundColor: tokens.colorBrandBackground,
+    // Arrivée sur une page : le trait se déploie depuis son centre.
+    animationName: { from: { opacity: 0, transform: 'scaleY(0.2)' }, to: { opacity: 1, transform: 'none' } },
+    animationDuration: '260ms',
+    animationTimingFunction: tokens.curveDecelerateMax
   },
   icon: { display: 'flex', fontSize: '20px', flexShrink: 0, color: win.textSecondary },
   iconSelected: { color: tokens.colorNeutralForeground1 },
@@ -138,10 +150,26 @@ const useStyles = makeStyles({
     borderRadius: win.radiusCard,
     backgroundColor: win.subtle,
     // Fenêtre basse : l'encart cède la place au menu (le tableau de bord donne le même résumé).
-    '@media (max-height: 820px)': { display: 'none' }
+    '@media (max-height: 820px)': { display: 'none' },
+    animationName: { from: { opacity: 0 }, to: { opacity: 1 } },
+    animationDuration: '200ms',
+    animationDelay: '120ms',
+    animationFillMode: 'both'
   },
   track: { height: '4px', borderRadius: '2px', backgroundColor: win.track, overflow: 'hidden' },
-  bar: { height: '100%', borderRadius: '2px', backgroundColor: tokens.colorBrandBackground },
+  bar: {
+    height: '100%',
+    borderRadius: '2px',
+    backgroundColor: tokens.colorBrandBackground,
+    transformOrigin: 'left',
+    // Remplissage à l'arrivée, puis glissement quand la valeur change.
+    animationName: { from: { transform: 'scaleX(0)' }, to: { transform: 'none' } },
+    animationDuration: '700ms',
+    animationTimingFunction: tokens.curveDecelerateMax,
+    transitionProperty: 'width',
+    transitionDuration: '500ms',
+    transitionTimingFunction: tokens.curveDecelerateMax
+  },
   account: {
     display: 'grid',
     gridTemplateColumns: '40px minmax(0, 1fr)',
@@ -149,7 +177,6 @@ const useStyles = makeStyles({
     columnGap: tokens.spacingHorizontalM,
     padding: '12px 4px 4px'
   },
-  accountCollapsed: { gridTemplateColumns: '40px', justifyContent: 'center', padding: '12px 0 4px' },
   avatar: {
     display: 'flex',
     borderRadius: '50%',
@@ -190,7 +217,7 @@ export function NavMenu(props: {
           label,
           <button
             type="button"
-            className={mergeClasses(styles.item, props.collapsed && styles.itemCollapsed, selected && styles.selected)}
+            className={mergeClasses(styles.item, selected && styles.selected)}
             aria-current={selected ? 'page' : undefined}
             onClick={() => props.onNavigate(id)}
           >
@@ -198,7 +225,9 @@ export function NavMenu(props: {
             <span className={mergeClasses(styles.icon, selected && styles.iconSelected)} aria-hidden>
               <Icon />
             </span>
-            {props.collapsed ? null : <span className={styles.ellipsis}>{label}</span>}
+            <span className={mergeClasses(styles.ellipsis, styles.fade, props.collapsed && styles.hidden)}>
+              {label}
+            </span>
           </button>
         )}
       </li>
@@ -230,14 +259,16 @@ export function NavMenu(props: {
       </div>
 
       <div className={styles.grow}>
-        {NAV_GROUPS.map((group, index) => {
+        {NAV_GROUPS.map((group) => {
           const title = t(`nav.groups.${group.key}`)
-          let heading: ReactElement | null = <Body1Strong className={styles.groupTitle}>{title}</Body1Strong>
-          // Replié : un trait court remplace le titre du groupe.
-          if (props.collapsed) heading = index > 0 ? <div className={styles.groupRule} aria-hidden /> : null
           return (
             <div key={group.key} className={styles.group} role="group" aria-label={title}>
-              {heading}
+              <Body1Strong
+                className={mergeClasses(styles.groupTitle, styles.fade, props.collapsed && styles.hidden)}
+                aria-hidden
+              >
+                {title}
+              </Body1Strong>
               <ul className={styles.list}>{group.pages.map(({ id, Icon }) => item(id, Icon))}</ul>
             </div>
           )
@@ -269,7 +300,7 @@ export function NavMenu(props: {
 
       <ul className={styles.list}>{item('settings', SETTINGS_ICON)}</ul>
 
-      <div className={mergeClasses(styles.account, props.collapsed && styles.accountCollapsed)}>
+      <div className={styles.account}>
         {props.collapsed ? (
           <Tooltip
             content={managerName ? `${managerName}, ${business}` : business}
@@ -281,14 +312,14 @@ export function NavMenu(props: {
             </span>
           </Tooltip>
         ) : (
-          <>
+          <span className={styles.avatar}>
             <Avatar name={managerName || business} size={40} color="brand" aria-hidden />
-            <span className={styles.names}>
-              <Body1Strong className={styles.ellipsis}>{managerName || business}</Body1Strong>
-              <Body1 className={mergeClasses(styles.ellipsis, styles.secondary)}>{business}</Body1>
-            </span>
-          </>
+          </span>
         )}
+        <span className={mergeClasses(styles.names, styles.fade, props.collapsed && styles.hidden)}>
+          <Body1Strong className={styles.ellipsis}>{managerName || business}</Body1Strong>
+          <Body1 className={mergeClasses(styles.ellipsis, styles.secondary)}>{business}</Body1>
+        </span>
       </div>
     </nav>
   )

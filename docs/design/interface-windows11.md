@@ -49,7 +49,7 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 ## Disposition
 
 ```
- [Dd]  Fichier Affichage Aller Aide   [ Cyber 1                ▾ ] ● En ligne  il y a 3 s       ☾ 🔒  — □ ×   ← 48 px
+ [Dd]                        [ Cyber 1                ▾ ] ● En ligne  il y a 3 s           ☾ 🔒 ⋯  — □ ×   ← 48 px
   ☰                    ╭───────────────────────────────────────────────────────────────────────╮
   Activité             │  Bonjour Dede                                     [+ Ajouter un routeur] │
  ▌⌂ Tableau de bord    │  vendredi 18 décembre 2026, un routeur hors ligne                      │
@@ -66,10 +66,10 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
   (GT) Gérant Test     ╰───────────────────────────────────────────────────────────────────────╯
 ```
 
-- **Barre de titre (48 px)** : logo, menus **Fichier** (Verrouiller Ctrl+L, Quitter), **Affichage** (menu latéral Ctrl+B, barre d'état, thème), **Aller** (toutes les pages, Réglages Ctrl+,), **Aide** (À propos). Au centre, le routeur choisi et son état. À droite, la bascule clair / sombre et le verrouillage, puis les boutons natifs.
+- **Barre de titre (48 px)** : logo seul à gauche, sans menus texte. Le champ du routeur choisi est **centré sur toute la largeur de la fenêtre** (boutons natifs compris) ; son état et sa dernière réponse sont accrochés à sa droite sans décaler le champ. À droite : bascule clair / sombre, verrouillage (Ctrl+L), menu ⋯ (barre d'état, À propos, Quitter).
 - **Menu latéral** : sur le fond, sans cadre. Bouton ☰ en haut (Ctrl+B) ; déplié (260 px) avec les titres de groupe **Activité**, **Gestion**, **Configuration**, ou replié (64 px, icônes seules avec info-bulle, traits courts entre les groupes). Page ouverte : trait d'accent de 3 px au bord gauche, icône et texte appuyés. En bas : encart des routeurs (masqué si la fenêtre fait moins de 820 px de haut), Réglages, puis le gérant (avatar à initiales, nom, entreprise). L'état replié ou déplié est gardé d'une session à l'autre.
 - **Zone de travail** : grand panneau arrondi à 8 px du bord droit (et du bas sans barre d'état). Chaque page commence par un en-tête (fil d'Ariane pour les sous-pages, grand titre, sous-titre, actions à droite), puis son contenu **sur toute la largeur**, sans largeur maximale. Les grilles de cartes s'étirent (`auto-fit`).
-- **Barre d'état (28 px)** : masquée par défaut, affichable par Affichage › Barre d'état. À gauche, l'état des routeurs ; à droite, le gérant, le thème et la version.
+- **Barre d'état (28 px)** : masquée par défaut, affichable par le menu ⋯ › Barre d'état. À gauche, l'état des routeurs ; à droite, le gérant, le thème et la version.
 
 ## Composants
 
@@ -78,7 +78,22 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 - `SettingsCard` : icône, titre, description, contrôle à droite ; cliquable avec un chevron quand elle mène à une sous-page. Cartes d'un groupe espacées de 6 px.
 - `StatusText` : état d'un routeur, toujours icône colorée + texte (« En ligne », « Connexion… », « Hors ligne »).
 - Connexion : écran du type ouverture de session Windows (logo dans un disque, nom, gérant, mot de passe avec la flèche).
-- Mouvement : seulement les transitions natives de Fluent (menus, dialogues, notifications).
+- Mouvement : voir la section suivante.
+
+## Mouvement
+
+Le mouvement répond aux gestes du gérant ; rien ne bouge tout seul en boucle. Courbes de Fluent (`curveDecelerateMax` pour ce qui arrive, `curveEasyEase` pour ce qui se transforme).
+
+| Moment | Mouvement | Durée |
+| --- | --- | --- |
+| Changement de page | la page apparaît en montant de 12 px | 320 ms |
+| Repli / dépli du menu (☰, Ctrl+B) | la largeur glisse, les icônes restent en place, les libellés s'effacent puis reviennent | 260 ms (libellés 120 / 200 ms) |
+| Page ouverte dans le menu | le trait d'accent se déploie depuis son centre | 260 ms |
+| Barres de progression | remplissage à l'arrivée, glissement quand la valeur change | 700 / 500 ms |
+| Survol (menu, cartes cliquables) | fondu du fond | 150 ms |
+| Menus, dialogues, notifications | transitions natives de Fluent | — |
+
+Si Windows a désactivé les effets d'animation (`prefers-reduced-motion`), tous les mouvements deviennent instantanés (`global.css`).
 
 ## Ce qu'on s'interdit
 

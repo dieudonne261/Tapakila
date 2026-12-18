@@ -7,13 +7,14 @@ import { BrandMark } from '../components/BrandMark'
 const useStyles = makeStyles({
   // Sur le fond de la fenêtre, sans bordure : les boutons natifs (zone transparente) se posent dessus.
   root: {
+    position: 'relative',
     height: `${TITLE_BAR_HEIGHT}px`,
     boxSizing: 'border-box'
   },
   // Les contrôles s'arrêtent avant les boutons réduire / agrandir / fermer.
   inner: {
     display: 'grid',
-    gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
+    gridTemplateColumns: 'minmax(0, 1fr) auto',
     alignItems: 'center',
     columnGap: tokens.spacingHorizontalM,
     height: '100%',
@@ -25,26 +26,34 @@ const useStyles = makeStyles({
   start: { display: 'flex', alignItems: 'center', gap: '2px', minWidth: 0 },
   logo: { marginRight: tokens.spacingHorizontalL },
   title: { color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
-  middle: { display: 'flex', alignItems: 'center', minWidth: 0 },
+  // Centré sur toute la largeur de la fenêtre (boutons natifs compris), pas seulement sur la zone libre.
+  middle: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    transform: 'translate(-50%, -50%)',
+    display: 'flex',
+    alignItems: 'center'
+  },
   end: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px' }
 })
 
 /**
- * Barre de titre déplaçable, comme celle de VS Code : logo et menus à gauche, sélecteur au centre,
- * boutons de disposition à droite. Sans menus, le nom de l'application suit le logo.
+ * Barre de titre déplaçable : logo à gauche (suivi du nom de l'application si `showName`), sélecteur au centre
+ * de la fenêtre, boutons à droite.
  */
-export function TitleBar(props: { menus?: ReactNode; middle?: ReactNode; end?: ReactNode; className?: string }) {
+export function TitleBar(props: { showName?: boolean; middle?: ReactNode; end?: ReactNode; className?: string }) {
   const styles = useStyles()
   return (
     <header className={mergeClasses(styles.root, props.className, 'drag')}>
       <div className={styles.inner}>
         <div className={styles.start}>
           <BrandMark height={22} className={styles.logo} />
-          {props.menus ?? <Caption1 className={styles.title}>{t('app.name')}</Caption1>}
+          {props.showName ? <Caption1 className={styles.title}>{t('app.name')}</Caption1> : null}
         </div>
-        <div className={styles.middle}>{props.middle}</div>
         <div className={styles.end}>{props.end}</div>
       </div>
+      {props.middle ? <div className={styles.middle}>{props.middle}</div> : null}
     </header>
   )
 }

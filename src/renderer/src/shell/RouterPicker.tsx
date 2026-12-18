@@ -12,11 +12,19 @@ import { win } from '../win11'
 const STORAGE_KEY = 'mikrodede.selectedRouter'
 
 const useStyles = makeStyles({
-  root: {
+  // Seul le champ compte pour le centrage : l'état du routeur est accroché à sa droite.
+  root: { position: 'relative', display: 'flex', alignItems: 'center' },
+  status: {
+    position: 'absolute',
+    left: '100%',
+    top: '50%',
+    transform: 'translateY(-50%)',
     display: 'flex',
     alignItems: 'center',
     gap: tokens.spacingHorizontalM,
-    minWidth: 0
+    marginLeft: tokens.spacingHorizontalM,
+    width: 'max-content',
+    whiteSpace: 'nowrap'
   },
   dropdown: { minWidth: '320px', maxWidth: '420px' },
   option: {
@@ -84,8 +92,10 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
           </Option>
         ))}
       </Dropdown>
-      <StatusText status={status} />
-      <Body1 className={styles.lastSeen}>{lastSeenText(status?.lastSeenAt ?? null, now)}</Body1>
+      <span className={styles.status}>
+        <StatusText status={status} />
+        <Body1 className={styles.lastSeen}>{lastSeenText(status?.lastSeenAt ?? null, now)}</Body1>
+      </span>
     </div>
   )
 }

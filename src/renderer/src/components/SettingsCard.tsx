@@ -24,6 +24,9 @@ const useStyles = makeStyles({
   noIcon: { gridTemplateColumns: 'minmax(0, 1fr) auto' },
   clickable: {
     cursor: 'pointer',
+    transitionProperty: 'background-color, border-color',
+    transitionDuration: '150ms',
+    transitionTimingFunction: tokens.curveEasyEase,
     ':hover': { backgroundColor: win.cardHover },
     ':active': { backgroundColor: win.cardPressed },
     ':focus-visible': {

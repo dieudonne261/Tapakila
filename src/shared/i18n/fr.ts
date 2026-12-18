@@ -11,7 +11,7 @@ export const fr = {
     off: 'Désactivé'
   },
   shell: {
-    menu: 'Menu',
+    more: "Plus d'options",
     openMenu: 'Déplier le menu latéral',
     closeMenu: 'Replier le menu latéral',
     lock: 'Verrouiller',

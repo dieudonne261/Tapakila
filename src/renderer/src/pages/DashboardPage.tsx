@@ -63,7 +63,19 @@ const useStyles = makeStyles({
     fontWeight: tokens.fontWeightSemibold
   },
   kpiTrack: { height: '4px', borderRadius: '2px', backgroundColor: win.track, overflow: 'hidden' },
-  kpiBar: { height: '100%', borderRadius: '2px', backgroundColor: tokens.colorBrandBackground },
+  kpiBar: {
+    height: '100%',
+    borderRadius: '2px',
+    backgroundColor: tokens.colorBrandBackground,
+    transformOrigin: 'left',
+    // Remplissage à l'arrivée, puis glissement quand la valeur change.
+    animationName: { from: { transform: 'scaleX(0)' }, to: { transform: 'none' } },
+    animationDuration: '700ms',
+    animationTimingFunction: tokens.curveDecelerateMax,
+    transitionProperty: 'width',
+    transitionDuration: '500ms',
+    transitionTimingFunction: tokens.curveDecelerateMax
+  },
   sectionHead: {
     display: 'flex',
     alignItems: 'baseline',

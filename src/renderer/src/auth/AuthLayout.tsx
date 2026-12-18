@@ -23,7 +23,7 @@ export function AuthLayout(props: { children: ReactNode }) {
   const styles = useStyles()
   return (
     <div className={styles.root}>
-      <TitleBar />
+      <TitleBar showName />
       <div className={styles.center}>{props.children}</div>
     </div>
   )

@@ -23,7 +23,7 @@ import { SettingsPage } from '../pages/settings/SettingsPage'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
 import { AboutDialog } from './AboutDialog'
-import { MenuBar } from './MenuBar'
+import { MoreMenu } from './MoreMenu'
 import { COMING_IN_LOT, NavMenu } from './NavMenu'
 import { RouterPicker } from './RouterPicker'
 import type { Navigate, Route } from './routes'
@@ -56,6 +56,14 @@ const useStyles = makeStyles({
     borderRadius: win.radiusPanel
   },
   contentBottom: { marginBottom: win.gutter },
+  // Changement de page : la nouvelle page monte de 12 px en apparaissant (décélération, 320 ms).
+  page: {
+    height: '100%',
+    animationName: { from: { opacity: 0, transform: 'translateY(12px)' }, to: { opacity: 1, transform: 'none' } },
+    animationDuration: '320ms',
+    animationTimingFunction: tokens.curveDecelerateMax,
+    animationFillMode: 'both'
+  },
   statusBar: { gridColumn: '1 / -1' }
 })
 
@@ -127,20 +135,6 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
     >
       <TitleBar
         className={styles.titleBar}
-        menus={
-          <MenuBar
-            navCollapsed={navCollapsed}
-            statusBarVisible={statusBar}
-            theme={theme}
-            onToggleNav={toggleNav}
-            onToggleStatusBar={() => setStatusBar((v) => !v)}
-            onTheme={(mode) => void setTheme(mode)}
-            onNavigate={navigatePage}
-            onLock={lock}
-            onQuit={() => void api.app.quit()}
-            onAbout={() => setAboutOpen(true)}
-          />
-        }
         middle={<RouterPicker onAddRouter={() => onNavigate({ page: 'settings', section: 'routers' })} />}
         end={
           <>
@@ -155,6 +149,12 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
             <Tooltip content={`${t('shell.lock')} (Ctrl+L)`} relationship="label">
               <Button className="no-drag" appearance="subtle" icon={<LockClosed20Regular />} onClick={lock} />
             </Tooltip>
+            <MoreMenu
+              statusBarVisible={statusBar}
+              onToggleStatusBar={() => setStatusBar((v) => !v)}
+              onAbout={() => setAboutOpen(true)}
+              onQuit={() => void api.app.quit()}
+            />
           </>
         }
       />
@@ -162,7 +162,9 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
         <NavMenu page={props.route.page} collapsed={navCollapsed} onNavigate={navigatePage} onToggle={toggleNav} />
       </div>
       <main className={mergeClasses(styles.content, !statusBar && styles.contentBottom)}>
-        {renderPage(props.route, onNavigate)}
+        <div key={`${props.route.page}/${props.route.section ?? ''}`} className={styles.page}>
+          {renderPage(props.route, onNavigate)}
+        </div>
       </main>
       {statusBar ? (
         <div className={styles.statusBar}>
