@@ -6,6 +6,17 @@ Ce document fixe le style de l'interface pour tous les lots. Disposition reprise
 
 Le gérant choisit **Système**, **Clair** ou **Sombre** (Réglages › Apparence, menu Affichage › Thème, ou la barre d'état). Le choix est enregistré dans la base (`settings.theme`) et appliqué par `nativeTheme.themeSource` : la fenêtre, ses boutons natifs et l'interface changent ensemble. « Système » suit le réglage de Windows.
 
+## Logo
+
+Un ticket dont le signal Wi-Fi est découpé, en noir et blanc. Kit et guide d'usage : `D:\Code\Logo\Logo\TAPAKILA-logo` (`GUIDE-Tapakila.md`). Composant `BrandMark`, tracés repris du kit dans `src/renderer/src/brand/tapakila-logo.ts`.
+
+- Le ticket seul, sans marge ; sa hauteur fixe la taille : 22 px dans la barre de titre, 24 px sur la création du compte, 48 px dans le disque de l'écran de connexion.
+- Trois arcs dès 22 px de haut (32 px sur la grille du kit) ; en dessous, la version réduite à deux arcs plus épais.
+- Noir en thème clair. En thème sombre, la version blanche du kit, aux découpes élargies : jamais le noir simplement inversé.
+- Le violet du kit n'est pas repris : l'accent reste noir ou blanc.
+- Icône de la fenêtre et de la barre des tâches : `resources/icon.ico`, tuile noire du kit (`02-app-icon`), de 16 à 256 px, en version réduite jusqu'à 40 px.
+- Le logo Dede Services (Dd, `assets/logo-dede-services.png`) reste réservé aux tickets imprimés.
+
 ## Couleurs
 
 Exposées en variables CSS (`--win-*`) par `src/renderer/src/win11.ts`.
@@ -49,7 +60,7 @@ Segoe UI Variable, déjà installée dans Windows. **Tout le texte fait 14 px au
 ## Disposition
 
 ```
- [Dd]                        [ Cyber 1                ▾ ] ● En ligne  il y a 3 s           ☾ 🔒    — □ ×   ← 48 px
+ [Logo]                      [ Cyber 1                ▾ ] ● En ligne  il y a 3 s           ☾ 🔒    — □ ×   ← 48 px
   ☰                    ╭───────────────────────────────────────────────────────────────────────╮
   Activité             │  Bonjour Dede                                     [+ Ajouter un routeur] │
  ▌⌂ Tableau de bord    │  vendredi 18 décembre 2026, un routeur hors ligne                      │

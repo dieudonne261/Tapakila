@@ -3,6 +3,7 @@ import { mkdirSync } from 'node:fs'
 import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import appIcon from '../../resources/icon.ico?asset'
 import { EVENTS } from '../shared/channels'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
@@ -183,7 +184,8 @@ function start(): void {
     dark: nativeTheme.shouldUseDarkColors,
     preloadPath: join(__dirname, '../preload/index.js'),
     devUrl,
-    indexHtml
+    indexHtml,
+    iconPath: appIcon
   })
   mainWindow.on('closed', () => {
     mainWindow = null

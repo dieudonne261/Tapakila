@@ -21,8 +21,7 @@ const LIGHT = {
   '--win-caution': '#9D5D00',
   '--win-critical': '#C42B1C',
   '--win-scrollbar': '#00000059',
-  '--win-shadow': 'none',
-  '--win-logo-filter': 'none'
+  '--win-shadow': 'none'
 }
 
 const DARK: typeof LIGHT = {
@@ -43,9 +42,7 @@ const DARK: typeof LIGHT = {
   '--win-caution': '#FCE100',
   '--win-critical': '#FF99A4',
   '--win-scrollbar': '#FFFFFF59',
-  '--win-shadow': 'none',
-  // Logo noir de Dede Services : passé en blanc sur fond sombre.
-  '--win-logo-filter': 'invert(1)'
+  '--win-shadow': 'none'
 }
 
 /** Pose les variables CSS du thème (clair ou sombre) sur `el`. */
@@ -73,7 +70,6 @@ export const win = {
   caution: 'var(--win-caution)',
   critical: 'var(--win-critical)',
   shadow: 'var(--win-shadow)',
-  logoFilter: 'var(--win-logo-filter)',
   // Coins, du plus petit au plus grand : plus la surface est grande, plus le coin est rond.
   /** Boutons, champs, éléments du menu, pastilles d'icône. */
   radiusControl: '6px',

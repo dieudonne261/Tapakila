@@ -83,3 +83,4 @@ Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl`
 | `src/shared` | Types, règles de validation et textes français communs |
 | `migrations` | Schéma de la base, appliqué au démarrage |
 | `scripts` | Outils de développement (faux routeur) |
+| `resources` | Icône de l'application (fenêtre et barre des tâches) |

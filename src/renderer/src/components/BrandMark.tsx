@@ -1,31 +1,29 @@
 import { makeStyles, mergeClasses } from '@fluentui/react-components'
-import logo from '../assets/logo-dede-services.png'
-import { win } from '../win11'
-
-// Proportions du logo Dede Services (1387 × 820).
-const RATIO = 1387 / 820
+import { LOGO_VIEWBOX, logoDrawing, logoWidth } from '../brand/tapakila-logo'
+import { useSystemDark } from '../hooks/useSystemDark'
 
 const useStyles = makeStyles({
-  img: {
-    display: 'block',
-    filter: win.logoFilter,
-    userSelect: 'none',
-    flexShrink: 0
-  }
+  svg: { display: 'block', flexShrink: 0 }
 })
 
-/** Logo Dede Services, noir en thème clair et blanc en thème sombre. Décoratif : le nom est écrit à côté. */
+/**
+ * Logo Tapakila (ticket au Wi-Fi découpé), noir en thème clair et blanc en thème sombre ; version réduite sous 22 px
+ * de haut. Décoratif : le nom est écrit à côté.
+ */
 export function BrandMark(props: { height: number; className?: string }) {
   const styles = useStyles()
+  const dark = useSystemDark()
+  const { d, fill } = logoDrawing(props.height, dark)
   return (
-    <img
-      src={logo}
-      alt=""
-      aria-hidden
-      draggable={false}
+    <svg
+      viewBox={LOGO_VIEWBOX}
+      width={logoWidth(props.height)}
       height={props.height}
-      width={Math.round(props.height * RATIO)}
-      className={mergeClasses(styles.img, props.className)}
-    />
+      aria-hidden
+      focusable="false"
+      className={mergeClasses(styles.svg, props.className)}
+    >
+      <path d={d} fill={fill} fillRule="evenodd" />
+    </svg>
   )
 }

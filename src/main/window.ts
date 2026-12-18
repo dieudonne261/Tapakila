@@ -7,12 +7,15 @@ export interface MainWindowOptions {
   preloadPath: string
   devUrl: string | null
   indexHtml: string
+  /** Icône de la fenêtre et de la barre des tâches (.ico, 16 à 256 px). */
+  iconPath: string
 }
 
 export function createMainWindow(opts: MainWindowOptions): BrowserWindow {
   const colors = windowColors(opts.dark, opts.micaActive)
   const win = new BrowserWindow({
     title: 'Tapakila',
+    icon: opts.iconPath,
     width: 1280,
     height: 760,
     minWidth: 1024,
