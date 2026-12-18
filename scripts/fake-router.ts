@@ -1,4 +1,4 @@
-// Faux routeur MikroTik pour essayer MikroDede sans matériel : npm run fake-router [port]
+// Faux routeur MikroTik pour essayer Tapakila sans matériel : npm run fake-router [port]
 import { startFakeRouter } from '../src/main/routeros/testing/fake-router'
 
 async function main(): Promise<void> {

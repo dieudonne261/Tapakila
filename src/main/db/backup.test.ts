@@ -8,11 +8,11 @@ test('une sauvegarde par jour', async () => {
   const db = migratedDb()
   const dir = tempDir()
   const path = await runDailyBackup(db, dir, new Date(2026, 11, 13, 9))
-  expect(basename(path!)).toBe('mikrodede-2026-12-13.db')
+  expect(basename(path!)).toBe('tapakila-2026-12-13.db')
   expect(await runDailyBackup(db, dir, new Date(2026, 11, 13, 18))).toBeNull()
 })
 
-test('garde les 7 plus récentes et ne touche pas aux autres fichiers', async () => {
+test('garde les 7 plus récentes, anciennes sauvegardes MikroDede comprises, et ne touche pas aux autres fichiers', async () => {
   const dir = tempDir()
   for (let day = 1; day <= 9; day++) writeFileSync(join(dir, `mikrodede-2026-12-0${day}.db`), '')
   writeFileSync(join(dir, 'notes.txt'), 'à garder')
@@ -24,7 +24,19 @@ test('garde les 7 plus récentes et ne touche pas aux autres fichiers', async ()
     'mikrodede-2026-12-07.db',
     'mikrodede-2026-12-08.db',
     'mikrodede-2026-12-09.db',
-    'mikrodede-2026-12-13.db',
-    'notes.txt'
+    'notes.txt',
+    'tapakila-2026-12-13.db'
   ])
+})
+
+test('tri par date : une sauvegarde Tapakila ancienne part avant une MikroDede récente', async () => {
+  const dir = tempDir()
+  writeFileSync(join(dir, 'tapakila-2026-11-01.db'), '')
+  for (let day = 1; day <= 7; day++) writeFileSync(join(dir, `mikrodede-2026-12-0${day}.db`), '')
+  await runDailyBackup(migratedDb(), dir, new Date(2026, 11, 13, 9))
+  const names = readdirSync(dir)
+  expect(names).not.toContain('tapakila-2026-11-01.db')
+  expect(names).not.toContain('mikrodede-2026-12-01.db')
+  expect(names).toContain('tapakila-2026-12-13.db')
+  expect(names).toHaveLength(7)
 })

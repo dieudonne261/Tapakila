@@ -12,7 +12,7 @@ export interface MainWindowOptions {
 export function createMainWindow(opts: MainWindowOptions): BrowserWindow {
   const colors = windowColors(opts.dark, opts.micaActive)
   const win = new BrowserWindow({
-    title: 'MikroDede',
+    title: 'Tapakila',
     width: 1280,
     height: 760,
     minWidth: 1024,

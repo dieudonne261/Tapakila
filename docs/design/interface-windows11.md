@@ -1,4 +1,4 @@
-# Interface MikroDede : menu à plat, pages dans un grand panneau arrondi
+# Interface Tapakila : menu à plat, pages dans un grand panneau arrondi
 
 Ce document fixe le style de l'interface pour tous les lots. Disposition reprise du logiciel L'Avocatier : la fenêtre a un fond uni (ou Mica) qui porte la barre de titre et le menu latéral, à plat, sans cadre ; à droite, un grand panneau blanc arrondi porte les pages. Les contrôles sont ceux de Fluent UI (Microsoft). Couleur d'accent noire en clair, blanche en sombre (cahier des charges) : le vert de L'Avocatier n'est pas repris, le vert reste réservé à l'état « en ligne ».
 

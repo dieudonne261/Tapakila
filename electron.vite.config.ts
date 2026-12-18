@@ -23,7 +23,7 @@ const DEV_CSP = PROD_CSP.replace("script-src 'self'", "script-src 'self' 'unsafe
 function cspPlugin(): Plugin {
   let csp = PROD_CSP
   return {
-    name: 'mikrodede-csp',
+    name: 'tapakila-csp',
     configResolved(config) {
       csp = config.command === 'serve' ? DEV_CSP : PROD_CSP
     },

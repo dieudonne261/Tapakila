@@ -6,7 +6,7 @@ import { migrate, openDatabase, type DB } from '../db/database'
 import { MIGRATIONS } from '../db/migrations'
 
 export function tempDir(): string {
-  return mkdtempSync(join(tmpdir(), 'mikrodede-test-'))
+  return mkdtempSync(join(tmpdir(), 'tapakila-test-'))
 }
 
 export function migratedDb(): DB {

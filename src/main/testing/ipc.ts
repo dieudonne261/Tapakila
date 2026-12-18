@@ -1,7 +1,7 @@
 // Aides de test : faux ipcMain et journal qui enregistre ses appels.
 import type { Logger } from '../logger'
 
-export const TRUSTED = 'file:///C:/MikroDede/out/renderer/index.html'
+export const TRUSTED = 'file:///C:/Tapakila/out/renderer/index.html'
 
 type Listener = (event: { senderFrame: { url: string } | null }, arg: unknown) => unknown
 

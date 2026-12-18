@@ -1,8 +1,9 @@
-import { Caption1, makeStyles, mergeClasses, tokens } from '@fluentui/react-components'
+import { Body1, Body1Strong, makeStyles, mergeClasses, tokens } from '@fluentui/react-components'
 import type { ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { BrandMark } from '../components/BrandMark'
+import { win } from '../win11'
 
 const useStyles = makeStyles({
   // Sur le fond de la fenêtre, sans bordure : les boutons natifs (zone transparente) se posent dessus.
@@ -26,6 +27,7 @@ const useStyles = makeStyles({
   start: { display: 'flex', alignItems: 'center', gap: '2px', minWidth: 0 },
   logo: { marginRight: tokens.spacingHorizontalL },
   title: { color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
+  tagline: { marginLeft: tokens.spacingHorizontalS, color: win.textSecondary, whiteSpace: 'nowrap' },
   // Centré sur toute la largeur de la fenêtre (boutons natifs compris), pas seulement sur la zone libre.
   middle: {
     position: 'absolute',
@@ -49,7 +51,12 @@ export function TitleBar(props: { showName?: boolean; middle?: ReactNode; end?: 
       <div className={styles.inner}>
         <div className={styles.start}>
           <BrandMark height={22} className={styles.logo} />
-          {props.showName ? <Caption1 className={styles.title}>{t('app.name')}</Caption1> : null}
+          {props.showName ? (
+            <>
+              <Body1Strong className={styles.title}>{t('app.name')}</Body1Strong>
+              <Body1 className={styles.tagline}>{t('app.tagline')}</Body1>
+            </>
+          ) : null}
         </div>
         <div className={styles.end}>{props.end}</div>
       </div>

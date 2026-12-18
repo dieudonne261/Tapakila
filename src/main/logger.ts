@@ -19,12 +19,12 @@ function toText(value: unknown): string | undefined {
   }
 }
 
-/** Journal d'erreurs dans `dir/mikrodede.log`, avec rotation (`.1`, `.2`…) au-delà de `maxBytes`. */
+/** Journal d'erreurs dans `dir/tapakila.log`, avec rotation (`.1`, `.2`…) au-delà de `maxBytes`. */
 export function createFileLogger(dir: string, opts: { maxBytes?: number; files?: number } = {}): Logger {
   const maxBytes = opts.maxBytes ?? 1_000_000
   const files = opts.files ?? 3
   mkdirSync(dir, { recursive: true })
-  const file = join(dir, 'mikrodede.log')
+  const file = join(dir, 'tapakila.log')
 
   function rotate(): void {
     for (let i = files - 1; i >= 1; i--) {

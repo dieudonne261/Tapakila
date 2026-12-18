@@ -1,6 +1,6 @@
 {
-  "name": "mikrodede",
-  "productName": "MikroDede",
+  "name": "tapakila",
+  "productName": "Tapakila",
   "version": "0.1.0",
   "description": "Gestion des hotspots MikroTik de Dede Services",
   "private": true,

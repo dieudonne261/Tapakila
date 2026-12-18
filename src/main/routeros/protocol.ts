@@ -1,5 +1,5 @@
 // Protocole binaire de l'API RouterOS (ports 8728 / 8729) : mots préfixés par leur longueur,
-// phrases terminées par un mot vide. Écrit pour MikroDede d'après la documentation publique de MikroTik.
+// phrases terminées par un mot vide. Écrit pour Tapakila d'après la documentation publique de MikroTik.
 
 /** Longueur d'un mot, encodée sur 1 à 5 octets. */
 export function encodeLength(n: number): Buffer {

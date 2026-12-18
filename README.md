@@ -1,6 +1,6 @@
-# MikroDede
+# Tapakila
 
-Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
+**Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
 Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Les tickets, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
 
@@ -42,34 +42,35 @@ node node_modules/electron/install.js
 
 ## Où sont les données
 
-Tout est dans `%APPDATA%\MikroDede` :
+Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'appelait MikroDede : au premier lancement, le dossier `%APPDATA%\MikroDede` est renommé en `Tapakila` et la base `mikrodede.db` en `tapakila.db` (compte, routeurs et mots de passe compris). Si le renommage est impossible, l'ancien dossier reste utilisé.
+
 
 | Dossier | Contenu |
 | --- | --- |
-| `data\mikrodede.db` | Base SQLite : compte gérant, routeurs, réglages, journal des actions |
+| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, journal des actions |
 | `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
-| `logs\mikrodede.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
+| `logs\tapakila.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
 
 Les mots de passe des routeurs sont chiffrés par Windows : seul ce compte Windows, sur ce PC, peut les relire. Si la base est copiée sur un autre PC, les routeurs apparaissent hors ligne avec « Utilisateur ou mot de passe du routeur refusé » : ressaisissez leur mot de passe dans **Réglages › Routeurs › Modifier**.
 
 ## Préparer le MikroTik
 
-Créez un utilisateur réservé à MikroDede, dans un groupe limité aux droits nécessaires, plutôt que d'utiliser `admin` (commandes RouterOS v6, dans le terminal de Winbox) :
+Créez un utilisateur réservé à Tapakila, dans un groupe limité aux droits nécessaires, plutôt que d'utiliser `admin` (commandes RouterOS v6, dans le terminal de Winbox) :
 
 ```
-/user group add name=mikrodede policy=api,read,write,!local,!telnet,!ssh,!ftp,!reboot,!policy,!test,!winbox,!password,!web,!sniff,!sensitive,!romon,!dude,!tikapp
-/user add name=mikrodede group=mikrodede password=UnMotDePasseLong
+/user group add name=tapakila policy=api,read,write,!local,!telnet,!ssh,!ftp,!reboot,!policy,!test,!winbox,!password,!web,!sniff,!sensitive,!romon,!dude,!tikapp
+/user add name=tapakila group=tapakila password=UnMotDePasseLong
 /ip service set api address=192.168.88.0/24
 ```
 
 Adaptez l'adresse du réseau local : seuls les PC de ce réseau pourront alors joindre l'API.
 
-Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl` sur le port 8729, puis cochez « Connexion chiffrée (SSL) » dans MikroDede :
+Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl` sur le port 8729, puis cochez « Connexion chiffrée (SSL) » dans Tapakila :
 
 ```
-/certificate add name=mikrodede-api common-name=mikrodede-api days-valid=3650
-/certificate sign mikrodede-api
-/ip service set api-ssl certificate=mikrodede-api disabled=no port=8729
+/certificate add name=tapakila-api common-name=tapakila-api days-valid=3650
+/certificate sign tapakila-api
+/ip service set api-ssl certificate=tapakila-api disabled=no port=8729
 ```
 
 ## Organisation du code

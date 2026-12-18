@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { EVENTS } from '../shared/channels'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
+import { prepareDatabaseFile, resolveDataDir } from './data-dir'
 import { runDailyBackup } from './db/backup'
 import { migrate, openDatabase, type DB } from './db/database'
 import { MIGRATIONS } from './db/migrations'
@@ -28,7 +29,10 @@ const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000
 const micaSupported = supportsMica(process.platform, release())
 let mainWindow: BrowserWindow | null = null
 
-app.setAppUserModelId('mg.dedeservices.mikrodede')
+// Avant tout accès aux données : dossier Tapakila, repris de MikroDede au premier lancement. Un dossier imposé
+// par --user-data-dir (essais) est laissé tel quel.
+if (!app.commandLine.hasSwitch('user-data-dir')) app.setPath('userData', resolveDataDir(app.getPath('appData')))
+app.setAppUserModelId('mg.dedeservices.tapakila')
 
 if (!app.requestSingleInstanceLock()) {
   app.quit()
@@ -44,14 +48,14 @@ if (!app.requestSingleInstanceLock()) {
 function openData(dataDir: string, logger: Logger): DB | null {
   try {
     mkdirSync(join(dataDir, 'data'), { recursive: true })
-    const db = openDatabase(join(dataDir, 'data', 'mikrodede.db'))
+    const db = openDatabase(prepareDatabaseFile(join(dataDir, 'data')))
     migrate(db, MIGRATIONS)
     return db
   } catch (err) {
     logger.error('Ouverture de la base impossible', err)
     dialog.showErrorBox(
-      'MikroDede',
-      "La base de données n'a pas pu être ouverte. Détails dans le journal :\n" + join(dataDir, 'logs', 'mikrodede.log')
+      'Tapakila',
+      "La base de données n'a pas pu être ouverte. Détails dans le journal :\n" + join(dataDir, 'logs', 'tapakila.log')
     )
     return null
   }
@@ -74,7 +78,7 @@ function start(): void {
   } catch (err) {
     logger.error('Chiffrement indisponible', err)
     dialog.showErrorBox(
-      'MikroDede',
+      'Tapakila',
       "Le chiffrement de Windows est indisponible : les mots de passe des routeurs ne peuvent pas être protégés. L'application va se fermer."
     )
     db.close()

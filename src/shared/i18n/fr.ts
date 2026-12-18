@@ -2,7 +2,8 @@ import type { ErrorCode } from '../result'
 
 export const fr = {
   app: {
-    name: 'MikroDede'
+    name: 'Tapakila',
+    tagline: 'Tickets Wi-Fi pour MikroTik'
   },
   common: {
     cancel: 'Annuler',
@@ -36,10 +37,10 @@ export const fr = {
       quit: 'Quitter',
       navExpanded: 'Menu latéral déplié',
       theme: 'Thème',
-      about: 'À propos de MikroDede'
+      about: 'À propos de Tapakila'
     },
     about: {
-      title: 'À propos de MikroDede',
+      title: 'À propos de Tapakila',
       version: 'Version {version}',
       owner: 'Logiciel de gestion des hotspots MikroTik de Dede Services.',
       close: 'Fermer'
@@ -49,7 +50,7 @@ export const fr = {
       routers: '{online} en ligne sur {total}',
       manager: 'Gérant : {name}',
       theme: 'Thème : {theme}',
-      version: 'MikroDede {version}'
+      version: 'Tapakila {version}'
     }
   },
   theme: {
@@ -75,7 +76,7 @@ export const fr = {
     manager: 'Gérant : {name}',
     login: 'Se connecter',
     changeTitle: 'Changer le mot de passe',
-    changeDescription: "Protège l'accès à MikroDede sur ce PC.",
+    changeDescription: "Protège l'accès à Tapakila sur ce PC.",
     currentPassword: 'Mot de passe actuel',
     newPassword: 'Nouveau mot de passe',
     confirmNew: 'Confirmation du nouveau mot de passe',
@@ -90,7 +91,7 @@ export const fr = {
     },
     appearance: {
       theme: 'Thème',
-      themeDescription: 'Couleurs de MikroDede ; « Système » suit le réglage de Windows.',
+      themeDescription: 'Couleurs de Tapakila ; « Système » suit le réglage de Windows.',
       mica: 'Effet Mica (Windows 11)',
       micaDescription: 'Laisse transparaître la couleur du bureau dans la fenêtre.',
       micaUnavailable: 'Disponible sous Windows 11 uniquement.',
@@ -107,7 +108,7 @@ export const fr = {
   },
   routers: {
     listTitle: 'Vos routeurs',
-    listDescription: 'MikroDede garde une connexion ouverte avec chacun et se reconnecte seul.',
+    listDescription: 'Tapakila garde une connexion ouverte avec chacun et se reconnecte seul.',
     summary: '{online} en ligne sur {total}',
     add: 'Ajouter un routeur',
     empty: 'Aucun routeur. Ajoutez votre premier MikroTik.',
@@ -123,7 +124,7 @@ export const fr = {
     edit: 'Modifier',
     remove: 'Supprimer',
     removeTitle: 'Supprimer le routeur',
-    removeMessage: "Supprimer « {name} » de MikroDede ? Le routeur lui-même n'est pas modifié.",
+    removeMessage: "Supprimer « {name} » de Tapakila ? Le routeur lui-même n'est pas modifié.",
     saved: 'Routeur enregistré',
     removed: 'Routeur supprimé',
     dialog: {
