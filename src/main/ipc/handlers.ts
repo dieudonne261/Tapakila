@@ -1,4 +1,4 @@
-import type { AppInfo, ThemeMode, WindowAction } from '../../shared/api'
+import type { AppInfo, ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import {
   ChangePasswordSchema,
@@ -8,8 +8,7 @@ import {
   RouterTestSchema,
   RouterUpdateSchema,
   SettingsPatchSchema,
-  SetupSchema,
-  WindowActionSchema
+  SetupSchema
 } from '../../shared/schemas'
 import type { AuthService } from '../auth/auth-service'
 import type { RouterService } from '../routers/router-service'
@@ -25,8 +24,6 @@ export interface IpcDeps {
   applyTheme: (theme: ThemeMode) => void
   /** Ferme l'application (menu Fichier › Quitter). */
   quit: () => void
-  /** Réduire, quitter le plein écran ou fermer la fenêtre (boutons affichés en plein écran). */
-  windowControl: (action: WindowAction) => void
   auth?: AuthService
   routers?: RouterService
 }
@@ -36,8 +33,6 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   reg.handle(INVOKE.appInfo, null, () => deps.appInfo, { public: true })
   // Public : quitter reste possible session verrouillée (comme Alt+F4).
   reg.handle(INVOKE.appQuit, null, () => deps.quit(), { public: true })
-  // Public aussi : en plein écran, l'écran de connexion garde ses boutons de fenêtre.
-  reg.handle(INVOKE.windowControl, WindowActionSchema, (action) => deps.windowControl(action), { public: true })
   // Public : l'écran de connexion affiche le nom de l'entreprise.
   reg.handle(INVOKE.settingsGet, null, () => deps.settings.get(), { public: true })
   reg.handle(INVOKE.settingsSet, SettingsPatchSchema, (patch) => {

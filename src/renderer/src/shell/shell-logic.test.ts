@@ -1,13 +1,6 @@
 import { expect, test } from 'vitest'
 import type { RouterStatus, RouterView } from '../../../shared/api'
-import {
-  availabilityPercent,
-  isFullScreenViewport,
-  longDate,
-  readFlag,
-  routerSummary,
-  shortcutAction
-} from './shell-logic'
+import { availabilityPercent, longDate, readFlag, routerSummary, shortcutAction } from './shell-logic'
 
 const key = (k: string, mods: Partial<Record<'ctrlKey' | 'shiftKey' | 'altKey' | 'metaKey', boolean>> = {}) => ({
   key: k,
@@ -80,10 +73,4 @@ test('disponibilité : part des routeurs en ligne, arrondie, 0 sans routeur', ()
 
 test('date du jour en toutes lettres, en français', () => {
   expect(longDate(new Date(2026, 9, 23))).toBe('vendredi 23 octobre 2026')
-})
-
-test('plein écran : la page occupe tout l’écran', () => {
-  expect(isFullScreenViewport({ width: 1536, height: 864 }, { width: 1536, height: 864 })).toBe(true)
-  expect(isFullScreenViewport({ width: 1536, height: 816 }, { width: 1536, height: 864 })).toBe(false)
-  expect(isFullScreenViewport({ width: 1282, height: 762 }, { width: 1536, height: 864 })).toBe(false)
 })

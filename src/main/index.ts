@@ -152,12 +152,6 @@ function start(): void {
       nativeTheme.themeSource = theme
     },
     quit: () => app.quit(),
-    windowControl: (action) => {
-      if (!mainWindow) return
-      if (action === 'minimize') mainWindow.minimize()
-      else if (action === 'exitFullScreen') mainWindow.setFullScreen(false)
-      else mainWindow.close()
-    },
     auth,
     routers
   })

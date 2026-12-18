@@ -4,7 +4,6 @@
 export const INVOKE = {
   appInfo: 'app:info',
   appQuit: 'app:quit',
-  windowControl: 'window:control',
   authState: 'auth:state',
   authSetup: 'auth:setup',
   authLogin: 'auth:login',
