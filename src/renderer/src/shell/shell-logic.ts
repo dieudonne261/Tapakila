@@ -58,3 +58,13 @@ const LONG_DATE = new Intl.DateTimeFormat('fr-FR', { weekday: 'long', day: 'nume
 export function longDate(date: Date): string {
   return LONG_DATE.format(date)
 }
+
+interface Size {
+  width: number
+  height: number
+}
+
+/** Plein écran (F11) : la page occupe tout l'écran ; les boutons natifs de la fenêtre sont alors masqués. */
+export function isFullScreenViewport(viewport: Size, screen: Size): boolean {
+  return viewport.width >= screen.width && viewport.height >= screen.height
+}

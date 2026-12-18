@@ -43,10 +43,13 @@ const useStyles = makeStyles({
     border: `1px solid ${win.border}`,
     borderRadius: win.radiusPanel
   },
-  // Changement de page : la nouvelle page monte de 12 px en apparaissant (décélération, 320 ms).
+  // Changement de page : la nouvelle page grossit légèrement en apparaissant (98,5 % → 100 %, 320 ms). Un léger
+  // zoom plutôt qu'un glissement vers le bas : la page ne dépasse jamais du panneau, aucune barre de défilement
+  // n'apparaît pendant l'animation.
   page: {
     height: '100%',
-    animationName: { from: { opacity: 0, transform: 'translateY(12px)' }, to: { opacity: 1, transform: 'none' } },
+    transformOrigin: 'top center',
+    animationName: { from: { opacity: 0, transform: 'scale(0.985)' }, to: { opacity: 1, transform: 'none' } },
     animationDuration: '320ms',
     animationTimingFunction: tokens.curveDecelerateMax,
     animationFillMode: 'both'

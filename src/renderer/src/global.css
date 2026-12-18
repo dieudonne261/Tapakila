@@ -28,6 +28,15 @@ body,
   background: transparent;
 }
 
+/* Rail écarté des extrémités : la barre ne touche pas les coins arrondis des panneaux. */
+::-webkit-scrollbar-track:vertical {
+  margin: 12px 0;
+}
+
+::-webkit-scrollbar-track:horizontal {
+  margin: 0 12px;
+}
+
 ::-webkit-scrollbar-thumb {
   background-color: var(--win-scrollbar);
   background-clip: padding-box;

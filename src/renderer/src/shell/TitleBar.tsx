@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { BrandMark } from '../components/BrandMark'
+import { useFullScreen } from '../hooks/useFullScreen'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
@@ -24,6 +25,8 @@ const useStyles = makeStyles({
     paddingRight: tokens.spacingHorizontalS,
     boxSizing: 'border-box'
   },
+  // Plein écran : Windows masque ses boutons mais garde leur place réservée ; la barre reprend toute la largeur.
+  innerFull: { width: '100%', paddingRight: tokens.spacingHorizontalL },
   start: { display: 'flex', alignItems: 'center', gap: '2px', minWidth: 0 },
   logo: { marginRight: tokens.spacingHorizontalL },
   title: { color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
@@ -46,9 +49,10 @@ const useStyles = makeStyles({
  */
 export function TitleBar(props: { showName?: boolean; middle?: ReactNode; end?: ReactNode; className?: string }) {
   const styles = useStyles()
+  const fullScreen = useFullScreen()
   return (
     <header className={mergeClasses(styles.root, props.className, 'drag')}>
-      <div className={styles.inner}>
+      <div className={mergeClasses(styles.inner, fullScreen && styles.innerFull)}>
         <div className={styles.start}>
           <BrandMark height={22} className={styles.logo} />
           {props.showName ? (

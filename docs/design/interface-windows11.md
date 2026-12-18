@@ -86,7 +86,7 @@ Le mouvement répond aux gestes du gérant ; rien ne bouge tout seul en boucle. 
 
 | Moment | Mouvement | Durée |
 | --- | --- | --- |
-| Changement de page | la page apparaît en montant de 12 px | 320 ms |
+| Changement de page | la page apparaît en grossissant légèrement (98,5 % → 100 %), sans jamais déborder du panneau | 320 ms |
 | Repli / dépli du menu (☰, Ctrl+B) | la largeur glisse, les icônes restent en place, les libellés s'effacent puis reviennent | 260 ms (libellés 120 / 200 ms) |
 | Page ouverte dans le menu | le trait d'accent se déploie depuis son centre | 260 ms |
 | Barres de progression | remplissage à l'arrivée, glissement quand la valeur change | 700 / 500 ms |
