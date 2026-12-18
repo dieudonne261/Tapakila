@@ -10,6 +10,9 @@ export interface AppInfo {
 export type ThemeMode = 'system' | 'light' | 'dark'
 export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark']
 
+/** Boutons de la fenêtre dessinés par l'interface en plein écran (Windows masque alors les siens). */
+export type WindowAction = 'minimize' | 'exitFullScreen' | 'close'
+
 export interface UiSettings {
   mica: boolean
   businessName: string
@@ -97,6 +100,7 @@ export interface MikroApi {
   app: {
     info(): Promise<Result<AppInfo>>
     quit(): Promise<Result<void>>
+    window(action: WindowAction): Promise<Result<void>>
   }
   auth: {
     state(): Promise<Result<AuthState>>

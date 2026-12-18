@@ -23,7 +23,8 @@ function subscribe<T>(channel: string) {
 const api: MikroApi = {
   app: {
     info: invoke(INVOKE.appInfo),
-    quit: invoke(INVOKE.appQuit)
+    quit: invoke(INVOKE.appQuit),
+    window: invoke(INVOKE.windowControl)
   },
   auth: {
     state: invoke(INVOKE.authState),

@@ -5,6 +5,7 @@ import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { BrandMark } from '../components/BrandMark'
 import { useFullScreen } from '../hooks/useFullScreen'
 import { win } from '../win11'
+import { WindowButtons } from './WindowButtons'
 
 const useStyles = makeStyles({
   // Sur le fond de la fenêtre, sans bordure : les boutons natifs (zone transparente) se posent dessus.
@@ -26,7 +27,8 @@ const useStyles = makeStyles({
     boxSizing: 'border-box'
   },
   // Plein écran : Windows masque ses boutons mais garde leur place réservée ; la barre reprend toute la largeur.
-  innerFull: { width: '100%', paddingRight: tokens.spacingHorizontalL },
+  // Les boutons de fenêtre de l'interface prennent alors le bord droit, comme ceux de Windows.
+  innerFull: { width: '100%', paddingRight: 0 },
   start: { display: 'flex', alignItems: 'center', gap: '2px', minWidth: 0 },
   logo: { marginRight: tokens.spacingHorizontalL },
   title: { color: tokens.colorNeutralForeground1, whiteSpace: 'nowrap' },
@@ -40,7 +42,7 @@ const useStyles = makeStyles({
     display: 'flex',
     alignItems: 'center'
   },
-  end: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px' }
+  end: { display: 'flex', alignItems: 'center', justifyContent: 'flex-end', gap: '2px', height: '100%' }
 })
 
 /**
@@ -62,7 +64,10 @@ export function TitleBar(props: { showName?: boolean; middle?: ReactNode; end?: 
             </>
           ) : null}
         </div>
-        <div className={styles.end}>{props.end}</div>
+        <div className={styles.end}>
+          {props.end}
+          {fullScreen ? <WindowButtons /> : null}
+        </div>
       </div>
       {props.middle ? <div className={styles.middle}>{props.middle}</div> : null}
     </header>

@@ -20,6 +20,11 @@ export const fr = {
     statusBar: "Barre d'état",
     showStatusBar: "Afficher la barre d'état",
     hideStatusBar: "Masquer la barre d'état",
+    window: {
+      minimize: 'Réduire',
+      exitFullScreen: 'Quitter le plein écran (F11)',
+      close: 'Fermer'
+    },
     toDark: 'Passer au thème sombre',
     toLight: 'Passer au thème clair',
     routersCard: {

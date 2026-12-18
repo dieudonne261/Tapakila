@@ -1,5 +1,5 @@
 import { beforeEach, expect, test, vi } from 'vitest'
-import type { ThemeMode } from '../../shared/api'
+import type { ThemeMode, WindowAction } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import { AuditService } from '../audit/audit-service'
 import { AuthService } from '../auth/auth-service'
@@ -19,6 +19,7 @@ let unlocked: boolean
 let applyMica: ReturnType<typeof vi.fn<(on: boolean) => void>>
 let applyTheme: ReturnType<typeof vi.fn<(theme: ThemeMode) => void>>
 let quit: ReturnType<typeof vi.fn<() => void>>
+let windowControl: ReturnType<typeof vi.fn<(action: WindowAction) => void>>
 
 function setup(micaSupported: boolean): void {
   const reg = createIpcRegistry({
@@ -32,7 +33,8 @@ function setup(micaSupported: boolean): void {
     settings: new SettingsService(migratedDb()),
     applyMica,
     applyTheme,
-    quit
+    quit,
+    windowControl
   })
 }
 
@@ -42,6 +44,7 @@ beforeEach(() => {
   applyMica = vi.fn<(on: boolean) => void>()
   applyTheme = vi.fn<(theme: ThemeMode) => void>()
   quit = vi.fn<() => void>()
+  windowControl = vi.fn<(action: WindowAction) => void>()
 })
 
 test('settings:set enregistre puis applique Mica', async () => {
@@ -68,6 +71,21 @@ test('app:quit ferme l’application, même session verrouillée', async () => {
   unlocked = false
   expect(await ipc.call(INVOKE.appQuit)).toEqual({ ok: true, value: undefined })
   expect(quit).toHaveBeenCalledTimes(1)
+})
+
+test('window:control réduit, quitte le plein écran ou ferme, même session verrouillée', async () => {
+  setup(true)
+  unlocked = false
+  for (const action of ['minimize', 'exitFullScreen', 'close'] as const) {
+    expect(await ipc.call(INVOKE.windowControl, action)).toEqual({ ok: true, value: undefined })
+  }
+  expect(windowControl.mock.calls).toEqual([['minimize'], ['exitFullScreen'], ['close']])
+})
+
+test('window:control refuse une action inconnue', async () => {
+  setup(true)
+  expect(await ipc.call(INVOKE.windowControl, 'maximize')).toMatchObject({ ok: false, code: 'INVALID_INPUT' })
+  expect(windowControl).not.toHaveBeenCalled()
 })
 
 test('Mica reste coupé si Windows ne le permet pas', async () => {
@@ -103,6 +121,7 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
     applyMica,
     applyTheme,
     quit,
+    windowControl,
     auth
   })
   vi.useFakeTimers()
@@ -157,6 +176,7 @@ test('canaux des routeurs : privés, validés, sans mot de passe en sortie', asy
     applyMica,
     applyTheme,
     quit,
+    windowControl,
     routers
   })
   const input = {

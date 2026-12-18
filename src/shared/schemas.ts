@@ -62,3 +62,5 @@ export const SettingsPatchSchema = z.strictObject({
   businessName: z.string().trim().min(1).max(60).optional(),
   theme: z.enum(['system', 'light', 'dark']).optional()
 })
+
+export const WindowActionSchema = z.enum(['minimize', 'exitFullScreen', 'close'])
