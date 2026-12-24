@@ -80,17 +80,18 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const toggleNav = () => setNavCollapsed((c) => !c)
   const lock = () => void api.auth.lock()
 
-  // Raccourcis globaux (Ctrl+B, Ctrl+L, Ctrl+G, Ctrl+,).
+  // Raccourcis globaux (Ctrl+B, Ctrl+L, Ctrl+G, Ctrl+P, Ctrl+,).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const action = shortcutAction(e)
       if (!action) return
       e.preventDefault()
       // Un dialogue ouvert garde la main : sa saisie ne doit pas être perdue.
-      if (action === 'generate' && document.querySelector('[role=dialog], [role=alertdialog]')) return
+      const opensDialog = action === 'generate' || action === 'print'
+      if (opensDialog && document.querySelector('[role=dialog], [role=alertdialog]')) return
       if (action === 'toggleNav') setNavCollapsed((c) => !c)
       else if (action === 'lock') void api.auth.lock()
-      else if (action === 'generate') onNavigate({ page: 'tickets', open: 'generate' })
+      else if (opensDialog) onNavigate({ page: 'tickets', open: action })
       else onNavigate({ page: 'settings', section: 'home' })
     }
     window.addEventListener('keydown', onKey)

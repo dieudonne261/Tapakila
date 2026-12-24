@@ -2,7 +2,7 @@
 
 **Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 a commencé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables. L'impression, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
 
 ## Prérequis
 

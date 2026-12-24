@@ -43,6 +43,10 @@ test('textes spéciaux imprimés tels quels, jamais lus comme du HTML', () => {
   expect(html).not.toContain('<script')
 })
 
+test('la page n’autorise que le logo et son style', () => {
+  expect(renderSheets(data())).toContain("default-src 'none'; img-src tapakila-doc:; style-src 'unsafe-inline'")
+})
+
 test('informations manquantes selon le modèle', () => {
   const info = { contact: '', wifiName: ' ', loginAddress: 'dede.wifi' }
   expect(missingInfo('normal', info)).toEqual(['contact', 'wifiName'])

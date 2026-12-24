@@ -97,6 +97,9 @@ export function batchState(b: BatchView): { state: BatchState; text: string } {
     : { state: 'incomplete', text: t('tickets.state.incomplete', counts) }
 }
 
+/** Au moins un ticket confirmé par le routeur, lot ni annulé ni en cours. */
+export const isPrintable = (b: BatchView): boolean => b.created > 0 && b.cancelledAt === null && b.activity === null
+
 /** Lot reçu d'un événement : remplace l'ancien, ou s'ajoute en tête s'il est nouveau. */
 export function mergeBatch(batches: readonly BatchView[], next: BatchView): BatchView[] {
   return batches.some((b) => b.id === next.id) ? batches.map((b) => (b.id === next.id ? next : b)) : [next, ...batches]

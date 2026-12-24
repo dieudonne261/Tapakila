@@ -7,8 +7,8 @@ import type { PrintEngine } from './print-service'
 const ORIGIN = 'tapakila-doc://doc'
 const READY_TIMEOUT_MS = 15_000
 
-const pageCount = (pdf: Uint8Array): number =>
-  (Buffer.from(pdf).toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length
+const latin1 = (pdf: Uint8Array): string => Buffer.from(pdf).toString('latin1')
+const pageCount = (pdf: Uint8Array): number => (latin1(pdf).match(/\/Type\s*\/Page\b/g) ?? []).length
 
 /**
  * PDF des planches par Chromium, dans des fenêtres cachées sans accès à l'application. Les documents passent par un
@@ -74,6 +74,8 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
       withDocument({ body: html, type: 'text/html', extension: 'html' }, { javascript: false }, async (win) => {
         const pdf = await win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true })
         if (pageCount(pdf) !== pages) throw new AppError('PRINT_FAILED', 'nombre de pages inattendu')
+        // Une image bloquée ne lève aucune erreur : mieux vaut refuser que d'imprimer des planches sans logo.
+        if (!/\/Subtype\s*\/Image\b/.test(latin1(pdf))) throw new AppError('PRINT_FAILED', 'logo absent')
         return new Uint8Array(pdf)
       }),
 

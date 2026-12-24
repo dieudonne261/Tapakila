@@ -148,7 +148,7 @@ export function renderSheets(d: SheetData): string {
 
   return (
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'unsafe-inline'">` +
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${d.logoUrl.split(':')[0]}:; style-src 'unsafe-inline'">` +
     `<title>${esc(d.title)}</title><style>${CSS}</style></head><body>` +
     Array.from({ length: pages }, (_, n) => page(n)).join('') +
     '</body></html>'

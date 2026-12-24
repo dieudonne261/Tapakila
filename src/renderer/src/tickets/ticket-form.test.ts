@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { BatchView } from '../../../shared/api'
-import { batchState, emptyTicketForm, mergeBatch, validateTickets, type TicketFormValues } from './ticket-form'
+import { batchState, emptyTicketForm, isPrintable, mergeBatch, validateTickets, type TicketFormValues } from './ticket-form'
 
 const check = (patch: Partial<TicketFormValues>) => validateTickets({ ...emptyTicketForm(), profile: '1-Jour', ...patch }, 1)
 
@@ -29,7 +29,7 @@ test('limites facultatives', () => {
 const batch: BatchView = {
   id: 1, routerId: 1, routerName: 'Cyber 1', profile: '1-Jour', price: 1500, currency: 'Ar', validity: '1d', quantity: 500,
   mode: 'code', kind: 'mixed', length: 6, prefix: '', note: '', comment: 'vc-123-12.24.26-', timeLimit: '', dataLimit: null,
-  createdAt: '2026-12-24T07:00:00.000Z', cancelledAt: null, created: 320, failed: 0, cancelled: 0, activity: null, lastError: null
+  createdAt: '2026-12-24T07:00:00.000Z', cancelledAt: null, printedAt: null, created: 320, failed: 0, cancelled: 0, activity: null, lastError: null
 }
 
 test('état d’un lot', () => {
@@ -38,6 +38,13 @@ test('état d’un lot', () => {
   expect(batchState({ ...batch, created: 500 }).state).toBe('ready')
   expect(batchState({ ...batch, created: 3, cancelledAt: 'x' }).text).toContain('3')
   expect(batchState({ ...batch, created: 0, cancelledAt: 'x' }).text).toBe('Annulé')
+})
+
+test('lot imprimable', () => {
+  expect(isPrintable(batch)).toBe(true)
+  for (const patch of [{ created: 0 }, { cancelledAt: 'x' }, { activity: 'sending' as const }]) {
+    expect(isPrintable({ ...batch, ...patch })).toBe(false)
+  }
 })
 
 test('mergeBatch remplace ou ajoute en tête', () => {

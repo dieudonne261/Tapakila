@@ -27,6 +27,7 @@ import {
   CheckmarkCircle20Regular,
   Delete20Regular,
   Eye20Regular,
+  Print20Regular,
   Warning20Regular
 } from '@fluentui/react-icons'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -41,11 +42,12 @@ import { useRouterStatuses } from '../../hooks/useRouterStatuses'
 import { useSelectedRouter } from '../../hooks/useSelectedRouter'
 import { priceText } from '../../../../shared/format'
 import type { Navigate, Route } from '../../shell/routes'
-import { batchState } from '../../tickets/ticket-form'
+import { batchState, isPrintable } from '../../tickets/ticket-form'
 import { TOASTER_ID } from '../../toaster'
 import { win } from '../../win11'
 import { BatchDialog } from './BatchDialog'
 import { GenerateDialog } from './GenerateDialog'
+import { PrintDialog } from './PrintDialog'
 
 const useStyles = makeStyles({
   table: {
@@ -63,6 +65,8 @@ const useStyles = makeStyles({
     textAlign: 'center'
   },
   wide: { flexGrow: 2 },
+  // Quatre boutons au plus.
+  actionsCell: { minWidth: '160px' },
   progress: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXS, width: '100%' },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXS },
   ok: { color: tokens.colorPaletteGreenForeground1, flexShrink: 0 },
@@ -94,15 +98,9 @@ function RouterTickets({
   const { batches, error } = useBatches(router?.id ?? null)
   const [generating, setGenerating] = useState(false)
   const [viewing, setViewing] = useState<number | null>(null)
+  const [printing, setPrinting] = useState<number | null>(null)
   const [cancelling, setCancelling] = useState<BatchView | null>(null)
   const busy = batches?.some((b) => b.activity !== null) ?? false
-
-  // Ctrl+G depuis n'importe quelle page. La demande est effacée aussitôt : revenir sur la page ne rouvre rien.
-  useEffect(() => {
-    if (route.open !== 'generate' || !status) return
-    if (online && !busy) setGenerating(true)
-    onNavigate({ page: 'tickets' })
-  }, [route, status, online, busy, onNavigate])
 
   const toast = (title: string, intent: 'success' | 'error'): void => {
     dispatchToast(
@@ -112,6 +110,20 @@ function RouterTickets({
       { intent, timeout: intent === 'success' ? 3000 : 6000 }
     )
   }
+
+  // Ctrl+G et Ctrl+P depuis n'importe quelle page. La demande est effacée aussitôt : revenir ici ne rouvre rien.
+  useEffect(() => {
+    if (route.open === 'generate') {
+      if (!status) return
+      if (online && !busy) setGenerating(true)
+    } else if (route.open === 'print') {
+      if (router && !batches) return
+      const latest = batches?.find(isPrintable)
+      if (latest) setPrinting(latest.id)
+      else toast(t('print.none'), 'error')
+    } else return
+    onNavigate({ page: 'tickets' })
+  })
 
   // Fin d'un envoi suivi à l'écran.
   const sending = useRef(new Set<number>())
@@ -207,6 +219,11 @@ function RouterTickets({
               <Tooltip content={t('tickets.view')} relationship="label">
                 <Button appearance="subtle" icon={<Eye20Regular />} onClick={() => setViewing(b.id)} />
               </Tooltip>
+              {isPrintable(b) ? (
+                <Tooltip content={t('print.action')} relationship="label">
+                  <Button appearance="subtle" icon={<Print20Regular />} onClick={() => setPrinting(b.id)} />
+                </Tooltip>
+              ) : null}
               {state === 'cancelled' || state === 'cancelling' ? null : (
                 <Tooltip content={t('tickets.cancel')} relationship="label">
                   <Button
@@ -254,6 +271,8 @@ function RouterTickets({
     )
   }
 
+  const wideClass = (id: unknown) => (id === 'state' ? styles.wide : id === 'actions' ? styles.actionsCell : undefined)
+  const printed = batches?.find((b) => b.id === printing)
   const viewed = batches?.find((b) => b.id === viewing)
   return (
     <Page
@@ -304,7 +323,7 @@ function RouterTickets({
             <DataGridHeader>
               <DataGridRow>
                 {({ renderHeaderCell, columnId }) => (
-                  <DataGridHeaderCell className={columnId === 'state' ? styles.wide : undefined}>
+                  <DataGridHeaderCell className={wideClass(columnId)}>
                     {renderHeaderCell()}
                   </DataGridHeaderCell>
                 )}
@@ -314,7 +333,7 @@ function RouterTickets({
               {({ item, rowId }) => (
                 <DataGridRow<BatchView> key={rowId}>
                   {({ renderCell, columnId }) => (
-                    <DataGridCell className={columnId === 'state' ? styles.wide : undefined}>
+                    <DataGridCell className={wideClass(columnId)}>
                       {renderCell(item)}
                     </DataGridCell>
                   )}
@@ -331,6 +350,14 @@ function RouterTickets({
           onClose={() => setGenerating(false)}
           onStarted={() => setGenerating(false)}
           onOpenProfiles={() => onNavigate({ page: 'profiles' })}
+        />
+      ) : null}
+      {printed ? (
+        <PrintDialog
+          batch={printed}
+          onClose={() => setPrinting(null)}
+          onDone={(message) => toast(message, 'success')}
+          onOpenSettings={() => onNavigate({ page: 'settings', section: 'tickets' })}
         />
       ) : null}
       {viewed ? <BatchDialog batch={viewed} onClose={() => setViewing(null)} /> : null}

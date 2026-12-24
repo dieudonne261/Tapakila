@@ -29,7 +29,7 @@
 
 **Interfaces:** `SHEETS: Record<SheetModel, { columns; rows }>` ; `missingInfo(model, info): PrintField[]` ; `renderSheets(data: SheetData): string` ; `RouterService.setTicketInfo({ id, wifiName, loginAddress }): RouterView`.
 
-- [ ] Tests, échec, code, succès.
+- [x] Tests, échec, code, succès.
 
 ### Task 2: Service, moteur, IPC
 
@@ -37,10 +37,10 @@
 
 **Interfaces:** `TicketService.printable(id): Promise<Printable>`, `markPrinted(id)` ; `PrintService { prepare({ id, model }): Promise<PrintPreview>; print({ id }): Promise<boolean>; save({ id }): Promise<boolean>; clear() }`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 3: Écran
 
 **Files:** Create `pages/tickets/PrintDialog.tsx`, `pages/settings/TicketsTab.tsx`, `components/SavedInput.tsx` ; Modify `TicketsPage.tsx`, `SettingsPage.tsx`, `AppearanceTab.tsx`, `AppShell.tsx`, `shell-logic.ts`, `README.md`.
 
-- [ ] Écran, essai dans l'application, commit.
+- [x] Écran, essai dans l'application, commit.

@@ -1,7 +1,5 @@
 import {
   Dropdown,
-  Field,
-  Input,
   makeStyles,
   Option,
   Switch,
@@ -15,6 +13,7 @@ import { THEME_MODES, type AppInfo, type ThemeMode, type UiSettings } from '../.
 import { errorMessage, t } from '../../../../shared/i18n'
 import { SettingsPatchSchema } from '../../../../shared/schemas'
 import { api } from '../../api'
+import { SavedInput } from '../../components/SavedInput'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
 import { updateSettings, useUiSettings } from '../../hooks/useUiSettings'
 import { TOASTER_ID } from '../../toaster'
@@ -29,8 +28,6 @@ export function AppearanceTab() {
   const { dispatchToast } = useToastController(TOASTER_ID)
   const settings = useUiSettings()
   const [info, setInfo] = useState<AppInfo | null>(null)
-  const [businessName, setBusinessName] = useState<string | null>(null)
-  const [nameError, setNameError] = useState<string | null>(null)
 
   useEffect(() => {
     void api.app.info().then((res) => res.ok && setInfo(res.value))
@@ -45,29 +42,14 @@ export function AppearanceTab() {
     )
   }
 
-  async function save(patch: Partial<UiSettings>): Promise<void> {
+  async function save(patch: Partial<UiSettings>): Promise<boolean> {
     const res = await updateSettings(patch)
     if (!res.ok) {
       notify(errorMessage(res.code, res.detail), 'error')
-      return
+      return false
     }
-    setBusinessName(null)
     notify(t('settings.saved'), 'success')
-  }
-
-  function saveBusinessName(): void {
-    if (!settings || businessName === null) return
-    const parsed = SettingsPatchSchema.safeParse({ businessName })
-    if (!parsed.success) {
-      setNameError(t('settings.appearance.businessNameInvalid'))
-      return
-    }
-    setNameError(null)
-    if (parsed.data.businessName === settings.businessName) {
-      setBusinessName(null)
-      return
-    }
-    void save({ businessName })
+    return true
   }
 
   if (!info || !settings) return null
@@ -121,22 +103,14 @@ export function AppearanceTab() {
         title={t('settings.appearance.businessName')}
         description={t('settings.appearance.businessNameHint')}
         control={
-          <Field
-            className={styles.control}
-            validationState={nameError ? 'error' : 'none'}
-            validationMessage={nameError ?? undefined}
-          >
-            <Input
-              aria-label={t('settings.appearance.businessName')}
-              value={businessName ?? settings.businessName}
-              maxLength={60}
-              onChange={(_e, data) => setBusinessName(data.value)}
-              onBlur={saveBusinessName}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') e.currentTarget.blur()
-              }}
-            />
-          </Field>
+          <SavedInput
+            label={t('settings.appearance.businessName')}
+            value={settings.businessName}
+            maxLength={60}
+            parse={(text) => SettingsPatchSchema.safeParse({ businessName: text }).data?.businessName ?? null}
+            invalid={t('settings.appearance.businessNameInvalid')}
+            onSave={(businessName) => save({ businessName })}
+          />
         }
       />
     </SettingsGroup>

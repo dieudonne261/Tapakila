@@ -1,4 +1,4 @@
-import { PaintBrush24Regular, Person24Regular, Router24Regular } from '@fluentui/react-icons'
+import { PaintBrush24Regular, Person24Regular, Print24Regular, Router24Regular } from '@fluentui/react-icons'
 import { t } from '../../../../shared/i18n'
 import { Page } from '../../components/Page'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
@@ -6,9 +6,11 @@ import type { Navigate, SettingsSection } from '../../shell/routes'
 import { AccountTab } from './AccountTab'
 import { AppearanceTab } from './AppearanceTab'
 import { RoutersTab } from './RoutersTab'
+import { TicketsTab } from './TicketsTab'
 
 const SECTIONS = [
   { id: 'routers', Icon: Router24Regular },
+  { id: 'tickets', Icon: Print24Regular },
   { id: 'appearance', Icon: PaintBrush24Regular },
   { id: 'account', Icon: Person24Regular }
 ] as const
@@ -41,6 +43,7 @@ export function SettingsPage(props: { section: SettingsSection; onNavigate: Navi
       parent={{ label: t('nav.settings'), onClick: () => open('home') }}
     >
       {props.section === 'routers' ? <RoutersTab /> : null}
+      {props.section === 'tickets' ? <TicketsTab /> : null}
       {props.section === 'appearance' ? <AppearanceTab /> : null}
       {props.section === 'account' ? <AccountTab /> : null}
     </Page>

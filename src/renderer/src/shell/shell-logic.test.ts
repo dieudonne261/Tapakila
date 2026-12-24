@@ -17,6 +17,7 @@ test('raccourcis de la coquille, comme dans VS Code', () => {
   expect(shortcutAction(key('l', { ctrlKey: true }))).toBe('lock')
   expect(shortcutAction(key(',', { ctrlKey: true }))).toBe('settings')
   expect(shortcutAction(key('g', { ctrlKey: true }))).toBe('generate')
+  expect(shortcutAction(key('p', { ctrlKey: true }))).toBe('print')
   expect(shortcutAction(key('b'))).toBeNull()
   expect(shortcutAction(key('b', { ctrlKey: true, shiftKey: true }))).toBeNull()
   expect(shortcutAction(key('b', { ctrlKey: true, altKey: true }))).toBeNull()
