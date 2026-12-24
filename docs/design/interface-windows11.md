@@ -17,6 +17,10 @@ Un ticket dont le signal Wi-Fi est découpé, en noir et blanc. Kit et guide d'u
 - Icône de la fenêtre et de la barre des tâches : `resources/icon.ico`, tuile noire du kit (`02-app-icon`), de 16 à 256 px, en version réduite jusqu'à 40 px.
 - Les tickets et les rapports portent le logo du commerce, choisi dans Réglages › Commerce, ou son nom seul. Le logo Dede Services (Dd, `resources/logo-dede-services.png`) ne sert plus qu'aux PC installés avant la version 0.3.0.
 
+## Ticket en image
+
+`TicketSheet` montre un ticket sur sa feuille à découper (fenêtres de bienvenue et de nouveautés). C'est du papier : blanc dans les deux thèmes, en Segoe UI et Consolas comme à l'impression, avec du texte à 12 px, seule exception à la règle des 14 px. Il est caché aux lecteurs d'écran : tout ce qu'il montre est dit à côté. Gris : pas encore rempli. Cadre noir : zone désignée.
+
 ## Couleurs
 
 Exposées en variables CSS (`--win-*`) par `src/renderer/src/win11.ts`.

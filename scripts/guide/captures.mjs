@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process'
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
+import paquet from '../../package.json' with { type: 'json' }
 
 const [, , folder, phase, ...only] = process.argv
 if (!folder || !['donnees', 'vues'].includes(phase)) throw new Error('Usage : captures.mjs <dossier> donnees | vues [groupe…]')
@@ -177,7 +178,8 @@ await sleep(2500)
 await fill('Nom du commerce', 'Cyber Soa'); await fill('Devise', 'Ar')
 await click(`$has('Votre commerce', 'h1')`, 300)
 await shot('commerce', { clip: `$btn('Commencer').closest('form')`, marks: [[`$field('Nom du commerce')`], [`$field('Devise')`], [`$btn('Choisir une image')`], [`$btn('Commencer')`]] })
-await api('settings.set', { businessName: 'Cyber Soa', currency: 'Ar', theme: 'light', mica: false, ticketContact: 'Rue du Port, 034 00 000 00' })
+// `seenVersion` : la fenêtre de bienvenue ne doit pas couvrir les captures.
+await api('settings.set', { seenVersion: paquet.version, businessName: 'Cyber Soa', currency: 'Ar', theme: 'light', mica: false, ticketContact: 'Rue du Port, 034 00 000 00' })
 const router = { host: '127.0.0.1', useTls: false, username: 'tapakila', password: '', hotspotName: '', currency: 'Ar' }
 await api('routers.create', { ...router, name: 'Cyber centre', port: 8731 })
 await api('routers.create', { ...router, name: 'Zone plage', port: 8732 })

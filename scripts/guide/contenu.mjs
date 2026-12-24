@@ -146,7 +146,7 @@ export const pages = (version) => [
       'quand vous appuyez sur <b>Ctrl+L</b>.'
     ])}<p>Verrouillé, il continue de travailler : les ventes sont lues et les tickets en cours d'envoi arrivent sur le routeur.</p>
     ${figure('connexion', ['Tapez le mot de passe, puis Entrée. Après 5 erreurs, attendez 60 secondes.'], { forme: 'cote', largeur: 56, marge: 5 })}`),
-    section('Mettre en route, dans cet ordre', etapes([
+    section('Mettre en route, dans cet ordre', '<p>La fenêtre de bienvenue vous mène du routeur à la première impression. Elle revient à chaque étape faite ; <b>Plus tard</b> la ferme pour de bon.</p>' + etapes([
       `Préparez et ajoutez votre premier routeur : ${ref('routeurs')}.`,
       `Créez vos tarifs : ${ref('profils')}. Les profils faits avec Mikhmon sont déjà là.`,
       `Écrivez les informations à imprimer sur les tickets : ${ref('infos-tickets')}.`,

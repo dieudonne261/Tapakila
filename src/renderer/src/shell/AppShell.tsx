@@ -21,6 +21,7 @@ import { SettingsPage } from '../pages/settings/SettingsPage'
 import { TicketsPage } from '../pages/tickets/TicketsPage'
 import { TrafficPage } from '../pages/traffic/TrafficPage'
 import { TOASTER_ID } from '../toaster'
+import { Welcome } from '../welcome/Welcome'
 import { win } from '../win11'
 import { newAlerts } from './alerts'
 import { NavMenu } from './NavMenu'
@@ -185,6 +186,7 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
           {renderPage(props.route, onNavigate)}
         </div>
       </main>
+      <Welcome onNavigate={onNavigate} />
     </div>
   )
 }

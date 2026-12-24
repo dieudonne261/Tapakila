@@ -30,6 +30,8 @@ export interface UiSettings {
   /** Ligne de contact des tickets imprimés ; vide = pas encore remplie. */
   ticketContact: string
   theme: ThemeMode
+  /** Dernière version dont les nouveautés ont été montrées ; vide : la bienvenue n'est pas terminée. */
+  seenVersion: string
 }
 
 // Compte gérant (tâche 5)

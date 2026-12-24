@@ -26,6 +26,14 @@ Un gérant inconnu, avec son commerce, sa devise et son MikroTik, installe Tapak
 - **PC déjà installé** (un compte gérant existe) : il garde son nom, le logo Dede Services et l'ariary.
 - **Conditions d'utilisation** : gratuit, sans garantie, non revendable. Livrées avec le logiciel et résumées dans Réglages (« À propos » n'est plus accessible depuis que le menu ⋯ est masqué).
 
+## Bienvenue et nouveautés
+
+Maquette validée par le gérant le 24 décembre 2026. Une même fenêtre à deux volets : à gauche un ticket sur sa feuille à découper, à droite le texte.
+
+- **Bienvenue**, pour un nouveau commerce : trois étapes (routeur et nom du Wi-Fi, tarif, codes). Chaque étape faite remplit le ticket. Le bouton principal mène à la page de l'étape ; la fenêtre s'efface, puis revient une fois l'étape faite et tout dialogue fermé. Un tarif de Mikhmon compte. « Plus tard », × ou Échap la ferment pour de bon ; un clic à côté, non.
+- **Nouveautés**, après une mise à jour : trois au plus, chacune encadrée sur le ticket. Une seule fois ; une version sautée montre quand même les siennes. Une version sans entrée dans `news.ts` ne montre rien.
+- `settings.seenVersion` retient la dernière version vue ; vide, la bienvenue n'est pas terminée. Un PC déjà installé part de `0.2.0`.
+
 ## RouterOS 7
 
 Lu dans la documentation de MikroTik (version 7.26) le 24 décembre 2026 :

@@ -3,7 +3,14 @@ import type { DB } from '../db/database'
 import { AppError } from '../errors'
 
 // Nom et devise vides : demandés au gérant après la création de son compte.
-const DEFAULTS: UiSettings = { mica: true, businessName: '', currency: '', theme: 'system', ticketContact: '' }
+const DEFAULTS: UiSettings = {
+  mica: true,
+  businessName: '',
+  currency: '',
+  theme: 'system',
+  ticketContact: '',
+  seenVersion: ''
+}
 
 /** Valeur enregistrée acceptable pour cette clé (même type que la valeur par défaut, thème connu). */
 function isValid(key: keyof UiSettings, value: unknown): boolean {

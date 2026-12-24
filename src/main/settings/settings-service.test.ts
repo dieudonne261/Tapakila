@@ -9,7 +9,8 @@ test('valeurs par défaut : nom et devise à demander', () => {
     businessName: '',
     currency: '',
     theme: 'system',
-    ticketContact: ''
+    ticketContact: '',
+    seenVersion: ''
   })
 })
 
@@ -17,7 +18,7 @@ test('un changement est conservé', () => {
   const db = migratedDb()
   new SettingsService(db).set({ mica: false, businessName: 'Cyber Soa', currency: 'FCFA' })
   expect(new SettingsService(db).get()).toEqual({
-    mica: false, businessName: 'Cyber Soa', currency: 'FCFA', theme: 'system', ticketContact: ''
+    mica: false, businessName: 'Cyber Soa', currency: 'FCFA', theme: 'system', ticketContact: '', seenVersion: ''
   })
 })
 

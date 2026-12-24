@@ -51,7 +51,7 @@ test('PC déjà installé : nom, logo, devise et caisse ouverte gardés', () => 
   const db = oldDb(true)
   db.exec("insert into cash_sessions(opened_at, opening_float, carried, after_sale_id) values ('2026-12-24T05:00:00.000Z', 20000, 0, 0)")
   migrate(db, MIGRATIONS)
-  expect(new SettingsService(db).get()).toMatchObject({ businessName: 'Dede Services', currency: 'Ar' })
+  expect(new SettingsService(db).get()).toMatchObject({ businessName: 'Dede Services', currency: 'Ar', seenVersion: '0.2.0' })
   expect(db.prepare('select currency, opening_float as float from cash_sessions').get()).toEqual({ currency: 'Ar', float: 20000 })
   expect(service(db).png()).toEqual(LEGACY)
   // Retiré par le gérant : il ne revient pas.
@@ -69,6 +69,6 @@ test('PC déjà installé avec son propre nom : il le garde', () => {
 test('installé mais jamais utilisé : traité comme un nouveau commerce', () => {
   const db = oldDb(false)
   migrate(db, MIGRATIONS)
-  expect(new SettingsService(db).get()).toMatchObject({ businessName: '', currency: '' })
+  expect(new SettingsService(db).get()).toMatchObject({ businessName: '', currency: '', seenVersion: '' })
   expect(service(db).png()).toBeNull()
 })

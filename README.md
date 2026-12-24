@@ -11,7 +11,7 @@
 
 **[Télécharger la dernière version](https://github.com/dieudonne261/Tapakila/releases/latest)** · **[Lire le guide (PDF)](docs/guide/Guide-Tapakila.pdf)**
 
-Au premier lancement, Tapakila demande votre mot de passe, puis le nom, la devise et le logo de votre commerce. Avant de vendre, faites les essais ci-dessous avec votre routeur : il a été mis au point avec un routeur simulé.
+Au premier lancement, Tapakila demande votre mot de passe, puis le nom, la devise et le logo de votre commerce. Une fenêtre vous guide ensuite jusqu'à votre premier ticket imprimé. Avant de vendre, faites les essais ci-dessous avec votre routeur : il a été mis au point avec un routeur simulé.
 
 Tapakila est écrit entièrement de zéro et ne contient aucun code de Mikhmon.
 

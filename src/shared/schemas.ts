@@ -70,7 +70,8 @@ export const SettingsPatchSchema = z.strictObject({
   businessName: z.string().trim().min(1).max(60).optional(),
   currency: currency.optional(),
   theme: z.enum(['system', 'light', 'dark']).optional(),
-  ticketContact: z.string().trim().max(45).optional()
+  ticketContact: z.string().trim().max(45).optional(),
+  seenVersion: z.string().max(20).regex(/^\d+\.\d+\.\d+$/).optional()
 })
 
 export const RouterTicketInfoSchema = z.strictObject({

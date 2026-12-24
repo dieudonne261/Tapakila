@@ -34,6 +34,46 @@ export const fr = {
     logoAlt: 'Logo du commerce',
     start: 'Commencer'
   },
+  welcome: {
+    title: 'Bienvenue, {name}',
+    left: {
+      router: 'Trois étapes, et votre premier ticket est complet.',
+      wifi: 'Le routeur est ajouté. Il reste à écrire le nom du Wi-Fi.',
+      tariff: 'Le Wi-Fi est écrit. Il reste deux étapes.',
+      codes: 'La durée et le prix sont écrits. Il reste une étape.',
+      print: 'Votre premier ticket est complet.'
+    },
+    steps: {
+      router: { title: 'Ajouter un routeur', text: 'Son adresse, puis le nom du Wi-Fi' },
+      tariff: { title: 'Créer un tarif', text: 'Une durée et un prix' },
+      codes: { title: 'Générer les codes', text: 'De 1 à 500 tickets à la fois' }
+    },
+    actions: {
+      router: 'Ajouter un routeur',
+      wifi: 'Écrire le nom du Wi-Fi',
+      tariff: 'Créer un tarif',
+      codes: 'Générer les codes',
+      print: 'Imprimer mes tickets'
+    },
+    later: 'Plus tard',
+    close: 'Fermer',
+    done: 'Fait',
+    sample: { wifi: 'Mon WiFi', address: 'monwifi.net', code: 'k4s5zm', duration: '1 heure' }
+  },
+  news: {
+    title: 'Nouveau dans Tapakila {version}',
+    intact: 'Vos ventes, votre caisse et vos réglages sont intacts.',
+    continue: 'Continuer',
+    v030: {
+      logo: 'Votre logo sur chaque ticket',
+      logoText: 'À choisir dans Réglages › Commerce',
+      currency: 'Les prix dans votre devise',
+      currencyText: 'Avec les centimes, jusque dans la caisse',
+      duration: 'La durée tenue sur les routeurs neufs',
+      durationText: 'Tapakila signale ceux qui sont bloqués',
+      action: 'Choisir mon logo'
+    }
+  },
   shell: {
     more: "Plus d'options",
     openMenu: 'Déplier le menu latéral',
