@@ -1,7 +1,7 @@
 {
   "name": "tapakila",
   "productName": "Tapakila",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Gestion des hotspots MikroTik de Dede Services",
   "author": "Dede Services",
   "private": true,
@@ -10,13 +10,15 @@
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
-    "dist": "npm run typecheck && npm test && electron-vite build --mode distribution && electron-builder --win --x64",
+    "dist": "npm run typecheck && npm test && electron-vite build --mode distribution && electron-builder --win --x64 --publish never",
+    "release": "node scripts/release.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "fake-router": "tsx scripts/fake-router.ts"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",
+    "electron-updater": "6.8.11",
     "zod": "4.6.7"
   },
   "devDependencies": {

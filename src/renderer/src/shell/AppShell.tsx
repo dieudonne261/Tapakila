@@ -7,6 +7,7 @@ import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { api } from '../api'
 import { useActivityPing } from '../hooks/useActivityPing'
 import { useAlerts } from '../hooks/useAlerts'
+import { useUpdate } from '../hooks/useUpdate'
 import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
 import { ActivePage } from '../pages/active/ActivePage'
@@ -31,6 +32,7 @@ import { TitleBar } from './TitleBar'
 const NAV_KEY = 'mikrodede.navCollapsed'
 /** Gardé hors du composant : un verrouillage ne fait pas annoncer deux fois la même alerte. */
 const announcedAlerts = new Set<string>()
+let announcedUpdate: string | null = null
 
 // Fond de fenêtre uni portant la barre de titre et le menu ; les pages dans un grand panneau arrondi à droite.
 const useStyles = makeStyles({
@@ -100,6 +102,19 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
       )
     }
   }, [alerts, dispatchToast])
+
+  const update = useUpdate()
+  const ready = update?.status === 'ready' ? update.version : null
+  useEffect(() => {
+    if (ready === null || ready === announcedUpdate) return
+    announcedUpdate = ready
+    dispatchToast(
+      <Toast>
+        <ToastTitle>{t('update.toast', { version: ready })}</ToastTitle>
+      </Toast>,
+      { intent: 'info', timeout: 10_000 }
+    )
+  }, [ready, dispatchToast])
 
   const { onNavigate } = props
   const toggleNav = () => setNavCollapsed((c) => !c)

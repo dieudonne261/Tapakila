@@ -58,6 +58,19 @@ export const fr = {
     light: 'Clair',
     dark: 'Sombre'
   },
+  update: {
+    title: 'Tapakila {version}',
+    disabled: 'Version de développement : pas de mise à jour automatique.',
+    idle: 'Les nouvelles versions se téléchargent seules.',
+    checking: "Recherche d'une nouvelle version…",
+    current: 'Tapakila est à jour.',
+    downloading: 'Téléchargement de la version {version} : {percent} %',
+    ready: 'La version {version} est prête. Tapakila se ferme, se met à jour et se rouvre. Gardez le PC allumé.',
+    error: "La recherche n'a pas abouti. Vérifiez la connexion à Internet.",
+    check: 'Rechercher',
+    install: 'Installer et redémarrer',
+    toast: 'Tapakila {version} est prêt. Ouvrez Réglages pour installer.'
+  },
   auth: {
     setupTitle: 'Créer le compte gérant',
     setupIntro: "Ce compte protège l'accès au logiciel. Gardez son mot de passe en lieu sûr.",

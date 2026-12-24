@@ -6,10 +6,10 @@ const ROOT = join(__dirname, '..')
 /** Bibliothèques livrées ; leurs dépendances sont suivies. */
 const SHIPPED = [
   'react', 'react-dom', '@fluentui/react-components', '@fluentui/react-icons', '@fontsource-variable/google-sans',
-  'better-sqlite3', 'zod'
+  'better-sqlite3', 'electron-updater', 'zod'
 ]
 /** Licences qui permettent la vente du logiciel. */
-const ALLOWED = /^\(?(MIT|ISC|0BSD|BSD-[23]-Clause|Apache-2\.0|OFL-1\.1|CC0-1\.0|Unlicense)\b/
+const ALLOWED = /^\(?(MIT|ISC|0BSD|BSD-[23]-Clause|Apache-2\.0|OFL-1\.1|CC0-1\.0|Unlicense|BlueOak-1\.0\.0|Python-2\.0)\b/
 
 function find(name, from) {
   for (let dir = from; ; dir = dirname(dir)) {

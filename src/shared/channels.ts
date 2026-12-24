@@ -4,6 +4,9 @@
 export const INVOKE = {
   appInfo: 'app:info',
   appQuit: 'app:quit',
+  updateState: 'update:state',
+  updateCheck: 'update:check',
+  updateInstall: 'update:install',
   authState: 'auth:state',
   authSetup: 'auth:setup',
   authLogin: 'auth:login',
@@ -88,5 +91,6 @@ export const EVENTS = {
   routerStatus: 'routers:status',
   authLocked: 'auth:locked',
   ticketProgress: 'tickets:progress',
-  salesChanged: 'sales:changed'
+  salesChanged: 'sales:changed',
+  updateChanged: 'update:changed'
 } as const

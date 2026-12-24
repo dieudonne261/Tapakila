@@ -32,6 +32,7 @@ node node_modules/electron/install.js
 | `npm run build` | Compile l'application dans `out/` |
 | `npm run start` | Lance la version compilée |
 | `npm run dist` | Vérifie, teste et crée l'installateur dans `dist/` |
+| `npm run release` | Fait la même chose, puis publie la version sur GitHub |
 | `npm run fake-router` | Démarre un faux MikroTik sur 127.0.0.1:8728 (port au choix : `npm run fake-router -- 8730`) |
 
 ## Installer sur le PC de caisse
@@ -39,9 +40,23 @@ node node_modules/electron/install.js
 `npm run dist` crée `dist/Tapakila-Installation-<version>.exe`. Copiez ce fichier sur le PC (clé USB) et ouvrez-le : Tapakila s'installe pour le compte Windows ouvert, sans droits d'administrateur ni Internet, puis se lance.
 
 - **Avertissement de Windows** : l'installateur n'est pas signé, SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Seul un certificat de signature payant évite ce message.
-- **Mise à jour** : augmentez `version` dans `package.json`, recréez l'installateur et ouvrez-le par-dessus l'ancien. Les données sont gardées.
+- **Mise à jour** : automatique avec Internet (voir plus bas). Sans Internet, ouvrez le nouvel installateur par-dessus l'ancien. Les données sont gardées.
 - **Désinstallation** : par les Paramètres de Windows. Les données restent dans `%APPDATA%\Tapakila`.
 - La police Aptos n'entre jamais dans l'installateur. La construction s'arrête si un fichier à ne pas distribuer s'y trouve, ou si une bibliothèque a une licence à vérifier. Les licences sont livrées dans `resources\licences.txt`.
+
+## Mises à jour automatiques
+
+Tapakila cherche une nouvelle version sur les [Releases GitHub](https://github.com/dieudonne261/Tapakila/releases) 30 secondes après son ouverture, puis toutes les six heures. Il la télécharge seul et prévient. Le gérant clique sur **Réglages › Installer et redémarrer** quand il le veut : rien ne s'installe à la fermeture, car un PC éteint aussitôt après laisserait Tapakila à moitié installé.
+
+Pour publier une version :
+
+1. Augmentez `version` : `npm version 0.2.1 --no-git-tag-version`.
+2. Commitez et poussez sur `main`.
+3. `npm run release` : tests, installateur, puis publication.
+
+**Aucune clé GitHub dans le projet ni dans le logiciel.** Le dépôt est public : Tapakila lit les versions sans clé. La publication utilise la connexion de l'outil `gh` sur le PC de développement (`gh auth login`). Si le dépôt devient privé, les mises à jour s'arrêtent.
+
+Qui contrôle le compte GitHub peut envoyer un programme sur tous les PC : activez la validation en deux étapes sur ce compte.
 
 ## Essayer sans routeur
 

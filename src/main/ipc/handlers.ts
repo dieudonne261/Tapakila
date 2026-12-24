@@ -56,6 +56,7 @@ import type { RouterService } from '../routers/router-service'
 import type { SalesService } from '../sales/sales-service'
 import type { SettingsService } from '../settings/settings-service'
 import type { TicketService } from '../tickets/ticket-service'
+import type { UpdateService } from '../update/update-service'
 import type { IpcRegistry } from './registry'
 
 export interface IpcDeps {
@@ -78,6 +79,7 @@ export interface IpcDeps {
   pppoe?: PppoeService
   payments?: PaymentService
   sales?: SalesService
+  update?: UpdateService
   cash?: CashService
 }
 
@@ -94,6 +96,13 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     if (patch.theme !== undefined) deps.applyTheme(settings.theme)
     return settings
   })
+
+  const update = deps.update
+  if (update) {
+    reg.handle(INVOKE.updateState, null, () => update.state())
+    reg.handle(INVOKE.updateCheck, null, () => update.check())
+    reg.handle(INVOKE.updateInstall, null, () => update.install())
+  }
 
   const auth = deps.auth
   if (auth) {

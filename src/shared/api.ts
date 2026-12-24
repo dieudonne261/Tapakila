@@ -9,6 +9,14 @@ export interface AppInfo {
   micaSupported: boolean
 }
 
+/** Mise à jour publiée sur GitHub. `disabled` : version de développement. */
+export interface UpdateState {
+  status: 'disabled' | 'idle' | 'checking' | 'current' | 'downloading' | 'ready' | 'error'
+  /** Nouvelle version. */
+  version: string | null
+  percent: number
+}
+
 /** Thème choisi dans Réglages › Apparence ; `system` suit le réglage de Windows. */
 export type ThemeMode = 'system' | 'light' | 'dark'
 export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark']
@@ -600,6 +608,12 @@ export interface MikroApi {
     info(): Promise<Result<AppInfo>>
     quit(): Promise<Result<void>>
   }
+  update: {
+    state(): Promise<Result<UpdateState>>
+    check(): Promise<Result<void>>
+    /** Ferme Tapakila, installe et le rouvre. */
+    install(): Promise<Result<void>>
+  }
   auth: {
     state(): Promise<Result<AuthState>>
     setup(input: SetupInput): Promise<Result<AuthState>>
@@ -711,6 +725,7 @@ export interface MikroApi {
     save(input: { id: number }): Promise<Result<boolean>>
   }
   on: {
+    updateChanged(cb: (state: UpdateState) => void): () => void
     salesChanged(cb: () => void): () => void
     ticketProgress(cb: (batch: BatchView) => void): () => void
     routerStatus(cb: (status: RouterStatus) => void): () => void

@@ -7,6 +7,7 @@ import { AccountTab } from './AccountTab'
 import { AppearanceTab } from './AppearanceTab'
 import { RoutersTab } from './RoutersTab'
 import { TicketsTab } from './TicketsTab'
+import { UpdateCard } from './UpdateCard'
 
 const SECTIONS = [
   { id: 'routers', Icon: Router24Regular },
@@ -32,6 +33,7 @@ export function SettingsPage(props: { section: SettingsSection; onNavigate: Navi
               onClick={() => open(id)}
             />
           ))}
+          <UpdateCard />
         </SettingsGroup>
       </Page>
     )

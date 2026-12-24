@@ -25,6 +25,11 @@ const api: MikroApi = {
     info: invoke(INVOKE.appInfo),
     quit: invoke(INVOKE.appQuit)
   },
+  update: {
+    state: invoke(INVOKE.updateState),
+    check: invoke(INVOKE.updateCheck),
+    install: invoke(INVOKE.updateInstall)
+  },
   auth: {
     state: invoke(INVOKE.authState),
     setup: invoke(INVOKE.authSetup),
@@ -123,6 +128,7 @@ const api: MikroApi = {
     save: invoke(INVOKE.printSave)
   },
   on: {
+    updateChanged: subscribe(EVENTS.updateChanged),
     salesChanged: subscribe(EVENTS.salesChanged),
     ticketProgress: subscribe(EVENTS.ticketProgress),
     routerStatus: subscribe(EVENTS.routerStatus),

@@ -50,4 +50,8 @@ nsis:
   installerLanguages: [fr_FR]
   # Ventes, caisses et abonnés restent après une désinstallation ou une mise à jour.
   deleteAppDataOnUninstall: false
-publish: null
+# Lue par Tapakila pour ses mises à jour. Dépôt public : aucune clé ici, ni dans le logiciel.
+publish:
+  provider: github
+  owner: dieudonne261
+  repo: Tapakila

@@ -1,4 +1,5 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage } from 'electron'
+import { autoUpdater } from 'electron-updater'
 import { mkdirSync } from 'node:fs'
 import { networkInterfaces, release } from 'node:os'
 import { join } from 'node:path'
@@ -39,6 +40,7 @@ import { SettingsService } from './settings/settings-service'
 import { TicketRepository } from './tickets/ticket-repository'
 import { TicketService } from './tickets/ticket-service'
 import { isTrustedSender, type TrustedOrigins } from './trusted'
+import { UpdateService } from './update/update-service'
 import { applyWindowLook, createMainWindow } from './window'
 
 // Mesure du démarrage : performance.now() compte depuis le lancement du processus.
@@ -166,11 +168,18 @@ function start(): void {
   const subscribers = new SubscriberRepository(db)
   const payments = new PaymentService({ repo: subscribers, cash, audit, transaction: (run) => db.transaction(run)() })
 
+  // Seule la version installée se met à jour ; le dépôt est public, aucune clé n'est nécessaire.
+  if (app.isPackaged) autoUpdater.logger = null
+  const update = new UpdateService({ updater: app.isPackaged ? autoUpdater : null, logger })
+  update.on('changed', (state) => mainWindow?.webContents.send(EVENTS.updateChanged, state))
+  update.start()
+
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
   let quitting = false
   app.on('will-quit', (event) => {
     if (quitting) return
     quitting = true
+    update.stop()
     event.preventDefault()
     // Un envoi de tickets en cours s'arrête et enregistre ce qu'il a créé ; couper la connexion libère sa commande.
     // La base se ferme après tous, même si l'un échoue.
@@ -210,6 +219,7 @@ function start(): void {
     network: new NetworkService({ routers, audit, self: thisComputer }),
     sales,
     cash,
+    update,
     pppoe: new PppoeService({ repo: subscribers, cash, routers, audit }),
     payments
   })
