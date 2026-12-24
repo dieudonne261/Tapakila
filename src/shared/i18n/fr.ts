@@ -426,6 +426,43 @@ export const fr = {
     removeHostConnected: "L'appareil {mac} est connecté : le supprimer coupe le client. Continuer ?",
     hostRemoved: 'Appareil {mac} supprimé'
   },
+  sales: {
+    title: 'Ventes',
+    allRouters: 'Tous les routeurs',
+    weekOf: 'semaine du {day}',
+    reportTitle: 'Ventes, {period}',
+    printedAt: 'Créé le {date}',
+    amount: 'Montant',
+    amountIn: 'Montant ({currency})',
+    tickets: 'Tickets vendus',
+    previous: 'Période précédente',
+    previousSoFar: 'Période précédente, au même moment',
+    byProfile: 'Par profil',
+    byRouter: 'Par routeur',
+    byHour: 'Par heure',
+    byDay: 'Par jour',
+    detail: 'Détail des ventes',
+    hour: '{from} h à {to} h',
+    cancelledFor: 'annulée : {reason}',
+    cancelledRow: 'Annulée ({price}) : {reason}',
+    sheets: {
+      summary: 'Résumé',
+      sales: 'Ventes',
+      total: 'Total'
+    },
+    columns: {
+      date: 'Date',
+      time: 'Heure',
+      hour: 'Heure',
+      day: 'Jour',
+      code: 'Code',
+      profile: 'Profil',
+      router: 'Routeur',
+      price: 'Prix',
+      cancelled: 'Annulation',
+      actions: 'Actions'
+    }
+  },
   print: {
     action: 'Imprimer',
     title: 'Imprimer {n} × {profile}',
@@ -562,7 +599,7 @@ export const fr = {
     PRINT_NOTHING: 'Aucun ticket à imprimer dans ce lot : ils sont utilisés, annulés ou pas encore créés.',
     PRINT_INFO_MISSING: 'À remplir dans Réglages › Tickets imprimés : {detail}.',
     PRINT_FAILED: "L'impression a échoué. Vérifiez l'imprimante puis réessayez. ({detail})",
-    PRINT_SAVE_FAILED: "Le PDF n'a pas pu être enregistré. S'il est ouvert dans un autre logiciel, fermez-le. ({detail})",
+    PRINT_SAVE_FAILED: "Le fichier n'a pas pu être enregistré. S'il est ouvert dans un autre logiciel, fermez-le. ({detail})",
     INTERNAL: 'Erreur interne. Consultez le journal.'
   } satisfies Record<ErrorCode, string>
 } as const

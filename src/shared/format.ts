@@ -1,6 +1,7 @@
 // Prix, durées et quantités de données en toutes lettres, communs à l'écran et aux tickets imprimés.
 import { durationSeconds } from './duration'
 import { t } from './i18n'
+import type { PeriodKind } from './periods'
 
 export type ValidityUnit = 's' | 'm' | 'h' | 'd'
 const UNIT_SECONDS: Record<ValidityUnit, number> = { s: 1, m: 60, h: 3600, d: 86400 }
@@ -29,6 +30,15 @@ export function longDuration(text: string): string {
 
 export function priceText(price: number | null, currency: string): string {
   return price === null ? t('profiles.none') : `${price.toLocaleString('fr-FR')} ${currency}`
+}
+
+/** « 24 décembre 2026 », « semaine du 21 décembre 2026 », « décembre 2026 » ; `from` : début de la période. */
+export function periodText(kind: PeriodKind, from: string): string {
+  const date = new Date(`${from.slice(0, 10)}T00:00:00Z`)
+  const month = { month: 'long', year: 'numeric', timeZone: 'UTC' } as const
+  if (kind === 'month') return date.toLocaleDateString('fr-FR', month)
+  const day = date.toLocaleDateString('fr-FR', { day: 'numeric', ...month })
+  return kind === 'day' ? day : t('sales.weekOf', { day })
 }
 
 export function dataText(bytes: number): string {

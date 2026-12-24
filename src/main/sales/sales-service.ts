@@ -1,18 +1,25 @@
-import type { ProfileView, SalesQuery, SalesReport, SilentProfile } from '../../shared/api'
-import { priceText } from '../../shared/format'
+import type { ExportFormat, ProfileView, SalesQuery, SalesReport, SilentProfile } from '../../shared/api'
+import { periodText, priceText } from '../../shared/format'
+import { t } from '../../shared/i18n'
 import { bucketKeys, localIso, periodOf } from '../../shared/periods'
 import type { AuditService } from '../audit/audit-service'
 import { AppError } from '../errors'
+import type { PrintEngine } from '../print/print-service'
+import { renderReport, reportWorkbook } from './report-export'
 import type { SalesRepository } from './sales-repository'
 
 /** Lignes montrées à l'écran ; Excel les contient toutes. */
 const SHOWN = 200
+/** SQLite : aucune limite. */
+const ALL = -1
 
 export interface SalesServiceDeps {
   repo: SalesRepository
   sync: { lastReadAt(routerId: number): string | null }
   routers: { list(): { id: number; name: string; currency: string }[]; statuses(): { id: number; state: string }[] }
   profiles: { list(routerId: number): Promise<ProfileView[]> }
+  settings: { get(): { businessName: string } }
+  engine: Pick<PrintEngine, 'logoUrl' | 'toPdf' | 'save'>
   audit: AuditService
   /** Prévient l'interface après une annulation. */
   changed: () => void
@@ -76,6 +83,26 @@ export class SalesService {
         })
     )
     return lists.flat()
+  }
+
+  /** `false` : enregistrement annulé. */
+  async export({ query, format }: { query: SalesQuery; format: ExportFormat }): Promise<boolean> {
+    const { engine, routers, settings } = this.deps
+    const report = this.report(query, ALL)
+    const period = periodText(query.kind, report.period.from)
+    const header = {
+      kind: query.kind,
+      period,
+      scope: routers.list().find((r) => r.id === query.routerId)?.name ?? t('sales.allRouters'),
+      businessName: settings.get().businessName,
+      logoUrl: engine.logoUrl,
+      printedAt: this.now().toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' })
+    }
+    const data =
+      format === 'xlsx'
+        ? reportWorkbook(report, header)
+        : await engine.toPdf(renderReport(report, header), { footer: `${header.businessName}, ${header.scope}, ${period}` })
+    return engine.save(data, `${t('sales.reportTitle', { period })}.${format}`)
   }
 
   private now(): Date {

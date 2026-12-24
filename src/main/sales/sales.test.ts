@@ -4,6 +4,7 @@ import { AuditService } from '../audit/audit-service'
 import type { DB } from '../db/database'
 import { AppError } from '../errors'
 import { nullLogger } from '../logger'
+import type { PrintEngine } from '../print/print-service'
 import type { Params, RunOptions } from '../routeros/client'
 import { createFakeHotspot, type FakeHotspot } from '../routeros/testing/fake-hotspot'
 import { RouterRepository } from '../routers/router-repository'
@@ -25,6 +26,7 @@ let service: SalesService
 let follow: (status: RouterStatus) => void
 let changed: ReturnType<typeof vi.fn<() => void>>
 let profiles: Partial<ProfileView>[]
+let engine: { logoUrl: string; toPdf: ReturnType<typeof vi.fn<PrintEngine['toPdf']>>; save: ReturnType<typeof vi.fn<PrintEngine['save']>> }
 
 const NOW = new Date(2026, 11, 24, 15, 0, 0)
 const newRouter = (name: string, currency = 'Ar') => ({
@@ -56,6 +58,11 @@ beforeEach(() => {
   offline = false
   profiles = []
   changed = vi.fn<() => void>()
+  engine = {
+    logoUrl: 'tapakila-doc://doc/logo.png',
+    toPdf: vi.fn<PrintEngine['toPdf']>(async () => new Uint8Array([1])),
+    save: vi.fn<PrintEngine['save']>(async () => true)
+  }
   const repo = new SalesRepository(db)
   const access = {
     list: () => routers.list(),
@@ -72,7 +79,8 @@ beforeEach(() => {
   sync = new SalesSync({ repo, routers: access, batches: tickets, logger: nullLogger })
   sync.on('changed', changed)
   service = new SalesService({
-    repo, sync, routers: access, audit: new AuditService(db), changed,
+    repo, sync, routers: access, audit: new AuditService(db), changed, engine,
+    settings: { get: () => ({ businessName: 'Dede <Services>' }) },
     profiles: { list: async () => profiles as ProfileView[] }
   })
 })
@@ -206,6 +214,26 @@ test('annuler : motif gardé, vente visible mais plus comptée', async () => {
   // La lecture suivante ne la fait pas revenir.
   await minutes(61)
   expect(service.report(query()).total.count).toBe(1)
+})
+
+test('exports : toutes les ventes, noms de fichier clairs, textes protégés', async () => {
+  hotspot.scripts.push(...Array.from({ length: 250 }, (_, i) => sale('dec/24/2026', '10:00:00', `=c${i}`, 100, '<b>')))
+  sync.start()
+  await settle()
+  expect(service.report(query()).sales).toHaveLength(200)
+  service.cancel({ id: service.report(query()).sales[0]!.id, reason: 'doublon' })
+  await service.export({ query: query(), format: 'pdf' })
+  const [html, opts] = engine.toPdf.mock.calls[0]!
+  expect(html.split('&lt;b&gt;').length - 1).toBe(251)
+  expect(html).toContain('annulée : doublon')
+  expect(html).toContain('Dede &lt;Services&gt;')
+  expect(opts.footer).toContain('24 décembre 2026')
+  await service.export({ query: query({ kind: 'month' }), format: 'pdf' })
+  expect(engine.toPdf.mock.calls[1]![0]).not.toContain('=c12<')
+  expect(await service.export({ query: query({ kind: 'week' }), format: 'xlsx' })).toBe(true)
+  expect(engine.save.mock.calls.map((c) => c[1])).toEqual([
+    'Ventes, 24 décembre 2026.pdf', 'Ventes, décembre 2026.pdf', 'Ventes, semaine du 21 décembre 2026.xlsx'
+  ])
 })
 
 test('devises différentes : jamais additionnées', () => {

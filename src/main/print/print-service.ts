@@ -10,11 +10,12 @@ import { renderSheets } from './sheet-html'
 export interface PrintEngine {
   /** Adresse du logo pour les planches. */
   logoUrl: string
-  toPdf(html: string, pages: number): Promise<Uint8Array>
+  /** `pages` : nombre attendu, vérifié ; `footer` : texte au bas de chaque page, avec son numéro. */
+  toPdf(html: string, opts: { pages?: number; footer?: string }): Promise<Uint8Array>
   /** Ouvre la fenêtre d'impression de Windows ; `false` : annulée. */
   print(pdf: Uint8Array, pages: number): Promise<boolean>
-  /** Demande où enregistrer ; `false` : annulé. */
-  save(pdf: Uint8Array, fileName: string): Promise<boolean>
+  /** Demande où enregistrer (PDF ou Excel, selon l'extension) ; `false` : annulé. */
+  save(data: Uint8Array, fileName: string): Promise<boolean>
 }
 
 export interface PrintServiceDeps {
@@ -77,7 +78,7 @@ export class PrintService {
         footer: t('print.sheet.footer', { comment: batch.comment, profile: batch.profile, date }),
         tickets: list
       }),
-      pages
+      { pages }
     )
     // Un autre aperçu demandé (ou un verrouillage) entre-temps : ce document ne sert plus.
     if (id === this.lastId) {

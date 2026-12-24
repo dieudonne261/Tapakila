@@ -24,6 +24,9 @@ import { supportsMica } from './platform'
 import { openSession } from './routeros/client'
 import { RouterRepository } from './routers/router-repository'
 import { RouterService } from './routers/router-service'
+import { SalesRepository } from './sales/sales-repository'
+import { SalesService } from './sales/sales-service'
+import { SalesSync } from './sales/sales-sync'
 import { createSafeStorageBox, type SecretBox } from './secrets/secret-box'
 import { hardenApp } from './security'
 import { SettingsService } from './settings/settings-service'
@@ -131,11 +134,20 @@ function start(): void {
   const ticketRepo = new TicketRepository(db)
   const active = new ActiveService({ routers, batches: ticketRepo, audit })
   const tickets = new TicketService({ repo: ticketRepo, routers, profiles, audit, logger })
-  const print = new PrintService({
-    tickets,
+  const engine = createPrintEngine({ logoPath: ticketLogo, parent: () => mainWindow })
+  const print = new PrintService({ tickets, routers, settings, engine })
+  const salesRepo = new SalesRepository(db)
+  const salesSync = new SalesSync({ repo: salesRepo, routers, batches: ticketRepo, logger })
+  const salesChanged = (): void => mainWindow?.webContents.send(EVENTS.salesChanged)
+  const sales = new SalesService({
+    repo: salesRepo,
+    sync: salesSync,
     routers,
+    profiles,
     settings,
-    engine: createPrintEngine({ logoPath: ticketLogo, parent: () => mainWindow })
+    engine,
+    audit,
+    changed: salesChanged
   })
 
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
@@ -145,8 +157,8 @@ function start(): void {
     quitting = true
     event.preventDefault()
     // Un envoi de tickets en cours s'arrête et enregistre ce qu'il a créé ; couper la connexion libère sa commande.
-    // La base se ferme après les deux, même si l'un échoue.
-    void Promise.allSettled([tickets.stop(), routers.stopAll()]).then((results) => {
+    // La base se ferme après tous, même si l'un échoue.
+    void Promise.allSettled([tickets.stop(), salesSync.stop(), routers.stopAll()]).then((results) => {
       for (const r of results) if (r.status === 'rejected') logger.error('Arrêt du logiciel', r.reason)
       db.close()
       app.quit()
@@ -177,7 +189,8 @@ function start(): void {
     tickets,
     print,
     active,
-    monitor: new MonitorService({ routers })
+    monitor: new MonitorService({ routers }),
+    sales
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.
@@ -204,6 +217,8 @@ function start(): void {
     }
     lastLogged.set(status.id, key)
   })
+  salesSync.on('changed', salesChanged)
+  salesSync.start()
   routers.startAll()
 
   mainWindow = createMainWindow({

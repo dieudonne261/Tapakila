@@ -16,6 +16,9 @@ import {
   RouterTestSchema,
   RouterTicketInfoSchema,
   RouterUpdateSchema,
+  SaleCancelSchema,
+  SalesExportSchema,
+  SalesQuerySchema,
   SettingsPatchSchema,
   SetupSchema,
   TicketActionSchema,
@@ -27,6 +30,7 @@ import type { MonitorService } from '../monitor/monitor-service'
 import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
+import type { SalesService } from '../sales/sales-service'
 import type { SettingsService } from '../settings/settings-service'
 import type { TicketService } from '../tickets/ticket-service'
 import type { IpcRegistry } from './registry'
@@ -47,6 +51,7 @@ export interface IpcDeps {
   print?: PrintService
   active?: ActiveService
   monitor?: MonitorService
+  sales?: SalesService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -118,6 +123,14 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   if (monitor) {
     reg.handle(INVOKE.monitorClients, ProfilesListSchema, ({ routerId }) => monitor.clients(routerId))
     reg.handle(INVOKE.monitorTraffic, ProfilesListSchema, ({ routerId }) => monitor.traffic(routerId))
+  }
+
+  const sales = deps.sales
+  if (sales) {
+    reg.handle(INVOKE.salesReport, SalesQuerySchema, (query) => sales.report(query))
+    reg.handle(INVOKE.salesCancel, SaleCancelSchema, (input) => sales.cancel(input))
+    reg.handle(INVOKE.salesSilent, null, () => sales.silentProfiles())
+    reg.handle(INVOKE.salesExport, SalesExportSchema, (input) => sales.export(input))
   }
 
   const print = deps.print

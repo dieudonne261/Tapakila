@@ -8,6 +8,9 @@ const ORIGIN = 'tapakila-doc://doc'
 const READY_TIMEOUT_MS = 15_000
 
 const latin1 = (pdf: Uint8Array): string => Buffer.from(pdf).toString('latin1')
+const FILE_TYPES: Record<string, string> = { pdf: 'PDF', xlsx: 'Excel' }
+
+const escapeHtml = (text: string): string => text.replace(/[&<>]/g, (c) => `&#${c.charCodeAt(0)};`)
 const pageCount = (pdf: Uint8Array): number => (latin1(pdf).match(/\/Type\s*\/Page\b/g) ?? []).length
 
 /**
@@ -70,10 +73,22 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
   return {
     logoUrl: `${ORIGIN}/logo.png`,
 
-    toPdf: (html, pages) =>
+    toPdf: (html, { pages, footer }) =>
       withDocument({ body: html, type: 'text/html', extension: 'html' }, { javascript: false }, async (win) => {
-        const pdf = await win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true })
-        if (pageCount(pdf) !== pages) throw new AppError('PRINT_FAILED', 'nombre de pages inattendu')
+        const pdf = await win.webContents.printToPDF({
+          preferCSSPageSize: true,
+          printBackground: true,
+          ...(footer === undefined
+            ? {}
+            : {
+                displayHeaderFooter: true,
+                headerTemplate: '<span></span>',
+                footerTemplate:
+                  '<div style="width:100%;padding:0 14mm;display:flex;justify-content:space-between;font:8px Segoe UI">' +
+                  `<span>${escapeHtml(footer)}</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>`
+              })
+        })
+        if (pages !== undefined && pageCount(pdf) !== pages) throw new AppError('PRINT_FAILED', 'nombre de pages inattendu')
         // Une image bloquée ne lève aucune erreur : mieux vaut refuser que d'imprimer des planches sans logo.
         if (!/\/Subtype\s*\/Image\b/.test(latin1(pdf))) throw new AppError('PRINT_FAILED', 'logo absent')
         return new Uint8Array(pdf)
@@ -91,10 +106,11 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
         })
       }),
 
-    async save(pdf, fileName) {
+    async save(data, fileName) {
+      const extension = fileName.slice(fileName.lastIndexOf('.') + 1)
       const options = {
         defaultPath: join(app.getPath('documents'), fileName),
-        filters: [{ name: 'PDF', extensions: ['pdf'] }]
+        filters: [{ name: FILE_TYPES[extension] ?? extension, extensions: [extension] }]
       }
       const parent = opts.parent()
       const { canceled, filePath } = await (parent
@@ -102,7 +118,7 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
         : dialog.showSaveDialog(options))
       if (canceled || !filePath) return false
       try {
-        await writeFile(filePath, pdf)
+        await writeFile(filePath, data)
       } catch (err) {
         // Fichier ouvert dans un autre logiciel, dossier protégé, disque plein.
         throw new AppError('PRINT_SAVE_FAILED', err instanceof Error ? ((err as NodeJS.ErrnoException).code ?? '') : '')
