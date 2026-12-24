@@ -52,7 +52,7 @@ Pour publier une version :
 
 1. Augmentez `version` : `npm version 0.2.1 --no-git-tag-version`.
 2. Commitez et poussez sur `main`.
-3. `npm run release` : tests, installateur, puis publication.
+3. `npm run release` : tests, installateur, puis publication. Une coupure d'Internet est attendue puis reprise ; en cas d'échec, relancez la même commande : la version reste invisible tant que tous les fichiers ne sont pas arrivés.
 
 **Aucune clé GitHub dans le projet ni dans le logiciel.** Le dépôt est public : Tapakila lit les versions sans clé. La publication utilise la connexion de l'outil `gh` sur le PC de développement (`gh auth login`). Si le dépôt devient privé, les mises à jour s'arrêtent.
 
