@@ -34,6 +34,7 @@ node node_modules/electron/install.js
 | `npm run dist` | Vérifie, teste et crée l'installateur dans `dist/` |
 | `npm run release` | Fait la même chose, puis publie la version sur GitHub |
 | `npm run fake-router` | Démarre un faux MikroTik sur 127.0.0.1:8728 (port au choix : `npm run fake-router -- 8730`) |
+| `npm run guide` | Refait le guide d'utilisation, `docs/guide/Guide-Tapakila.pdf` |
 
 ## Installer sur le PC de caisse
 
@@ -91,6 +92,22 @@ Le serveur PPPoE et son pool d'adresses se créent dans Winbox. À vérifier une
 2. Modifiez l'abonné en vidant son adresse IP fixe : elle doit disparaître dans Winbox.
 3. **Suspendre** un abonné connecté : il doit être coupé et ne pas revenir.
 4. **Encaisser** avec la caisse ouverte : l'entrée « Abonnement » doit apparaître dans **Caisse**.
+
+## Guide d'utilisation
+
+[docs/guide/Guide-Tapakila.pdf](docs/guide/Guide-Tapakila.pdf) : 38 pages A4 pour le gérant, à lire à l'écran ou à imprimer en noir et blanc.
+
+- Texte : `scripts/guide/contenu.mjs`. Mise en page : `scripts/guide/mise-en-page.mjs`. Puis `npm run guide`, qui s'arrête en erreur si une page déborde.
+- Captures : elles viennent de l'application installée (`npm run dist` d'abord) et de deux faux routeurs, avec des données inventées. Pour les refaire toutes, dans deux terminaux :
+
+```
+npx tsx scripts/guide/routeurs.ts
+```
+
+```
+node scripts/guide/captures.mjs <nouveau-dossier> donnees
+node scripts/guide/captures.mjs <nouveau-dossier> vues
+```
 
 ## Où sont les données
 

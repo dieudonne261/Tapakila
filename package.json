@@ -14,7 +14,8 @@
     "release": "node scripts/release.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
-    "fake-router": "tsx scripts/fake-router.ts"
+    "fake-router": "tsx scripts/fake-router.ts",
+    "guide": "electron scripts/guide/construire.cjs"
   },
   "dependencies": {
     "better-sqlite3": "13.2.0",
