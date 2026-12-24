@@ -22,6 +22,8 @@ import { RouterService } from './routers/router-service'
 import { createSafeStorageBox, type SecretBox } from './secrets/secret-box'
 import { hardenApp } from './security'
 import { SettingsService } from './settings/settings-service'
+import { TicketRepository } from './tickets/ticket-repository'
+import { TicketService } from './tickets/ticket-service'
 import { isTrustedSender, type TrustedOrigins } from './trusted'
 import { applyWindowLook, createMainWindow } from './window'
 
@@ -121,6 +123,7 @@ function start(): void {
     open: (t) => openSession({ host: t.host, port: t.port, tls: t.useTls, username: t.username, password: t.password })
   })
   const profiles = new ProfileService({ routers, audit })
+  const tickets = new TicketService({ repo: new TicketRepository(db), routers, profiles, audit, logger })
 
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
   let quitting = false
@@ -128,8 +131,11 @@ function start(): void {
     if (quitting) return
     quitting = true
     event.preventDefault()
+    // Un envoi de tickets en cours s'arrête et enregistre ce qu'il a créé ; couper la connexion libère sa commande.
+    const sending = tickets.stop()
     void routers
       .stopAll()
+      .then(() => sending)
       .catch((err: unknown) => logger.error('Arrêt des connexions aux routeurs', err))
       .finally(() => {
         db.close()
@@ -157,7 +163,8 @@ function start(): void {
     quit: () => app.quit(),
     auth,
     routers,
-    profiles
+    profiles,
+    tickets
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.
@@ -167,6 +174,7 @@ function start(): void {
 
   // Les connexions démarrent sans attendre le déverrouillage ; l'interface reçoit chaque changement d'état.
   routers.on('status', (status) => mainWindow?.webContents.send(EVENTS.routerStatus, status))
+  tickets.on('progress', (batch) => mainWindow?.webContents.send(EVENTS.ticketProgress, batch))
   // Journal : une ligne par changement (pas une par tentative de reconnexion).
   const lastLogged = new Map<number, string>()
   routers.on('status', (status) => {

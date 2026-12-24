@@ -7,6 +7,8 @@ export type AuditAction =
   | 'profile.create'
   | 'profile.update'
   | 'profile.delete'
+  | 'tickets.create'
+  | 'tickets.cancel'
   | 'auth.setup'
   | 'auth.password-changed'
   | 'auth.lockout'

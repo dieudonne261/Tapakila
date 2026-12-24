@@ -3,6 +3,7 @@ import { ProfileInputSchema } from '../../shared/schemas'
 import type { AuditService } from '../audit/audit-service'
 import { AppError } from '../errors'
 import type { Params, Row, RunOptions } from '../routeros/client'
+import { routerError } from '../routeros/errors'
 import { buildMonitor, buildOnLogin, parseOnLogin } from './profile-script'
 
 const PROFILES = '/ip/hotspot/user/profile'
@@ -186,10 +187,7 @@ export class ProfileService {
     try {
       return await this.deps.routers.connection(routerId).run(command, params, { query })
     } catch (err) {
-      if (err instanceof AppError && err.code === 'ROUTER_TRAP' && /not enough permissions/i.test(err.detail ?? '')) {
-        throw new AppError('ROUTER_FORBIDDEN')
-      }
-      throw err
+      throw routerError(err)
     }
   }
 }

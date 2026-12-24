@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { EXPIRE_MODES } from './api'
 import { durationSeconds } from './duration'
+import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
 
 const managerPassword = z.string().min(8).max(128)
 
@@ -102,3 +103,34 @@ export const ProfileCreateSchema = z.strictObject({ routerId: id, profile: Profi
 export const ProfileUpdateSchema = z.strictObject({ routerId: id, id: rosId, profile: ProfileInputSchema })
 export const ProfileRemoveSchema = z.strictObject({ routerId: id, id: rosId })
 export const ProfileCopySchema = z.strictObject({ routerId: id, id: rosId, targets: z.array(id).min(1).max(100) })
+
+export const TicketBatchSchema = z
+  .strictObject({
+    routerId: id,
+    profile: z.string().min(1).max(100),
+    quantity: z.number().int().min(1).max(500),
+    mode: z.enum(['code', 'pair']),
+    kind: z.enum(CODE_KINDS),
+    length: z.number().int().min(MIN_CODE_LENGTH).max(MAX_CODE_LENGTH),
+    prefix: z
+      .string()
+      .trim()
+      .max(6)
+      .regex(/^[A-Za-z0-9]*$/),
+    note: z
+      .string()
+      .trim()
+      .max(30)
+      .regex(/^[A-Za-z0-9 ._-]*$/),
+    timeLimit: z
+      .string()
+      .trim()
+      .max(20)
+      .refine((text) => text === '' || (durationSeconds(text) ?? Infinity) <= MAX_VALIDITY_SECONDS),
+    dataLimit: z.number().int().min(1).max(1024 ** 5).nullable()
+  })
+  .superRefine((batch, ctx) => {
+    if (batch.length < minLength(batch.kind, batch.quantity)) {
+      ctx.addIssue({ code: 'custom', path: ['length'], message: 'length' })
+    }
+  })

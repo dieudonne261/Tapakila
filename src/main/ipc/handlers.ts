@@ -13,12 +13,14 @@ import {
   RouterTestSchema,
   RouterUpdateSchema,
   SettingsPatchSchema,
-  SetupSchema
+  SetupSchema,
+  TicketBatchSchema
 } from '../../shared/schemas'
 import type { AuthService } from '../auth/auth-service'
 import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
 import type { SettingsService } from '../settings/settings-service'
+import type { TicketService } from '../tickets/ticket-service'
 import type { IpcRegistry } from './registry'
 
 export interface IpcDeps {
@@ -33,6 +35,7 @@ export interface IpcDeps {
   auth?: AuthService
   routers?: RouterService
   profiles?: ProfileService
+  tickets?: TicketService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -78,5 +81,14 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.profilesUpdate, ProfileUpdateSchema, (i) => profiles.update(i.routerId, i.id, i.profile))
     reg.handle(INVOKE.profilesRemove, ProfileRemoveSchema, (i) => profiles.remove(i.routerId, i.id))
     reg.handle(INVOKE.profilesCopy, ProfileCopySchema, (i) => profiles.copy(i.routerId, i.id, i.targets))
+  }
+
+  const tickets = deps.tickets
+  if (tickets) {
+    reg.handle(INVOKE.ticketsBatches, ProfilesListSchema, ({ routerId }) => tickets.batches(routerId))
+    reg.handle(INVOKE.ticketsCodes, IdSchema, ({ id }) => tickets.tickets(id))
+    reg.handle(INVOKE.ticketsCreate, TicketBatchSchema, (input) => tickets.create(input))
+    reg.handle(INVOKE.ticketsResume, IdSchema, ({ id }) => tickets.resume(id))
+    reg.handle(INVOKE.ticketsCancel, IdSchema, ({ id }) => tickets.cancel(id))
   }
 }

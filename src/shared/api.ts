@@ -1,5 +1,6 @@
 // Types échangés entre le processus principal et l'interface.
 import type { ErrorCode, Result } from './result'
+import type { CodeKind } from './ticket-codes'
 
 export interface AppInfo {
   version: string
@@ -132,6 +133,63 @@ export interface ProfileCopyResult {
   detail?: string
 }
 
+// Tickets (lot 2)
+
+/** `code` : le code sert aussi de mot de passe ; `pair` : utilisateur et mot de passe différents. */
+export type TicketMode = 'code' | 'pair'
+export type TicketState = 'pending' | 'created' | 'failed' | 'cancelled'
+export type BatchActivity = 'sending' | 'cancelling'
+
+export interface TicketBatchInput {
+  routerId: number
+  /** Nom du profil sur le routeur. */
+  profile: string
+  quantity: number
+  mode: TicketMode
+  kind: CodeKind
+  /** Longueur tirée au hasard, préfixe non compté. */
+  length: number
+  prefix: string
+  note: string
+  /** Temps de connexion total, écriture RouterOS ; vide = sans limite. */
+  timeLimit: string
+  /** Octets ; `null` = sans limite. */
+  dataLimit: number | null
+}
+
+export interface BatchError {
+  code: ErrorCode
+  detail?: string
+}
+
+export interface BatchView extends Omit<TicketBatchInput, 'routerId'> {
+  id: number
+  /** `null` : routeur supprimé depuis. */
+  routerId: number | null
+  routerName: string
+  price: number
+  currency: string
+  validity: string
+  comment: string
+  createdAt: string
+  cancelledAt: string | null
+  /** Tickets confirmés par le routeur, refusés, annulés ; le reste est à envoyer. */
+  created: number
+  failed: number
+  cancelled: number
+  activity: BatchActivity | null
+  lastError: BatchError | null
+}
+
+export interface TicketView {
+  id: number
+  code: string
+  password: string
+  state: TicketState
+  /** Message du routeur pour un ticket refusé. */
+  error: string | null
+}
+
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
 export interface MikroApi {
   app: {
@@ -166,7 +224,15 @@ export interface MikroApi {
     remove(input: { routerId: number; id: string }): Promise<Result<void>>
     copy(input: { routerId: number; id: string; targets: number[] }): Promise<Result<ProfileCopyResult[]>>
   }
+  tickets: {
+    batches(input: { routerId: number }): Promise<Result<BatchView[]>>
+    codes(input: { id: number }): Promise<Result<TicketView[]>>
+    create(input: TicketBatchInput): Promise<Result<BatchView>>
+    resume(input: { id: number }): Promise<Result<BatchView>>
+    cancel(input: { id: number }): Promise<Result<BatchView>>
+  }
   on: {
+    ticketProgress(cb: (batch: BatchView) => void): () => void
     routerStatus(cb: (status: RouterStatus) => void): () => void
     authLocked(cb: (state: AuthState) => void): () => void
   }

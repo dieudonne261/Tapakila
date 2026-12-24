@@ -53,7 +53,15 @@ const api: MikroApi = {
     remove: invoke(INVOKE.profilesRemove),
     copy: invoke(INVOKE.profilesCopy)
   },
+  tickets: {
+    batches: invoke(INVOKE.ticketsBatches),
+    codes: invoke(INVOKE.ticketsCodes),
+    create: invoke(INVOKE.ticketsCreate),
+    resume: invoke(INVOKE.ticketsResume),
+    cancel: invoke(INVOKE.ticketsCancel)
+  },
   on: {
+    ticketProgress: subscribe(EVENTS.ticketProgress),
     routerStatus: subscribe(EVENTS.routerStatus),
     authLocked: subscribe(EVENTS.authLocked)
   }

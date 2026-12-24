@@ -312,6 +312,9 @@ export const fr = {
     ROUTER_FORBIDDEN: "L'utilisateur RouterOS n'a pas les droits nécessaires. Voir « Préparer le MikroTik » dans le README.",
     PROFILE_EXISTS: 'Un profil porte déjà ce nom sur ce routeur.',
     PROFILE_IN_USE: 'Suppression impossible : ce profil sert encore à {detail} ticket(s).',
+    PROFILE_NO_PRICE: "Ce profil n'a pas de prix. Ouvrez-le dans Profils et enregistrez son prix.",
+    PROFILE_INACTIVE: "L'expiration de ce profil est inactive sur le routeur. Ouvrez-le dans Profils et enregistrez-le.",
+    BATCH_RUNNING: 'Un lot est déjà en cours sur ce routeur. Attendez la fin.',
     INTERNAL: 'Erreur interne. Consultez le journal.'
   } satisfies Record<ErrorCode, string>
 } as const

@@ -22,7 +22,12 @@ export const INVOKE = {
   profilesCreate: 'profiles:create',
   profilesUpdate: 'profiles:update',
   profilesRemove: 'profiles:remove',
-  profilesCopy: 'profiles:copy'
+  profilesCopy: 'profiles:copy',
+  ticketsBatches: 'tickets:batches',
+  ticketsCodes: 'tickets:codes',
+  ticketsCreate: 'tickets:create',
+  ticketsResume: 'tickets:resume',
+  ticketsCancel: 'tickets:cancel'
 } as const
 
 /** Messages sans réponse (`ipcRenderer.send`). */
@@ -33,5 +38,6 @@ export const SEND = {
 /** Événements poussés par le processus principal vers l'interface. */
 export const EVENTS = {
   routerStatus: 'routers:status',
-  authLocked: 'auth:locked'
+  authLocked: 'auth:locked',
+  ticketProgress: 'tickets:progress'
 } as const

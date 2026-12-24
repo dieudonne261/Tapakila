@@ -7,12 +7,15 @@ export interface FakeHotspotSeed {
   profiles?: Row[]
   users?: Row[]
   schedulers?: Row[]
+  /** Connectés : `{ user }`. */
+  active?: Row[]
 }
 
 export interface FakeHotspot {
   profiles: Row[]
   users: Row[]
   schedulers: Row[]
+  active: Row[]
   run(command: string, params?: Params, opts?: RunOptions): Promise<Row[]>
   /** À passer à `startFakeRouter`. */
   handlers: Record<string, FakeHandler>
@@ -21,6 +24,7 @@ export interface FakeHotspot {
 const PROFILES = '/ip/hotspot/user/profile'
 const USERS = '/ip/hotspot/user'
 const SCHEDULERS = '/system/scheduler'
+const ACTIVE = '/ip/hotspot/active'
 
 export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
   let nextId = 1
@@ -28,7 +32,8 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
   const tables: Record<string, Row[]> = {
     [PROFILES]: [{ name: 'default', 'shared-users': '1', default: 'true' }, ...(seed.profiles ?? [])].map(withId),
     [USERS]: (seed.users ?? []).map(withId),
-    [SCHEDULERS]: (seed.schedulers ?? []).map(withId)
+    [SCHEDULERS]: (seed.schedulers ?? []).map(withId),
+    [ACTIVE]: (seed.active ?? []).map(withId)
   }
 
   function apply(command: string, params: Record<string, string>, query: string[]): Row[] {
@@ -42,7 +47,13 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     }
     const { '.id': id, ...values } = params
     const taken = table.some((row) => row['.id'] !== id && row['name'] === values['name'])
+    if (taken && table === tables[USERS]) {
+      throw new AppError('ROUTER_TRAP', 'failure: already have user with this name for this server')
+    }
     if (taken) throw new AppError('ROUTER_TRAP', 'failure: item with such name already exists')
+    if (action === 'add' && table === tables[USERS] && !tables[PROFILES]!.some((p) => p['name'] === values['profile'])) {
+      throw new AppError('ROUTER_TRAP', 'input does not match any value of profile')
+    }
     if (action === 'add') {
       table.push(withId(values))
       return []
@@ -74,6 +85,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     profiles: tables[PROFILES]!,
     users: tables[USERS]!,
     schedulers: tables[SCHEDULERS]!,
+    active: tables[ACTIVE]!,
     async run(command, params = {}, opts = {}) {
       const text = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)]))
       return apply(command, text, opts.query ?? [])
