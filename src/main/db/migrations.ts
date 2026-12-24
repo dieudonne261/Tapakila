@@ -3,6 +3,7 @@ import tickets from '../../../migrations/002_tickets.sql?raw'
 import impression from '../../../migrations/003_impression.sql?raw'
 import ventes from '../../../migrations/004_ventes.sql?raw'
 import caisse from '../../../migrations/005_caisse.sql?raw'
+import abonnes from '../../../migrations/006_abonnes.sql?raw'
 import type { Migration } from './database'
 
 export const MIGRATIONS: Migration[] = [
@@ -10,5 +11,6 @@ export const MIGRATIONS: Migration[] = [
   { version: 2, sql: tickets },
   { version: 3, sql: impression },
   { version: 4, sql: ventes },
-  { version: 5, sql: caisse }
+  { version: 5, sql: caisse },
+  { version: 6, sql: abonnes }
 ]

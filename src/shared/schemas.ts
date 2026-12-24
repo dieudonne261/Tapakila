@@ -2,7 +2,7 @@
 import { z } from 'zod'
 import { ACCESS_ACTIONS, CASH_MOVES, CASH_OUTPUTS, EXPIRE_MODES, EXPORT_FORMATS, TICKET_ACTIONS } from './api'
 import { durationSeconds } from './duration'
-import { normalMac } from './network'
+import { isIp, normalMac } from './network'
 import { isDay, PERIOD_KINDS } from './periods'
 import { SHEET_MODELS } from './print'
 import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
@@ -89,6 +89,12 @@ export const PrintPrepareSchema = z.strictObject({ id, model: z.enum(SHEET_MODEL
 
 const MAX_VALIDITY_SECONDS = 3650 * 86400
 
+const rateLimitText = z
+  .string()
+  .trim()
+  .max(120)
+  .regex(/^(?:\d{1,10}[kKMG]?\/\d{1,10}[kKMG]?(?: [0-9kKMGsm:/ ]+)?)?$/)
+
 /** Le nom et la validité entrent dans des scripts du routeur : aucun caractère spécial. */
 export const ProfileInputSchema = z
   .strictObject({
@@ -98,11 +104,7 @@ export const ProfileInputSchema = z
       .min(1)
       .max(40)
       .regex(/^[A-Za-z0-9 ._-]+$/),
-    rateLimit: z
-      .string()
-      .trim()
-      .max(120)
-      .regex(/^(?:\d{1,10}[kKMG]?\/\d{1,10}[kKMG]?(?: [0-9kKMGsm:/ ]+)?)?$/),
+    rateLimit: rateLimitText,
     sharedUsers: z.number().int().min(1).max(10000).nullable(),
     expire: z.enum(EXPIRE_MODES),
     validity: z.string().trim().max(20),
@@ -224,3 +226,43 @@ export const CashPrintSchema = z.strictObject({
   target: z.union([z.strictObject({ id }), z.strictObject({ day })]),
   output: z.enum(CASH_OUTPUTS)
 })
+
+const ipOrEmpty = z.string().trim().refine((text) => text === '' || isIp(text))
+const tracking = z.strictObject({
+  phone: z.string().trim().max(30).regex(/^[0-9+ ()./-]*$/),
+  monthly: cash,
+  dueOn: day
+})
+/** Ni espace ni accent : retapé dans la box de l'abonné. */
+const pppPassword = z.string().min(6).max(64).regex(/^[\x21-\x7e]+$/)
+const pppFields = {
+  routerId: id,
+  profile: z.string().min(1).max(100),
+  address: ipOrEmpty,
+  /** `null` : compte sans suivi des paiements. */
+  tracking: tracking.nullable()
+}
+export const SubscriberCreateSchema = z.strictObject({
+  ...pppFields,
+  name: z.string().trim().min(1).max(40).regex(/^[A-Za-z0-9._@-]+$/),
+  password: pppPassword
+})
+/** `password: null` = inchangé. */
+export const SubscriberUpdateSchema = z.strictObject({ ...pppFields, id: rosId, name: shownText, password: pppPassword.nullable() })
+export const SubscriberEnableSchema = z.strictObject({ routerId: id, id: rosId, name: shownText, enabled: z.boolean() })
+/** `id: null` = compte déjà absent du routeur. */
+export const SubscriberRemoveSchema = z.strictObject({ routerId: id, id: rosId.nullable(), name: shownText })
+export const PppDisconnectSchema = z.strictObject({ routerId: id, id: rosId, name: shownText })
+
+export const PppProfileSchema = z.strictObject({
+  name: z.string().trim().min(1).max(40).regex(/^[A-Za-z0-9 ._-]+$/),
+  rateLimit: rateLimitText,
+  localAddress: z.string().trim().max(100),
+  remoteAddress: z.string().trim().max(100)
+})
+/** `id: null` = nouveau profil. */
+export const PppProfileSaveSchema = z.strictObject({ routerId: id, id: rosId.nullable(), profile: PppProfileSchema })
+export const PppProfileRemoveSchema = z.strictObject({ routerId: id, id: rosId, name: shownText })
+
+export const PaySchema = z.strictObject({ subscriberId: id, months: z.number().int().min(1).max(12), amount: cash, dueOn: day })
+export const PaymentsSchema = z.strictObject({ subscriberId: id })

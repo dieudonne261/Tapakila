@@ -83,6 +83,23 @@ const api: MikroApi = {
     changeLease: invoke(INVOKE.networkChangeLease),
     removeCookie: invoke(INVOKE.networkRemoveCookie)
   },
+  pppoe: {
+    subscribers: invoke(INVOKE.pppoeSubscribers),
+    connections: invoke(INVOKE.pppoeConnections),
+    profiles: invoke(INVOKE.pppoeProfiles),
+    pools: invoke(INVOKE.pppoePools),
+    create: invoke(INVOKE.pppoeCreate),
+    update: invoke(INVOKE.pppoeUpdate),
+    setEnabled: invoke(INVOKE.pppoeSetEnabled),
+    remove: invoke(INVOKE.pppoeRemove),
+    disconnect: invoke(INVOKE.pppoeDisconnect),
+    saveProfile: invoke(INVOKE.pppoeSaveProfile),
+    removeProfile: invoke(INVOKE.pppoeRemoveProfile),
+    late: invoke(INVOKE.pppoeLate),
+    pay: invoke(INVOKE.pppoePay),
+    payments: invoke(INVOKE.pppoePayments),
+    cancelPayment: invoke(INVOKE.pppoeCancelPayment)
+  },
   sales: {
     report: invoke(INVOKE.salesReport),
     cancel: invoke(INVOKE.salesCancel),

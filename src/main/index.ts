@@ -20,6 +20,9 @@ import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
 import { MonitorService } from './monitor/monitor-service'
 import { NetworkService } from './network/network-service'
+import { PaymentService } from './pppoe/payment-service'
+import { PppoeService } from './pppoe/pppoe-service'
+import { SubscriberRepository } from './pppoe/subscriber-repository'
 import { createPrintEngine } from './print/print-engine'
 import { PrintService } from './print/print-service'
 import { ProfileService } from './profiles/profile-service'
@@ -160,6 +163,8 @@ function start(): void {
   })
 
   const cash = new CashService({ repo: new CashRepository(db), sync: salesSync, settings, engine, audit })
+  const subscribers = new SubscriberRepository(db)
+  const payments = new PaymentService({ repo: subscribers, cash, audit, transaction: (run) => db.transaction(run)() })
 
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
   let quitting = false
@@ -204,7 +209,9 @@ function start(): void {
     monitor: new MonitorService({ routers }),
     network: new NetworkService({ routers, audit, self: thisComputer }),
     sales,
-    cash
+    cash,
+    pppoe: new PppoeService({ repo: subscribers, cash, routers, audit }),
+    payments
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.

@@ -13,6 +13,8 @@ function ipNumber(text: string): number | null {
   return parts.reduce((sum, part) => sum * 256 + Number(part), 0)
 }
 
+export const isIp = (text: string): boolean => ipNumber(text) !== null
+
 /** `range` : une adresse, « a-b » ou « a/24 ». */
 export function addressIn(address: string, range: string): boolean {
   const ip = ipNumber(address)

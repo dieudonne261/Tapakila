@@ -59,10 +59,31 @@ export class CashService {
     audit.record('cash.open', money(float))
   }
 
-  move(input: { kind: CashMoveKind; amount: number; reason: string }): void {
+  move(input: { kind: CashMoveKind; amount: number; reason: string }): number {
     const { repo, audit } = this.deps
-    repo.addMovement(this.session().id, this.now().toISOString(), input)
+    const id = repo.addMovement(this.session().id, this.now().toISOString(), input)
     audit.record('cash.movement', `${t(`cash.kinds.${input.kind}`)}, ${money(input.amount)} : ${input.reason}`)
+    return id
+  }
+
+  /** L'argent de ce routeur entre dans la caisse ouverte en ce moment. */
+  accepts(routerId: number): boolean {
+    const { repo } = this.deps
+    const router = repo.routers().find((r) => r.id === routerId)
+    return router?.inCash === true && router.currency === CASH_CURRENCY && repo.current() !== undefined
+  }
+
+  /** Paiement d'un abonné ; `null` : gardé hors de la caisse. */
+  receive({ routerId, amount, reason }: { routerId: number; amount: number; reason: string }): number | null {
+    return amount > 0 && this.accepts(routerId) ? this.move({ kind: 'in', amount, reason }) : null
+  }
+
+  /** Retire l'entrée d'un paiement annulé ; `false` : sa caisse est clôturée et ne change plus. */
+  giveBack(movementId: number): boolean {
+    const session = this.deps.repo.current()
+    if (!session || !this.deps.repo.movements(session.id).some((m) => m.id === movementId)) return false
+    this.removeMovement({ id: movementId })
+    return true
   }
 
   removeMovement({ id }: { id: number }): void {

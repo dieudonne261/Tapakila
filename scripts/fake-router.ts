@@ -75,6 +75,26 @@ const hotspot = createFakeHotspot({
     })),
     { address: '10.5.50.81', 'mac-address': mac(81), 'host-name': 'EPSON', comment: 'Imprimante', dynamic: 'false', status: 'waiting', 'last-seen': 'never' }
   ],
+  ppp: {
+    secrets: [
+      ...['rakoto', 'rabe', 'soa', 'naivo'].map((name, i) => ({
+        name, password: 'essai', service: 'pppoe', profile: i % 2 === 0 ? 'Maison-5M' : 'Bureau-10M', disabled: 'false'
+      })),
+      { name: 'vpn-bureau', password: 'essai', service: 'l2tp', profile: 'default', disabled: 'false' }
+    ],
+    active: [
+      { name: 'rakoto', service: 'pppoe', 'caller-id': mac(120), address: '10.20.0.12', uptime: '3d4h' },
+      { name: 'soa', service: 'pppoe', 'caller-id': mac(121), address: '10.20.0.13', uptime: '52m' }
+    ],
+    profiles: [
+      { name: 'default', default: 'true' },
+      { name: 'default-encryption', default: 'true' },
+      { name: 'Maison-5M', 'rate-limit': '1M/5M', 'local-address': '10.20.0.1', 'remote-address': 'abonnes', 'only-one': 'yes' },
+      { name: 'Bureau-10M', 'rate-limit': '5M/10M', 'local-address': '10.20.0.1', 'remote-address': 'abonnes', 'only-one': 'yes' }
+    ],
+    servers: [{ 'service-name': 'internet', interface: 'ether3', 'default-profile': 'default', disabled: 'false' }],
+    pools: [{ name: 'abonnes', ranges: '10.20.0.10-10.20.0.250' }, { name: 'hotspot', ranges: '10.5.50.10-10.5.50.250' }]
+  },
   cookies: clients.map((c) => ({ user: c.user, 'mac-address': c['mac-address'], 'expires-in': '2d4h' })),
   hosts: [
     ...clients.map((c) => ({ 'mac-address': c['mac-address'], address: c.address, authorized: 'true', bypassed: 'false' })),

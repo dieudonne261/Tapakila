@@ -318,6 +318,117 @@ export interface NetworkDevice {
   name: string
 }
 
+// Abonnés PPPoE (lot 5)
+
+/** `untracked` : compte sans montant ni échéance ; `absent` : suivi, mais plus sur le routeur. */
+export type SubscriberState = 'late' | 'soon' | 'ok' | 'suspended' | 'untracked' | 'absent'
+
+export interface SubscriberTracking {
+  phone: string
+  monthly: number
+  /** « 2026-12-24 ». */
+  dueOn: string
+}
+
+export interface Subscriber {
+  /** Compte sur le routeur ; `null` : absent, ou routeur hors ligne. */
+  id: string | null
+  name: string
+  /** `null` : routeur hors ligne. */
+  profile: string | null
+  /** Adresse fixe, ou vide. */
+  address: string
+  connected: boolean | null
+  state: SubscriberState
+  tracking: (SubscriberTracking & { id: number; dueDay: number }) | null
+}
+
+export interface SubscriberList {
+  /** `false` : routeur hors ligne, suivi seulement. */
+  live: boolean
+  /** Un serveur PPPoE est actif sur le routeur ; `null` : hors ligne. */
+  server: boolean | null
+  subscribers: Subscriber[]
+  /** Reçu ce mois-ci. */
+  received: { count: number; amount: number }
+  /** Un paiement encaissé maintenant entre dans la caisse. */
+  cashOpen: boolean
+  /** Date du PC. */
+  today: string
+}
+
+export interface PppConnection {
+  id: string
+  name: string
+  address: string
+  mac: string
+  /** Secondes. */
+  uptime: number
+}
+
+export interface PppProfileInput {
+  name: string
+  /** Montant puis descendant (`1M/2M`) ; vide = sans limite. */
+  rateLimit: string
+  /** Adresse du routeur, ou pool ; vide = non précisée. */
+  localAddress: string
+  /** Adresse ou pool des clients. */
+  remoteAddress: string
+}
+
+export interface PppProfile extends PppProfileInput {
+  id: string
+  builtin: boolean
+}
+
+export interface SubscriberFields {
+  routerId: number
+  profile: string
+  address: string
+  tracking: SubscriberTracking | null
+}
+export interface SubscriberCreateInput extends SubscriberFields {
+  name: string
+  password: string
+}
+export interface SubscriberUpdateInput extends SubscriberFields {
+  id: string
+  name: string
+  /** `null` = inchangé. */
+  password: string | null
+}
+
+export interface PayInput {
+  subscriberId: number
+  months: number
+  amount: number
+  /** Nouvelle échéance montrée au gérant : refusé si elle a changé. */
+  dueOn: string
+}
+export interface PayResult {
+  dueOn: string
+  inCash: boolean
+}
+
+export interface SubscriberPayment {
+  id: number
+  paidAt: string
+  months: number
+  amount: number
+  currency: string
+  dueBefore: string
+  dueAfter: string
+  /** Caisse où l'argent est entré : ouverte, clôturée, ou aucune. */
+  cash: 'none' | 'open' | 'closed'
+  cancelReason: string | null
+  /** Seul le dernier paiement s'annule. */
+  cancellable: boolean
+}
+export interface PaymentCancelResult {
+  dueRestored: boolean
+  cashRemoved: boolean
+}
+
 // Trafic (lot 3)
 
 export interface InterfaceCounters {
@@ -553,6 +664,24 @@ export interface MikroApi {
     /** `fixed` : garder cette adresse, ou la rendre automatique. */
     changeLease(input: { routerId: number; id: string; mac: string; fixed: boolean }): Promise<Result<void>>
     removeCookie(input: { routerId: number; id: string; user: string }): Promise<Result<void>>
+  }
+  pppoe: {
+    subscribers(input: { routerId: number }): Promise<Result<SubscriberList>>
+    connections(input: { routerId: number }): Promise<Result<PppConnection[]>>
+    profiles(input: { routerId: number }): Promise<Result<PppProfile[]>>
+    pools(input: { routerId: number }): Promise<Result<string[]>>
+    create(input: SubscriberCreateInput): Promise<Result<void>>
+    update(input: SubscriberUpdateInput): Promise<Result<void>>
+    setEnabled(input: { routerId: number; id: string; name: string; enabled: boolean }): Promise<Result<void>>
+    remove(input: { routerId: number; id: string | null; name: string }): Promise<Result<void>>
+    disconnect(input: { routerId: number; id: string; name: string }): Promise<Result<void>>
+    saveProfile(input: { routerId: number; id: string | null; profile: PppProfileInput }): Promise<Result<void>>
+    removeProfile(input: { routerId: number; id: string; name: string }): Promise<Result<void>>
+    /** Abonnés actifs de tous les routeurs. */
+    late(): Promise<Result<{ late: number; total: number }>>
+    pay(input: PayInput): Promise<Result<PayResult>>
+    payments(input: { subscriberId: number }): Promise<Result<SubscriberPayment[]>>
+    cancelPayment(input: { id: number; reason: string }): Promise<Result<PaymentCancelResult>>
   }
   sales: {
     report(input: SalesQuery): Promise<Result<SalesReport>>

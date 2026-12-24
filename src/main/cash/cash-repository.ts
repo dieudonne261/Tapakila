@@ -120,10 +120,11 @@ export class CashRepository {
       .all(sessionId) as CashMovement[]
   }
 
-  addMovement(sessionId: number, at: string, move: { kind: CashMoveKind; amount: number; reason: string }): void {
-    this.db
+  addMovement(sessionId: number, at: string, move: { kind: CashMoveKind; amount: number; reason: string }): number {
+    const result = this.db
       .prepare('insert into cash_movements(session_id, at, kind, amount, reason) values (?, ?, ?, ?, ?)')
       .run(sessionId, at, move.kind, move.amount, move.reason)
+    return Number(result.lastInsertRowid)
   }
 
   /** `undefined` : mouvement inconnu ou d'une autre caisse. */

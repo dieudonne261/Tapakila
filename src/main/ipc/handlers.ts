@@ -16,6 +16,11 @@ import {
   IdSchema,
   LeaseChangeSchema,
   LoginSchema,
+  PaymentsSchema,
+  PaySchema,
+  PppDisconnectSchema,
+  PppProfileRemoveSchema,
+  PppProfileSaveSchema,
   PrintPrepareSchema,
   ProfileCopySchema,
   ProfileCreateSchema,
@@ -31,6 +36,10 @@ import {
   SalesQuerySchema,
   SettingsPatchSchema,
   SetupSchema,
+  SubscriberCreateSchema,
+  SubscriberEnableSchema,
+  SubscriberRemoveSchema,
+  SubscriberUpdateSchema,
   TicketActionSchema,
   TicketBatchSchema
 } from '../../shared/schemas'
@@ -39,6 +48,8 @@ import type { AuthService } from '../auth/auth-service'
 import type { CashService } from '../cash/cash-service'
 import type { MonitorService } from '../monitor/monitor-service'
 import type { NetworkService } from '../network/network-service'
+import type { PaymentService } from '../pppoe/payment-service'
+import type { PppoeService } from '../pppoe/pppoe-service'
 import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
@@ -64,6 +75,8 @@ export interface IpcDeps {
   active?: ActiveService
   monitor?: MonitorService
   network?: NetworkService
+  pppoe?: PppoeService
+  payments?: PaymentService
   sales?: SalesService
   cash?: CashService
 }
@@ -151,6 +164,29 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.networkRemoveCookie, CookieRemoveSchema, (input) => network.removeCookie(input))
   }
 
+  const pppoe = deps.pppoe
+  if (pppoe) {
+    reg.handle(INVOKE.pppoeSubscribers, ProfilesListSchema, ({ routerId }) => pppoe.subscribers(routerId))
+    reg.handle(INVOKE.pppoeConnections, ProfilesListSchema, ({ routerId }) => pppoe.connections(routerId))
+    reg.handle(INVOKE.pppoeProfiles, ProfilesListSchema, ({ routerId }) => pppoe.profiles(routerId))
+    reg.handle(INVOKE.pppoePools, ProfilesListSchema, ({ routerId }) => pppoe.pools(routerId))
+    reg.handle(INVOKE.pppoeCreate, SubscriberCreateSchema, (input) => pppoe.create(input))
+    reg.handle(INVOKE.pppoeUpdate, SubscriberUpdateSchema, (input) => pppoe.update(input))
+    reg.handle(INVOKE.pppoeSetEnabled, SubscriberEnableSchema, (input) => pppoe.setEnabled(input))
+    reg.handle(INVOKE.pppoeRemove, SubscriberRemoveSchema, (input) => pppoe.remove(input))
+    reg.handle(INVOKE.pppoeDisconnect, PppDisconnectSchema, (input) => pppoe.disconnect(input))
+    reg.handle(INVOKE.pppoeSaveProfile, PppProfileSaveSchema, (input) => pppoe.saveProfile(input))
+    reg.handle(INVOKE.pppoeRemoveProfile, PppProfileRemoveSchema, (input) => pppoe.removeProfile(input))
+    reg.handle(INVOKE.pppoeLate, null, () => pppoe.late())
+  }
+
+  const payments = deps.payments
+  if (payments) {
+    reg.handle(INVOKE.pppoePay, PaySchema, (input) => payments.pay(input))
+    reg.handle(INVOKE.pppoePayments, PaymentsSchema, (input) => payments.payments(input))
+    reg.handle(INVOKE.pppoeCancelPayment, SaleCancelSchema, (input) => payments.cancel(input))
+  }
+
   const sales = deps.sales
   if (sales) {
     reg.handle(INVOKE.salesReport, SalesQuerySchema, (query) => sales.report(query))
@@ -164,7 +200,7 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.cashState, null, () => cash.state())
     reg.handle(INVOKE.cashRefresh, null, () => cash.refresh())
     reg.handle(INVOKE.cashOpen, CashOpenSchema, (input) => cash.open(input))
-    reg.handle(INVOKE.cashMove, CashMoveSchema, (input) => cash.move(input))
+    reg.handle(INVOKE.cashMove, CashMoveSchema, (input) => void cash.move(input))
     reg.handle(INVOKE.cashRemoveMovement, IdSchema, (input) => cash.removeMovement(input))
     reg.handle(INVOKE.cashClose, CashCloseSchema, (input) => cash.close(input))
     reg.handle(INVOKE.cashHistory, CashHistorySchema, (input) => cash.history(input))

@@ -315,7 +315,7 @@ test('une base du lot 1 est migrée sans perte', () => {
   const old = openDatabase(tempDir() + '/ancienne.db')
   migrate(old, MIGRATIONS.slice(0, 1))
   new RouterRepository(old).insert(router('Ancien'))
-  expect(migrate(old, MIGRATIONS)).toBe(5)
+  expect(migrate(old, MIGRATIONS)).toBe(6)
   expect(new RouterRepository(old).list()[0]!.name).toBe('Ancien')
   old.close()
 })

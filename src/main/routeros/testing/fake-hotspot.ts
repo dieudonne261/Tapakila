@@ -3,6 +3,15 @@ import { AppError } from '../../errors'
 import type { Params, Row, RunOptions } from '../client'
 import type { FakeHandler } from './fake-router'
 
+/** Tables PPPoE, dans l'ordre : comptes, connexions, profils, serveurs, pools d'adresses. */
+export interface FakePpp {
+  secrets: Row[]
+  active: Row[]
+  profiles: Row[]
+  servers: Row[]
+  pools: Row[]
+}
+
 export interface FakeHotspotSeed {
   profiles?: Row[]
   users?: Row[]
@@ -13,6 +22,7 @@ export interface FakeHotspotSeed {
   hosts?: Row[]
   bindings?: Row[]
   leases?: Row[]
+  ppp?: Partial<FakePpp>
   /** Ventes et autres scripts : `{ name, source, comment }`. */
   scripts?: Row[]
   /** Horloge du routeur ; sans elle, `/system/clock` répond l'heure du PC. */
@@ -28,6 +38,7 @@ export interface FakeHotspot {
   hosts: Row[]
   bindings: Row[]
   leases: Row[]
+  ppp: FakePpp
   scripts: Row[]
   clock: { date: string; time: string } | undefined
   run(command: string, params?: Params, opts?: RunOptions): Promise<Row[]>
@@ -43,6 +54,13 @@ const COOKIES = '/ip/hotspot/cookie'
 const HOSTS = '/ip/hotspot/host'
 const BINDINGS = '/ip/hotspot/ip-binding'
 const LEASES = '/ip/dhcp-server/lease'
+const PPP: Record<keyof FakePpp, string> = {
+  secrets: '/ppp/secret',
+  active: '/ppp/active',
+  profiles: '/ppp/profile',
+  servers: '/interface/pppoe-server/server',
+  pools: '/ip/pool'
+}
 const SCRIPTS = '/system/script'
 const CLOCK = '/system/clock'
 
@@ -83,6 +101,9 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     [HOSTS]: (seed.hosts ?? []).map(withId),
     [BINDINGS]: (seed.bindings ?? []).map(withId),
     [LEASES]: (seed.leases ?? []).map(withId),
+    ...Object.fromEntries(
+      (Object.keys(PPP) as (keyof FakePpp)[]).map((key) => [PPP[key], (seed.ppp?.[key] ?? []).map(withId)])
+    ),
     [SCRIPTS]: (seed.scripts ?? []).map(withId)
   }
   const state = { clock: seed.clock }
@@ -96,7 +117,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     if (action === 'print') {
       return table.filter((row) => matches(row, query)).map((row) => ({ ...row }))
     }
-    const { '.id': rowId, numbers, ...values } = params
+    const { '.id': rowId, numbers, 'value-name': cleared, ...values } = params
     const id = rowId ?? numbers
     const taken =
       values['name'] !== undefined && table.some((row) => row['.id'] !== id && row['name'] === values['name'])
@@ -116,6 +137,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     if (action === 'set') table[index] = { ...table[index], ...values }
     else if (action === 'remove') table.splice(index, 1)
     else if (action === 'reset-counters') table[index] = { ...table[index], uptime: '0s', 'bytes-in': '0', 'bytes-out': '0' }
+    else if (action === 'unset') delete table[index]![cleared ?? '']
     else if (action === 'make-static') table[index] = { ...table[index], dynamic: 'false' }
     else throw new AppError('ROUTER_TRAP', 'no such command')
     return []
@@ -145,6 +167,13 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     hosts: tables[HOSTS]!,
     bindings: tables[BINDINGS]!,
     leases: tables[LEASES]!,
+    ppp: {
+      secrets: tables[PPP.secrets]!,
+      active: tables[PPP.active]!,
+      profiles: tables[PPP.profiles]!,
+      servers: tables[PPP.servers]!,
+      pools: tables[PPP.pools]!
+    },
     scripts: tables[SCRIPTS]!,
     get clock() {
       return state.clock
@@ -158,7 +187,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     },
     handlers: Object.fromEntries([
       ...Object.keys(tables).flatMap((path) =>
-        ['print', 'add', 'set', 'remove', 'reset-counters'].map((a) => [`${path}/${a}`, handler])
+        ['print', 'add', 'set', 'unset', 'remove', 'reset-counters'].map((a) => [`${path}/${a}`, handler])
       ),
       [`${LEASES}/make-static`, handler],
       [`${CLOCK}/print`, handler]
