@@ -45,6 +45,7 @@ import {
 } from '../../shared/schemas'
 import type { ActiveService } from '../active/active-service'
 import type { AuthService } from '../auth/auth-service'
+import type { LogoService } from '../business/logo-service'
 import type { CashService } from '../cash/cash-service'
 import type { MonitorService } from '../monitor/monitor-service'
 import type { NetworkService } from '../network/network-service'
@@ -68,6 +69,7 @@ export interface IpcDeps {
   applyTheme: (theme: ThemeMode) => void
   /** Ferme l'application (menu Fichier › Quitter). */
   quit: () => void
+  logo?: LogoService
   auth?: AuthService
   routers?: RouterService
   profiles?: ProfileService
@@ -96,6 +98,13 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     if (patch.theme !== undefined) deps.applyTheme(settings.theme)
     return settings
   })
+
+  const logo = deps.logo
+  if (logo) {
+    reg.handle(INVOKE.businessLogo, null, () => logo.url())
+    reg.handle(INVOKE.businessChooseLogo, null, () => logo.choose())
+    reg.handle(INVOKE.businessRemoveLogo, null, () => logo.remove())
+  }
 
   const update = deps.update
   if (update) {

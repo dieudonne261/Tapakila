@@ -36,7 +36,7 @@ afterEach(async () => {
 })
 
 test('probe lit identité, version et carte', async () => {
-  expect(await probe(new FakeSession(okRun))).toEqual({ identity: 'R1', version: '6.49.18', board: 'hAP' })
+  expect(await probe(new FakeSession(okRun))).toEqual({ identity: 'R1', version: '6.49.18', board: 'hAP', unlock: null })
 })
 
 test('passe en ligne et retient identité et version', async () => {

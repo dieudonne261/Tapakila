@@ -14,7 +14,7 @@ import {
   tokens
 } from '@fluentui/react-components'
 import { useState } from 'react'
-import { CASH_CURRENCY, type CashRouter } from '../../../../shared/api'
+import type { CashRouter } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { win } from '../../win11'
@@ -28,6 +28,8 @@ const useStyles = makeStyles({
 /** Routeurs dont l'argent arrive dans ce tiroir. */
 export function CashRoutersDialog(props: {
   routers: readonly CashRouter[]
+  /** Devise de la caisse. */
+  currency: string
   open: boolean
   onClose: () => void
   onDone: () => void
@@ -66,7 +68,7 @@ export function CashRoutersDialog(props: {
                   key={r.id}
                   checked={ids.has(r.id)}
                   label={
-                    r.currency === CASH_CURRENCY
+                    r.currency === props.currency
                       ? r.name
                       : t('cash.routers.otherCurrency', { name: r.name, currency: r.currency })
                   }

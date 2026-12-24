@@ -42,6 +42,11 @@ const api: MikroApi = {
     get: invoke(INVOKE.settingsGet),
     set: invoke(INVOKE.settingsSet)
   },
+  business: {
+    logo: invoke(INVOKE.businessLogo),
+    chooseLogo: invoke(INVOKE.businessChooseLogo),
+    removeLogo: invoke(INVOKE.businessRemoveLogo)
+  },
   routers: {
     list: invoke(INVOKE.routersList),
     create: invoke(INVOKE.routersCreate),

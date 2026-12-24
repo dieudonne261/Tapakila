@@ -3,6 +3,7 @@ import { ProfileInputSchema } from '../../shared/schemas'
 import type { AuditService } from '../audit/audit-service'
 import { AppError } from '../errors'
 import type { Params, Row, RunOptions } from '../routeros/client'
+import { blockedFeatures, deviceModeError } from '../routeros/device-mode'
 import { routerError } from '../routeros/errors'
 import { buildMonitor, buildOnLogin, parseOnLogin } from './profile-script'
 
@@ -74,6 +75,7 @@ export class ProfileService {
 
     const oldName = current['name'] ?? ''
     const { secondPrice } = parseOnLogin(current['on-login'] ?? '')
+    await this.checkMode(routerId, input)
     // Seuls nos champs sont envoyés : pool d'adresses, file parente et autres réglages restent en place.
     await this.run(routerId, `${PROFILES}/set`, { '.id': id, ...profileParams(input, secondPrice) })
     await this.syncMonitor(routerId, oldName, input)
@@ -130,6 +132,7 @@ export class ProfileService {
   private async add(routerId: number, input: ProfileInput, secondPrice: string): Promise<ProfileView> {
     const same = await this.run(routerId, `${PROFILES}/print`, {}, [`?name=${input.name}`])
     if (same.length > 0) throw new AppError('PROFILE_EXISTS')
+    await this.checkMode(routerId, input)
     // La tâche d'abord : si le routeur la refuse, aucun profil sans expiration n'est créé.
     await this.syncMonitor(routerId, input.name, input)
     try {
@@ -154,6 +157,13 @@ export class ProfileService {
 
   private async monitor(routerId: number, name: string): Promise<Row | undefined> {
     return (await this.schedulers(routerId)).find((row) => row['name'] === name && isMonitor(row))
+  }
+
+  /** Avant toute écriture : un RouterOS 7 bloqué accepterait la tâche d'expiration, mais la créerait désactivée. */
+  private async checkMode(routerId: number, input: ProfileInput): Promise<void> {
+    if (input.expire === 'none') return
+    const blocked = await blockedFeatures((command) => this.run(routerId, command))
+    if (blocked.length > 0) throw deviceModeError(blocked)
   }
 
   private async syncMonitor(routerId: number, oldName: string, input: ProfileInput): Promise<void> {

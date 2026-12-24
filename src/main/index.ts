@@ -1,15 +1,17 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage } from 'electron'
 import { autoUpdater } from 'electron-updater'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync, readFileSync } from 'node:fs'
 import { networkInterfaces, release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import appIcon from '../../resources/icon.ico?asset'
-import ticketLogo from '../../resources/logo-dede-services.png?asset'
+import legacyLogo from '../../resources/logo-dede-services.png?asset'
 import { EVENTS } from '../shared/channels'
 import { ActiveService } from './active/active-service'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
+import { pickImage, toPng } from './business/logo-files'
+import { LogoService } from './business/logo-service'
 import { CashRepository } from './cash/cash-repository'
 import { CashService } from './cash/cash-service'
 import { prepareDatabaseFile, resolveDataDir } from './data-dir'
@@ -148,7 +150,8 @@ function start(): void {
   const ticketRepo = new TicketRepository(db)
   const active = new ActiveService({ routers, batches: ticketRepo, audit })
   const tickets = new TicketService({ repo: ticketRepo, routers, profiles, audit, logger })
-  const engine = createPrintEngine({ logoPath: ticketLogo, parent: () => mainWindow })
+  const logo = new LogoService({ db, legacy: () => readFileSync(legacyLogo), pick: () => pickImage(mainWindow), toPng })
+  const engine = createPrintEngine({ logo: () => logo.png(), parent: () => mainWindow })
   const print = new PrintService({ tickets, routers, settings, engine })
   const salesRepo = new SalesRepository(db)
   const salesSync = new SalesSync({ repo: salesRepo, routers, batches: ticketRepo, logger })
@@ -209,6 +212,7 @@ function start(): void {
       nativeTheme.themeSource = theme
     },
     quit: () => app.quit(),
+    logo,
     auth,
     routers,
     profiles,

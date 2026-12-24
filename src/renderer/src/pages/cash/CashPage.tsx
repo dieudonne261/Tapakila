@@ -29,22 +29,21 @@ import {
   Subtract20Regular
 } from '@fluentui/react-icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  CASH_CURRENCY,
-  type CashClosing,
-  type CashHistory,
-  type CashMovement,
-  type CashMoveKind,
-  type CashPrintInput,
-  type CashSession,
-  type CashState
+import type {
+  CashClosing,
+  CashHistory,
+  CashMovement,
+  CashMoveKind,
+  CashPrintInput,
+  CashSession,
+  CashState
 } from '../../../../shared/api'
+import { amountRule, numberText, parseAmount } from '../../../../shared/currency'
 import { cashLines, clockText, gapText, periodText, priceText } from '../../../../shared/format'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { localIso, neighbour } from '../../../../shared/periods'
 import type { Result } from '../../../../shared/result'
 import { api } from '../../api'
-import { parseAmount } from '../../cash/cash-view'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ListGrid } from '../../components/ListGrid'
 import { Page } from '../../components/Page'
@@ -57,7 +56,6 @@ import { CloseCashDialog } from './CloseCashDialog'
 import { MovementDialog } from './MovementDialog'
 
 const REFRESH_MS = 60_000
-const money = (amount: number): string => priceText(amount, CASH_CURRENCY)
 
 const useStyles = makeStyles({
   card: {
@@ -107,13 +105,15 @@ const useStyles = makeStyles({
   }
 })
 
-function OpenForm(props: { previous: CashClosing | null; onOpen: (float: number) => Promise<void> }) {
+function OpenForm(props: { currency: string; previous: CashClosing | null; onOpen: (float: number) => Promise<void> }) {
   const styles = useStyles()
-  // Le tiroir contient en principe ce qui a été compté la dernière fois.
-  const [text, setText] = useState(props.previous ? props.previous.counted.toLocaleString('fr-FR') : '')
+  const { currency } = props
+  // Le tiroir contient en principe ce qui a été compté la dernière fois ; rien à proposer si la devise a changé.
+  const previous = props.previous?.currency === currency ? props.previous : null
+  const [text, setText] = useState(previous ? numberText(previous.counted) : '')
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
-  const float = parseAmount(text)
+  const float = parseAmount(text, currency)
 
   async function open(): Promise<void> {
     setChecked(true)
@@ -128,13 +128,13 @@ function OpenForm(props: { previous: CashClosing | null; onOpen: (float: number)
       <Body1Strong>{t('cash.closed')}</Body1Strong>
       <div className={styles.form}>
         <Field
-          label={`${t('cash.float')} (${CASH_CURRENCY})`}
+          label={`${t('cash.float')} (${currency})`}
           required
-          hint={props.previous ? t('cash.floatHint', { amount: money(props.previous.counted) }) : undefined}
-          validationMessage={checked && float === null ? t('cash.amountRule') : undefined}
+          hint={previous ? t('cash.floatHint', { amount: priceText(previous.counted, currency) }) : undefined}
+          validationMessage={checked && float === null ? amountRule(currency) : undefined}
         >
           <Input
-            inputMode="numeric"
+            inputMode="decimal"
             value={text}
             maxLength={20}
             onChange={(_e, d) => setText(d.value)}
@@ -166,7 +166,7 @@ function OpenCash(props: { session: CashSession; onMove: (kind: CashMoveKind) =>
           <dt>
             <Body1Strong>{t('cash.expected')}</Body1Strong>
           </dt>
-          <dd className={mergeClasses(styles.amount, styles.totalAmount)}>{money(props.session.expected)}</dd>
+          <dd className={mergeClasses(styles.amount, styles.totalAmount)}>{priceText(props.session.expected, props.session.currency)}</dd>
         </div>
       </dl>
       <div className={styles.buttons}>
@@ -199,6 +199,9 @@ export function CashPage() {
   const [choosing, setChoosing] = useState(false)
   const [printing, setPrinting] = useState(false)
   const request = useRef(0)
+
+  // Devise de la caisse ouverte : celle de ses entrées et sorties.
+  const currency = state?.currency ?? ''
 
   const day = useCallback((): string => month ?? localIso(new Date()).slice(0, 10), [month])
   const load = useCallback(async (): Promise<void> => {
@@ -277,7 +280,7 @@ export function CashPage() {
         columnId: 'amount',
         compare: (a, b) => a.amount - b.amount,
         renderHeaderCell: () => t('cash.columns.amount'),
-        renderCell: (m) => `${m.kind === 'in' ? '+' : '−'} ${money(m.amount)}`
+        renderCell: (m) => `${m.kind === 'in' ? '+' : '−'} ${priceText(m.amount, currency)}`
       }),
       createTableColumn<CashMovement>({
         columnId: 'actions',
@@ -289,7 +292,7 @@ export function CashPage() {
         )
       })
     ],
-    [styles]
+    [styles, currency]
   )
 
   const closingColumns = useMemo<TableColumnDefinition<CashClosing>[]>(
@@ -304,19 +307,19 @@ export function CashPage() {
         columnId: 'sales',
         compare: (a, b) => a.sales.amount - b.sales.amount,
         renderHeaderCell: () => t('cash.columns.sales'),
-        renderCell: (c) => money(c.sales.amount)
+        renderCell: (c) => priceText(c.sales.amount, c.currency)
       }),
       createTableColumn<CashClosing>({
         columnId: 'expected',
         compare: (a, b) => a.expected - b.expected,
         renderHeaderCell: () => t('cash.columns.expected'),
-        renderCell: (c) => money(c.expected)
+        renderCell: (c) => priceText(c.expected, c.currency)
       }),
       createTableColumn<CashClosing>({
         columnId: 'counted',
         compare: (a, b) => a.counted - b.counted,
         renderHeaderCell: () => t('cash.columns.counted'),
-        renderCell: (c) => money(c.counted)
+        renderCell: (c) => priceText(c.counted, c.currency)
       }),
       createTableColumn<CashClosing>({
         columnId: 'gap',
@@ -325,7 +328,7 @@ export function CashPage() {
         renderCell: (c) => (
           <div className={styles.cell}>
             <div className={c.gap < 0 ? styles.missing : c.gap > 0 ? styles.extra : undefined}>
-              {gapText(c.gap, CASH_CURRENCY)}
+              {gapText(c.gap, c.currency)}
             </div>
             {c.comment === '' ? null : <div className={styles.secondary}>{c.comment}</div>}
           </div>
@@ -362,7 +365,7 @@ export function CashPage() {
   const session = state?.session ?? null
   const counted = state?.routers.filter((r) => r.inCash) ?? []
   const offline = counted.filter((r) => statuses.get(r.id)?.state !== 'online').map((r) => r.name)
-  const foreign = counted.filter((r) => r.currency !== CASH_CURRENCY).map((r) => `${r.name} (${r.currency})`)
+  const foreign = counted.filter((r) => r.currency !== currency).map((r) => `${r.name} (${r.currency})`)
   const subtitle = session
     ? t('cash.openedAt', { date: clockText(session.openedAt) })
     : state?.previous
@@ -393,7 +396,7 @@ export function CashPage() {
       ) : null}
       {foreign.length > 0 ? (
         <MessageBar intent="warning" layout="multiline">
-          <MessageBarBody>{t('cash.otherCurrency', { list: foreign.join(', ') })}</MessageBarBody>
+          <MessageBarBody>{t('cash.otherCurrency', { currency, list: foreign.join(', ') })}</MessageBarBody>
         </MessageBar>
       ) : null}
       {session && offline.length > 0 ? (
@@ -428,7 +431,8 @@ export function CashPage() {
         </>
       ) : state ? (
         <OpenForm
-          key={state.previous?.id ?? 0}
+          key={`${state.previous?.id ?? 0} ${currency}`}
+          currency={currency}
           previous={state.previous}
           onOpen={(float) => act(api.cash.open({ float }), t('cash.opened'))}
         />
@@ -480,9 +484,12 @@ export function CashPage() {
             <Body1 className={styles.empty}>{t('cash.noClosing')}</Body1>
           ) : (
             <>
-              <Body1 className={styles.secondary}>
-                {t('cash.missingTotal')} : {money(Math.abs(history.missing))}. {t('cash.extraTotal')} : {money(history.extra)}.
-              </Body1>
+              {history.totals.map((total) => (
+                <Body1 key={total.currency} className={styles.secondary}>
+                  {t('cash.missingTotal')} : {priceText(Math.abs(total.missing), total.currency)}. {t('cash.extraTotal')} :{' '}
+                  {priceText(total.extra, total.currency)}.
+                </Body1>
+              ))}
               <ListGrid
                 label={t('cash.closings')}
                 items={history.closings}
@@ -502,6 +509,7 @@ export function CashPage() {
       {moving ? (
         <MovementDialog
           kind={moving}
+          currency={currency}
           onClose={() => setMoving(null)}
           onDone={() => {
             toast(t(moving === 'in' ? 'cash.move.savedIn' : 'cash.move.savedOut'))
@@ -514,7 +522,7 @@ export function CashPage() {
         <ConfirmDialog
           open
           title={t('cash.remove')}
-          message={t('cash.removeMessage', { reason: removing.reason, amount: money(removing.amount) })}
+          message={t('cash.removeMessage', { reason: removing.reason, amount: priceText(removing.amount, currency) })}
           confirmLabel={t('cash.remove')}
           onCancel={() => setRemoving(null)}
           onConfirm={async () => {
@@ -531,7 +539,7 @@ export function CashPage() {
           onClose={() => setClosing(false)}
           onDone={(done) => {
             setClosing(false)
-            toast(t('cash.close.done', { gap: gapText(done.gap, CASH_CURRENCY) }), done.gap === 0 ? 'success' : 'warning')
+            toast(t('cash.close.done', { gap: gapText(done.gap, done.currency) }), done.gap === 0 ? 'success' : 'warning')
             void load()
           }}
         />
@@ -539,6 +547,7 @@ export function CashPage() {
       {choosing && state ? (
         <CashRoutersDialog
           routers={state.routers}
+          currency={currency}
           open={session !== null}
           onClose={() => setChoosing(false)}
           onDone={() => {

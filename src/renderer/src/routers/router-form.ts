@@ -24,7 +24,8 @@ export type RouterField = 'name' | 'host' | 'port' | 'username' | 'password' | '
 const PORT_API = '8728'
 const PORT_API_SSL = '8729'
 
-export function emptyForm(): RouterFormValues {
+/** `currency` : celle du commerce. */
+export function emptyForm(currency: string): RouterFormValues {
   return {
     name: '',
     host: '',
@@ -35,7 +36,7 @@ export function emptyForm(): RouterFormValues {
     password: '',
     changePassword: true,
     hotspotName: '',
-    currency: 'Ar'
+    currency
   }
 }
 

@@ -55,7 +55,7 @@ export function SubscriberDialog(props: {
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const [reveal, setReveal] = useState<{ name: string; password: string } | null>(null)
-  const { errors, values } = checkSubscriber(form, mode)
+  const { errors, values } = checkSubscriber(form, mode, router.currency)
   const shown = (field: SubscriberField): string | undefined => (checked ? errors[field] : undefined)
   const set = (patch: Partial<SubscriberForm>): void => {
     setForm((f) => ({ ...f, ...patch }))

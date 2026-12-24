@@ -1,6 +1,7 @@
 import { FluentProvider, Toaster } from '@fluentui/react-components'
 import { useLayoutEffect, useState } from 'react'
 import { AuthGate } from './auth/AuthGate'
+import { BusinessGate } from './auth/BusinessGate'
 import { useSystemDark } from './hooks/useSystemDark'
 import { AppShell } from './shell/AppShell'
 import type { Route } from './shell/routes'
@@ -17,7 +18,9 @@ export function App() {
   return (
     <FluentProvider theme={dark ? darkTheme : lightTheme} style={{ background: 'transparent', height: '100%' }}>
       <AuthGate>
-        <AppShell route={route} onNavigate={setRoute} />
+        <BusinessGate>
+          <AppShell route={route} onNavigate={setRoute} />
+        </BusinessGate>
       </AuthGate>
       <Toaster toasterId={TOASTER_ID} position="bottom-end" />
     </FluentProvider>

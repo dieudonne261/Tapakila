@@ -11,6 +11,29 @@ export const fr = {
     on: 'Activé',
     off: 'Désactivé'
   },
+  amounts: {
+    whole: 'Un nombre entier, par exemple 20 000.',
+    cents: 'Un montant, par exemple 20 ou 12,50.'
+  },
+  business: {
+    title: 'Votre commerce',
+    intro: 'Imprimé sur vos tickets et vos rapports. Tout se modifie ensuite dans Réglages.',
+    name: 'Nom du commerce',
+    nameHint: "Sur les tickets, les rapports, le menu et l'écran de connexion.",
+    nameRule: 'Entre 1 et 60 caractères.',
+    currency: 'Devise',
+    currencyHint: 'Celle de votre caisse. Choisissez dans la liste ou écrivez la vôtre.',
+    currencyChange: 'Celle de la caisse et des nouveaux routeurs. Elle ne change pas pendant une caisse ouverte.',
+    currencyRule: 'Entre 1 et 8 caractères.',
+    logo: 'Logo',
+    logoHint: 'Facultatif : sans logo, seul le nom est imprimé. PNG ou JPEG, en noir sur fond blanc de préférence.',
+    logoChoose: 'Choisir une image',
+    logoChange: 'Changer',
+    logoRemove: 'Retirer',
+    logoFiles: 'Images',
+    logoAlt: 'Logo du commerce',
+    start: 'Commencer'
+  },
   shell: {
     more: "Plus d'options",
     openMenu: 'Déplier le menu latéral',
@@ -42,7 +65,9 @@ export const fr = {
     about: {
       title: 'À propos de Tapakila',
       version: 'Version {version}',
-      owner: 'Logiciel de gestion des hotspots MikroTik de Dede Services.',
+      owner: 'Logiciel gratuit, édité par Dede Services.',
+      terms: "Vous pouvez l'utiliser dans votre commerce et le partager, pas le vendre. Il est fourni sans garantie. Texte complet : conditions-utilisation.txt, dans le dossier d'installation.",
+      trademark: "MikroTik est une marque de Mikrotīkls SIA, sans lien avec Tapakila.",
       close: 'Fermer'
     },
     status: {
@@ -94,6 +119,7 @@ export const fr = {
   },
   settings: {
     tabs: {
+      business: 'Commerce',
       routers: 'Routeurs',
       tickets: 'Tickets imprimés',
       appearance: 'Apparence',
@@ -104,32 +130,28 @@ export const fr = {
       themeDescription: 'Couleurs de Tapakila ; « Système » suit le réglage de Windows.',
       mica: 'Effet Mica (Windows 11)',
       micaDescription: 'Laisse transparaître la couleur du bureau dans la fenêtre.',
-      micaUnavailable: 'Disponible sous Windows 11 uniquement.',
-      businessName: "Nom de l'entreprise",
-      businessNameHint: "Affiché dans le menu et sur l'écran de connexion.",
-      businessNameInvalid: 'Entre 1 et 60 caractères.'
+      micaUnavailable: 'Disponible sous Windows 11 uniquement.'
     },
     tickets: {
       common: 'Tous les tickets',
-      businessName: 'Nom affiché',
-      businessNameHint: "Le nom de l'entreprise, aussi montré dans le menu.",
       contact: 'Contact',
-      contactHint: 'En bas du modèle normal. Exemple : Dede Services, Fénérive-Est, et votre numéro.',
+      contactHint: 'En bas du modèle normal. Exemple : votre adresse et votre numéro.',
       contactInvalid: '45 caractères au plus.',
       router: 'Routeur {name}',
       wifiName: 'Réseau Wi-Fi',
       wifiNameHint: 'Le nom que le client voit sur son téléphone.',
       wifiNameInvalid: '32 caractères au plus.',
       loginAddress: 'Adresse de connexion',
-      loginAddressHint: 'La page où le client tape son code. Exemple : dede.wifi',
+      loginAddressHint: 'La page où le client tape son code. Exemple : monwifi.net',
       loginAddressInvalid: 'Une adresse sans espace ni https, 40 caractères au plus.',
       noRouter: "Ajoutez d'abord un routeur : son réseau et son adresse se règlent ici."
     },
     saved: 'Réglage enregistré',
     home: {
+      business: 'Nom, logo et devise, sur les tickets et dans la caisse',
       routers: 'Ajouter, modifier et surveiller vos MikroTik',
       tickets: 'Contact, réseau Wi-Fi et adresse écrits sur les tickets',
-      appearance: "Thème clair ou sombre, effet Mica et nom de l'entreprise",
+      appearance: 'Thème clair ou sombre, effet Mica',
       account: 'Mot de passe du gérant'
     }
   },
@@ -586,7 +608,6 @@ export const fr = {
       phone: 'Téléphone',
       phoneRule: '30 chiffres ou signes au plus.',
       monthly: 'Montant mensuel ({currency})',
-      monthlyRule: 'Un nombre entier, par exemple 50 000.',
       dueOn: 'Prochaine échéance',
       dueRule: 'Choisissez une date.',
       stopTracking: "Le suivi s'arrête à l'enregistrement. Les paiements restent enregistrés.",
@@ -741,7 +762,6 @@ export const fr = {
     floatHint: "Compté à la dernière clôture : {amount}. Corrigez si vous avez retiré ou ajouté de l'argent.",
     open: 'Ouvrir la caisse',
     opened: 'Caisse ouverte',
-    amountRule: 'Un nombre entier en ariary, par exemple 20 000.',
     salesLine: 'Ventes de tickets ({n})',
     lateLine: ', dont {n} lues en retard ({amount})',
     entries: 'Entrées',
@@ -763,13 +783,13 @@ export const fr = {
     removeMessage: 'Supprimer « {reason} » ({amount}) ? La suppression est notée dans le journal.',
     removed: 'Mouvement supprimé',
     offline: 'Hors ligne : {list}. Leurs ventes pas encore lues iront dans la caisse suivante.',
-    otherCurrency: "Ventes non comptées, car dans une autre devise que l'ariary : {list}.",
+    otherCurrency: 'Ventes non comptées : la caisse est en {currency}, pas ces routeurs : {list}.',
     noRouter: 'Aucun routeur coché : les ventes de tickets ne sont pas comptées dans cette caisse.',
     move: {
       titleIn: "Entrée d'argent",
       titleOut: "Sortie d'argent",
-      amount: 'Montant (Ar)',
-      amountRule: 'Un nombre entier au-dessus de zéro, par exemple 3 000.',
+      amount: 'Montant ({currency})',
+      amountRule: 'Au-dessus de zéro. {rule}',
       reason: 'Motif',
       reasonIn: 'Photocopies, vente de boissons…',
       reasonOut: 'Achat de papier, retrait du gérant…',
@@ -782,8 +802,8 @@ export const fr = {
       action: 'Clôturer',
       title: 'Clôturer la caisse',
       reading: 'Lecture des dernières ventes…',
-      counted: 'Argent compté dans le tiroir (Ar)',
-      unused: 'Tickets payés mais pas encore utilisés (Ar)',
+      counted: 'Argent compté dans le tiroir ({currency})',
+      unused: 'Tickets payés mais pas encore utilisés ({currency})',
       unusedHint: 'Facultatif. Le montant de tous ces tickets, même vendus les jours précédents.',
       unusedBefore: 'À la clôture précédente : {amount}.',
       comment: 'Commentaire',
@@ -957,7 +977,9 @@ export const fr = {
     ROUTER_TLS_FAILED: "Connexion SSL impossible : vérifiez qu'un certificat est installé pour api-ssl sur le routeur.",
     ROUTER_TRAP: 'Le routeur a refusé la commande : {detail}',
     ROUTER_OFFLINE: 'Routeur hors ligne.',
-    ROUTER_FORBIDDEN: "L'utilisateur RouterOS n'a pas les droits nécessaires. Voir « Préparer le MikroTik » dans le README.",
+    ROUTER_FORBIDDEN: "L'utilisateur RouterOS n'a pas les droits nécessaires. Voir « Préparer le MikroTik » dans le guide.",
+    ROUTER_DEVICE_MODE:
+      'Ce routeur bloque le hotspot ou les tâches planifiées : vos tickets n\'expireraient jamais. Dans Winbox, New Terminal, tapez « {detail} », puis débranchez et rebranchez le routeur dans les 5 minutes.',
     PROFILE_EXISTS: 'Un profil porte déjà ce nom sur ce routeur.',
     PROFILE_IN_USE: 'Suppression impossible : ce profil sert encore à {detail} ticket(s).',
     PROFILE_NO_PRICE: "Ce profil n'a pas de prix. Ouvrez-le dans Profils et enregistrez son prix.",
@@ -967,6 +989,8 @@ export const fr = {
     CASH_OPEN: 'La caisse est déjà ouverte.',
     CASH_CLOSED: "La caisse n'est pas ouverte.",
     CASH_CHANGED: "Le montant attendu vient de changer. Vérifiez l'écart puis clôturez.",
+    CURRENCY_LOCKED: "Clôturez d'abord la caisse : la devise ne change pas pendant une caisse ouverte.",
+    LOGO_INVALID: 'Image refusée. Choisissez un fichier PNG ou JPEG de 10 Mo au plus.',
     ITEM_GONE: "Cette ligne a changé ou n'est plus sur le routeur. La liste vient d'être actualisée.",
     ACCESS_EXISTS: "Cet appareil a déjà un accès : {detail}. Supprimez-le d'abord.",
     ACCESS_SELF: 'Refusé : cet accès bloquerait ce PC, et Tapakila perdrait le routeur.',

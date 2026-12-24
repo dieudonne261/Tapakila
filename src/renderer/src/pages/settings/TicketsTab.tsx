@@ -1,5 +1,5 @@
 import { Body1, makeStyles, Toast, ToastTitle, tokens, useToastController } from '@fluentui/react-components'
-import { Building24Regular, Globe24Regular, Phone24Regular, Wifi124Regular } from '@fluentui/react-icons'
+import { Globe24Regular, Phone24Regular, Wifi124Regular } from '@fluentui/react-icons'
 import type { RouterTicketInfo, RouterView, UiSettings } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import type { Result } from '../../../../shared/result'
@@ -15,10 +15,8 @@ const useStyles = makeStyles({
   root: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalXXL }
 })
 
-const parseSetting =
-  (key: 'businessName' | 'ticketContact') =>
-  (text: string): string | null =>
-    SettingsPatchSchema.safeParse({ [key]: text }).data?.[key] ?? null
+const parseContact = (text: string): string | null =>
+  SettingsPatchSchema.safeParse({ ticketContact: text }).data?.ticketContact ?? null
 
 const parseInfo =
   (key: 'wifiName' | 'loginAddress') =>
@@ -57,21 +55,6 @@ export function TicketsTab() {
     <div className={styles.root}>
       <SettingsGroup title={t('settings.tickets.common')}>
         <SettingsCard
-          icon={<Building24Regular />}
-          title={t('settings.tickets.businessName')}
-          description={t('settings.tickets.businessNameHint')}
-          control={
-            <SavedInput
-              label={t('settings.tickets.businessName')}
-              value={settings.businessName}
-              maxLength={60}
-              parse={parseSetting('businessName')}
-              invalid={t('settings.appearance.businessNameInvalid')}
-              onSave={(businessName) => saveSetting({ businessName })}
-            />
-          }
-        />
-        <SettingsCard
           icon={<Phone24Regular />}
           title={t('settings.tickets.contact')}
           description={t('settings.tickets.contactHint')}
@@ -80,7 +63,7 @@ export function TicketsTab() {
               label={t('settings.tickets.contact')}
               value={settings.ticketContact}
               maxLength={45}
-              parse={parseSetting('ticketContact')}
+              parse={parseContact}
               invalid={t('settings.tickets.contactInvalid')}
               onSave={(ticketContact) => saveSetting({ ticketContact })}
             />

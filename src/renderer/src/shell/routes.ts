@@ -1,7 +1,7 @@
 import type { PageId } from './NavMenu'
 
 /** Sous-pages de Réglages, comme dans l'application Paramètres de Windows. */
-export type SettingsSection = 'home' | 'routers' | 'tickets' | 'appearance' | 'account'
+export type SettingsSection = 'home' | 'business' | 'routers' | 'tickets' | 'appearance' | 'account'
 
 export interface Route {
   page: PageId

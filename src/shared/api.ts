@@ -23,7 +23,10 @@ export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark']
 
 export interface UiSettings {
   mica: boolean
+  /** Vide : à demander au gérant, comme la devise. */
   businessName: string
+  /** Devise du commerce : celle de la caisse, proposée pour chaque nouveau routeur. */
+  currency: string
   /** Ligne de contact des tickets imprimés ; vide = pas encore remplie. */
   ticketContact: string
   theme: ThemeMode
@@ -83,6 +86,8 @@ export interface RouterProbe {
   identity: string
   version: string
   board: string
+  /** Commande qui débloque le hotspot et les tâches planifiées sur un RouterOS 7 ; `null` : rien n'est bloqué. */
+  unlock: string | null
 }
 
 export interface RouterInput {
@@ -517,9 +522,6 @@ export const EXPORT_FORMATS: readonly ExportFormat[] = ['xlsx', 'pdf']
 
 // Caisse
 
-/** Seule monnaie de la caisse ; les ventes dans une autre devise n'y entrent pas. */
-export const CASH_CURRENCY = 'Ar'
-
 export type CashMoveKind = 'in' | 'out'
 export const CASH_MOVES: readonly CashMoveKind[] = ['in', 'out']
 
@@ -537,6 +539,8 @@ export interface CashMovement {
 /** Contenu d'une caisse, ouverte ou clôturée. */
 export interface CashFigures {
   id: number
+  /** Devise du commerce à l'ouverture ; les ventes dans une autre n'entrent pas dans cette caisse. */
+  currency: string
   openedAt: string
   float: number
   /** `late` : part des ventes faites avant la clôture précédente, lues après elle. */
@@ -572,6 +576,8 @@ export interface CashRouter {
 }
 
 export interface CashState {
+  /** Devise de la caisse ouverte ou, si elle est fermée, de la prochaine. */
+  currency: string
   /** `null` : caisse fermée. */
   session: CashSession | null
   /** Dernière clôture. */
@@ -583,9 +589,8 @@ export interface CashHistory {
   period: Period
   /** Les plus récentes d'abord. */
   closings: CashClosing[]
-  /** Manques et surplus séparés : ils ne doivent pas s'effacer l'un l'autre. */
-  missing: number
-  extra: number
+  /** Par devise. Manques et surplus séparés : ils ne doivent pas s'effacer l'un l'autre. */
+  totals: { currency: string; missing: number; extra: number }[]
 }
 
 export interface CashCloseInput {
@@ -625,6 +630,12 @@ export interface MikroApi {
   settings: {
     get(): Promise<Result<UiSettings>>
     set(patch: Partial<UiSettings>): Promise<Result<UiSettings>>
+  }
+  /** Logo du commerce, en `data:` ; `null` : aucun. Chaque appel renvoie celui en place. */
+  business: {
+    logo(): Promise<Result<string | null>>
+    chooseLogo(): Promise<Result<string | null>>
+    removeLogo(): Promise<Result<string | null>>
   }
   routers: {
     list(): Promise<Result<RouterView[]>>

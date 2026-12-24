@@ -26,7 +26,7 @@ beforeEach(() => {
   repo = new SubscriberRepository(db)
   const audit = new AuditService(db)
   cash = new CashService({
-    repo: new CashRepository(db), sync: { refresh: async () => undefined }, settings: { get: () => ({ businessName: 'x' }) },
+    repo: new CashRepository(db), sync: { refresh: async () => undefined }, settings: { get: () => ({ currency: 'Ar', businessName: 'x' }) },
     engine: { logoUrl: '', toPdf: async () => new Uint8Array(), print: async () => true, save: async () => true }, audit, now: () => now
   })
   svc = new PaymentService({ repo, cash, audit, transaction: (run) => db.transaction(run)(), now: () => now })

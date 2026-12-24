@@ -24,14 +24,19 @@ const useStyles = makeStyles({
 })
 
 /** Argent ajouté au tiroir ou retiré, hors ventes de tickets. */
-export function MovementDialog(props: { kind: CashMoveKind; onClose: () => void; onDone: () => void }) {
+export function MovementDialog(props: {
+  kind: CashMoveKind
+  currency: string
+  onClose: () => void
+  onDone: () => void
+}) {
   const styles = useStyles()
   const entry = props.kind === 'in'
   const [form, setForm] = useState({ amount: '', reason: '' })
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  const { errors, input } = checkMove(props.kind, form)
+  const { errors, input } = checkMove(props.kind, form, props.currency)
 
   async function save(): Promise<void> {
     setChecked(true)
@@ -52,10 +57,10 @@ export function MovementDialog(props: { kind: CashMoveKind; onClose: () => void;
         <DialogBody>
           <DialogTitle>{t(entry ? 'cash.move.titleIn' : 'cash.move.titleOut')}</DialogTitle>
           <DialogContent className={styles.content}>
-            <Field label={t('cash.move.amount')} required validationMessage={checked ? errors.amount : undefined}>
+            <Field label={t('cash.move.amount', { currency: props.currency })} required validationMessage={checked ? errors.amount : undefined}>
               <Input
                 autoFocus
-                inputMode="numeric"
+                inputMode="decimal"
                 value={form.amount}
                 maxLength={20}
                 onChange={(_e, d) => setForm((f) => ({ ...f, amount: d.value }))}

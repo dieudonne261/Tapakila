@@ -8,13 +8,13 @@ import type {
   SubscriberState,
   SubscriberTracking
 } from '../../../shared/api'
+import { amountRule, numberText, parseAmount } from '../../../shared/currency'
 import { addMonths, dayOfMonth, daysUntil, nextDue } from '../../../shared/due'
 import { t } from '../../../shared/i18n'
 import { isIp } from '../../../shared/network'
 import { PppProfileSchema, SubscriberCreateSchema } from '../../../shared/schemas'
 import { CODE_CHARS } from '../../../shared/ticket-codes'
 import { matchesSearch } from '../active/active-list'
-import { parseAmount } from '../cash/cash-view'
 import { joinRate, splitRate, type RateFields } from '../profiles/profile-form'
 
 /** Ordre d'affichage : ce qui demande une action d'abord. */
@@ -42,13 +42,17 @@ export function dueText(sub: Subscriber, today: string): string {
   return days === 0 ? t('pppoe.today') : days === 1 ? t('pppoe.tomorrow') : t('pppoe.inDays', { n: days })
 }
 
+/** Montant proposé dans un champ : espaces simples, comme au clavier. */
+const typed = (amount: number): string => numberText(amount).replace(/\s/g, ' ')
+
 const MONTHS = /^(?:[1-9]|1[0-2])$/
 
 /** `amount: null` : montant pas encore modifié, celui des mois choisis est proposé. */
 export function checkPay(
   sub: Subscriber,
   form: { months: string; amount: string | null },
-  today: string
+  today: string,
+  currency: string
 ): {
   amount: string
   dueOn: string | null
@@ -61,16 +65,16 @@ export function checkPay(
   const months = MONTHS.test(form.months.trim()) ? Number(form.months) : null
   const suspended = sub.state === 'suspended'
   const dueOn = tracking && months !== null ? nextDue({ ...tracking, suspended }, months, today).dueOn : null
-  const proposed = tracking && months !== null ? (tracking.monthly * months).toLocaleString('fr-FR').replace(/\s/g, ' ') : ''
+  const proposed = tracking && months !== null ? typed(Math.round(tracking.monthly * months * 100) / 100) : ''
   const text = form.amount ?? proposed
-  const amount = parseAmount(text)
+  const amount = parseAmount(text, currency)
   return {
     amount: text,
     dueOn,
     restart: suspended && tracking !== null && tracking.dueOn < today,
     errors: {
       ...(months === null ? { months: t('pppoe.pay.monthsRule') } : {}),
-      ...(amount === null && months !== null ? { amount: t('pppoe.dialog.monthlyRule') } : {})
+      ...(amount === null && months !== null ? { amount: amountRule(currency) } : {})
     },
     input: tracking && months !== null && dueOn !== null && amount !== null ? { subscriberId: tracking.id, months, amount, dueOn } : null
   }
@@ -96,7 +100,7 @@ export function subscriberForm(sub: Subscriber | null, today: string): Subscribe
     address: sub?.address ?? '',
     tracked: sub === null || tracking !== null,
     phone: tracking?.phone ?? '',
-    monthly: tracking ? tracking.monthly.toLocaleString('fr-FR').replace(/\s/g, ' ') : '',
+    monthly: tracking ? typed(tracking.monthly) : '',
     dueOn: tracking?.dueOn ?? addMonths(today, 1, dayOfMonth(today))
   }
 }
@@ -104,23 +108,24 @@ export function subscriberForm(sub: Subscriber | null, today: string): Subscribe
 export type SubscriberField = Exclude<keyof SubscriberForm, 'tracked'>
 type SubscriberValues = Omit<SubscriberCreateInput, 'routerId' | 'password'> & { password: string | null }
 
-const RULES: Record<SubscriberField, () => string> = {
+const RULES: Record<SubscriberField, (currency: string) => string> = {
   name: () => t('pppoe.dialog.nameRule'),
   password: () => t('pppoe.dialog.passwordRule'),
   profile: () => t('pppoe.dialog.profileRule'),
   address: () => t('pppoe.dialog.addressRule'),
   phone: () => t('pppoe.dialog.phoneRule'),
-  monthly: () => t('pppoe.dialog.monthlyRule'),
+  monthly: amountRule,
   dueOn: () => t('pppoe.dialog.dueRule')
 }
 
 /** En modification, le nom ne change pas et un mot de passe vide reste inchangé. */
 export function checkSubscriber(
   form: SubscriberForm,
-  mode: 'new' | 'edit'
+  mode: 'new' | 'edit',
+  currency: string
 ): { errors: Partial<Record<SubscriberField, string>>; values: SubscriberValues | null } {
   const tracking: SubscriberTracking | null = form.tracked
-    ? { phone: form.phone, monthly: parseAmount(form.monthly) ?? Number.NaN, dueOn: form.dueOn }
+    ? { phone: form.phone, monthly: parseAmount(form.monthly, currency) ?? Number.NaN, dueOn: form.dueOn }
     : null
   const keepPassword = mode === 'edit' && form.password === ''
   const parsed = SubscriberCreateSchema.safeParse({
@@ -142,7 +147,7 @@ export function checkSubscriber(
   const errors: Partial<Record<SubscriberField, string>> = {}
   for (const { path } of parsed.error.issues) {
     const field = String(path.at(-1))
-    if (field in RULES) errors[field as SubscriberField] = RULES[field as SubscriberField]()
+    if (field in RULES) errors[field as SubscriberField] = RULES[field as SubscriberField](currency)
   }
   return { errors, values: null }
 }

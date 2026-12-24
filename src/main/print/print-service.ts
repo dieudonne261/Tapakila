@@ -8,8 +8,8 @@ import type { Printable } from '../tickets/ticket-service'
 import { renderSheets } from './sheet-html'
 
 export interface PrintEngine {
-  /** Adresse du logo pour les planches. */
-  logoUrl: string
+  /** Adresse du logo pour les documents ; `null` : ce commerce n'en a pas. */
+  readonly logoUrl: string | null
   /** `pages` : nombre attendu, vérifié ; `footer` : texte au bas de chaque page, avec son numéro. */
   toPdf(html: string, opts: { pages?: number; footer?: string }): Promise<Uint8Array>
   /** Ouvre la fenêtre d'impression de Windows ; `false` : annulée. `pages` : compté dans le document si absent. */

@@ -15,8 +15,8 @@ const view: RouterView = {
   updatedAt: '2026-12-13T08:00:00.000Z'
 }
 
-test('formulaire vide : port 8728, devise Ar, utilisateur admin, mot de passe à saisir', () => {
-  expect(emptyForm()).toEqual({
+test('formulaire vide : port 8728, devise du commerce, utilisateur admin, mot de passe à saisir', () => {
+  expect(emptyForm('Ar')).toEqual({
     name: '',
     host: '',
     port: '8728',
@@ -35,15 +35,15 @@ test('formulaire de modification : mot de passe inchangé par défaut', () => {
 })
 
 test('SSL bascule le port tant que le gérant ne l’a pas modifié', () => {
-  const on = withTls(emptyForm(), true)
+  const on = withTls(emptyForm('Ar'), true)
   expect(on.port).toBe('8729')
   expect(withTls(on, false).port).toBe('8728')
-  const custom = { ...emptyForm(), port: '9000', portEdited: true }
+  const custom = { ...emptyForm('Ar'), port: '9000', portEdited: true }
   expect(withTls(custom, true).port).toBe('9000')
 })
 
 test('validation : valeurs nettoyées, prêtes à envoyer', () => {
-  const res = validateForm({ ...emptyForm(), name: ' Test ', host: ' 127.0.0.1 ', password: '' }, null)
+  const res = validateForm({ ...emptyForm('Ar'), name: ' Test ', host: ' 127.0.0.1 ', password: '' }, null)
   expect(res.errors).toEqual({})
   expect(res.input).toEqual({
     name: 'Test',
@@ -58,7 +58,7 @@ test('validation : valeurs nettoyées, prêtes à envoyer', () => {
 })
 
 test('validation : un message par champ fautif', () => {
-  const res = validateForm({ ...emptyForm(), name: '', host: 'routeur principal', port: '70000', currency: '' }, null)
+  const res = validateForm({ ...emptyForm('Ar'), name: '', host: 'routeur principal', port: '70000', currency: '' }, null)
   expect(res.input).toBeNull()
   expect(res.errors).toEqual({
     name: 'Entre 1 et 40 caractères.',
@@ -66,10 +66,10 @@ test('validation : un message par champ fautif', () => {
     port: 'Nombre entre 1 et 65535.',
     currency: 'Entre 1 et 8 caractères.'
   })
-  expect(validateForm({ ...emptyForm(), name: 'a', host: 'h', port: '' }, null).errors).toEqual({
+  expect(validateForm({ ...emptyForm('Ar'), name: 'a', host: 'h', port: '' }, null).errors).toEqual({
     port: 'Nombre entre 1 et 65535.'
   })
-  expect(validateForm({ ...emptyForm(), name: 'a', host: 'h', port: '87.5' }, null).errors).toHaveProperty('port')
+  expect(validateForm({ ...emptyForm('Ar'), name: 'a', host: 'h', port: '87.5' }, null).errors).toHaveProperty('port')
 })
 
 test('validation en modification : password null si le mot de passe ne change pas', () => {
@@ -89,8 +89,8 @@ test('test de connexion : mot de passe enregistré ou saisi', () => {
     username: 'api',
     password: null
   })
-  expect(testInput({ ...emptyForm(), host: '10.0.0.1', password: 'x' }, null)).toMatchObject({ id: null, password: 'x' })
-  expect(testInput({ ...emptyForm(), host: 'mauvais hôte' }, null)).toBeNull()
+  expect(testInput({ ...emptyForm('Ar'), host: '10.0.0.1', password: 'x' }, null)).toMatchObject({ id: null, password: 'x' })
+  expect(testInput({ ...emptyForm('Ar'), host: 'mauvais hôte' }, null)).toBeNull()
 })
 
 test('choix du routeur : celui gardé, sinon le premier', () => {

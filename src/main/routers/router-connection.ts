@@ -4,6 +4,7 @@ import { durationSeconds } from '../../shared/duration'
 import type { ErrorCode } from '../../shared/result'
 import { AppError } from '../errors'
 import type { Params, Row, RouterOsSession, RunOptions } from '../routeros/client'
+import { blockedFeatures, unlockCommand } from '../routeros/device-mode'
 
 export interface ConnectionTarget {
   id: number
@@ -31,7 +32,7 @@ const HIGH_CPU = 90
 const NORMAL_CPU = 80
 const HIGH_CPU_CHECKS = 2
 
-async function readRouter(session: RouterOsSession): Promise<{ info: RouterProbe; resource: Row | undefined }> {
+async function readRouter(session: RouterOsSession): Promise<{ info: Omit<RouterProbe, 'unlock'>; resource: Row | undefined }> {
   const [identity] = await session.run('/system/identity/print')
   const [resource] = await session.run(RESOURCE)
   const info = {
@@ -42,9 +43,11 @@ async function readRouter(session: RouterOsSession): Promise<{ info: RouterProbe
   return { info, resource }
 }
 
-/** Identité, version et carte du routeur. */
+/** Identité, version et carte du routeur, et ce qu'il faut débloquer sur lui. */
 export async function probe(session: RouterOsSession): Promise<RouterProbe> {
-  return (await readRouter(session)).info
+  const { info } = await readRouter(session)
+  const blocked = await blockedFeatures((command) => session.run(command))
+  return { ...info, unlock: blocked.length === 0 ? null : unlockCommand(blocked) }
 }
 
 /** Charge du routeur ; `null` si une valeur manque. */

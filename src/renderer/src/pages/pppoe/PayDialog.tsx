@@ -54,7 +54,7 @@ export function PayDialog(props: {
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  const { amount, dueOn, restart, errors, input } = checkPay(subscriber, form, list.today)
+  const { amount, dueOn, restart, errors, input } = checkPay(subscriber, form, list.today, router.currency)
   const suspended = subscriber.state === 'suspended'
   const inCash = list.cashOpen && (input?.amount ?? 1) > 0
   const set = (patch: Partial<typeof form>): void => {
@@ -104,7 +104,7 @@ export function PayDialog(props: {
               required
               validationMessage={checked || form.amount !== null ? errors.amount : undefined}
             >
-              <Input inputMode="numeric" value={amount} maxLength={20} onChange={(_e, d) => set({ amount: d.value })} />
+              <Input inputMode="decimal" value={amount} maxLength={20} onChange={(_e, d) => set({ amount: d.value })} />
             </Field>
             <div className={styles.sums} aria-live="polite">
               <Body1 className={styles.secondary}>

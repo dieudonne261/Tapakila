@@ -13,7 +13,7 @@ export interface ReportHeader {
   /** Routeur, ou « Tous les routeurs ». */
   scope: string
   businessName: string
-  logoUrl: string
+  logoUrl: string | null
   printedAt: string
 }
 

@@ -130,7 +130,7 @@ test('test avec password null utilise le mot de passe enregistré', async () => 
   open.mockResolvedValueOnce(session)
   expect(
     await svc.test({ id: view.id, host: input.host, port: 8728, useTls: false, username: 'admin', password: null })
-  ).toEqual({ identity: 'R1', version: '6.49.18', board: 'hAP' })
+  ).toEqual({ identity: 'R1', version: '6.49.18', board: 'hAP', unlock: null })
   expect(open).toHaveBeenLastCalledWith(expect.objectContaining({ password: 'secret' }))
   expect(close).toHaveBeenCalled()
 })

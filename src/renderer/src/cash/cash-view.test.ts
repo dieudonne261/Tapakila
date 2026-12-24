@@ -1,44 +1,49 @@
 import { expect, test } from 'vitest'
 import type { CashSession } from '../../../shared/api'
 import { cashLines, gapText } from '../../../shared/format'
-import { checkClose, checkMove, parseAmount } from './cash-view'
+import { checkClose, checkMove } from './cash-view'
 
-test('montants saisis comme on les écrit', () => {
-  for (const text of ['20000', '20 000', ' 20\u00a0000 ', '20\u202f000 Ar', '20.000', '20000ar']) expect(parseAmount(text)).toBe(20_000)
-  expect(parseAmount('0')).toBe(0)
-  for (const text of ['', ' ', '-5', '12,5', '1.5', '2 00', 'abc', '1e3', '2000000000']) expect(parseAmount(text)).toBeNull()
-})
+const AR = { expected: 10_000, currency: 'Ar' }
 
 test('clôture : écart calculé dès la saisie, commentaire demandé seulement s’il y a un écart', () => {
   const form = { counted: '', unused: '', comment: '' }
-  expect(checkClose(form, 10_000)).toMatchObject({ gap: null, input: null, errors: { counted: expect.any(String) } })
-  expect(checkClose({ ...form, counted: '10 000' }, 10_000)).toEqual({
+  expect(checkClose(form, AR)).toMatchObject({ gap: null, input: null, errors: { counted: expect.any(String) } })
+  expect(checkClose({ ...form, counted: '10 000' }, AR)).toEqual({
     gap: 0, total: 10_000, errors: {}, input: { counted: 10_000, unused: 0, comment: '', expected: 10_000 }
   })
-  expect(checkClose({ ...form, counted: '9 000' }, 10_000)).toMatchObject({ gap: -1000, input: null, errors: { comment: expect.any(String) } })
-  expect(checkClose({ counted: '9000', unused: '500', comment: ' monnaie ' }, 10_000)).toMatchObject({
+  expect(checkClose({ ...form, counted: '9 000' }, AR)).toMatchObject({ gap: -1000, input: null, errors: { comment: expect.any(String) } })
+  expect(checkClose({ counted: '9000', unused: '500', comment: ' monnaie ' }, AR)).toMatchObject({
     gap: -1500, input: { comment: 'monnaie', unused: 500 }
   })
-  expect(checkClose({ ...form, counted: '9000', unused: 'x' }, 10_000)).toMatchObject({ gap: null, input: null, errors: { unused: expect.any(String) } })
+  expect(checkClose({ ...form, counted: '9000', unused: 'x' }, AR)).toMatchObject({ gap: null, input: null, errors: { unused: expect.any(String) } })
 })
 
 test('clôture : attendu et écart montrés ensemble, même avant le commentaire', () => {
-  expect(checkClose({ counted: '9000', unused: '500', comment: '' }, 10_000)).toMatchObject({ gap: -1500, total: 10_500, input: null })
-  expect(checkClose({ counted: '', unused: '500', comment: '' }, 10_000)).toMatchObject({ gap: null, total: 10_500 })
+  expect(checkClose({ counted: '9000', unused: '500', comment: '' }, AR)).toMatchObject({ gap: -1500, total: 10_500, input: null })
+  expect(checkClose({ counted: '', unused: '500', comment: '' }, AR)).toMatchObject({ gap: null, total: 10_500 })
+})
+
+test('caisse en euros : centimes comptés sans faux écart', () => {
+  const session = { expected: 10.1, currency: '€' }
+  expect(checkClose({ counted: '10,30', unused: '0,20', comment: '' }, session)).toMatchObject({
+    gap: 0, total: 10.3, input: { counted: 10.3, unused: 0.2 }
+  })
+  expect(checkClose({ counted: '12,5', unused: '', comment: '' }, AR).errors).toHaveProperty('counted')
+  expect(checkMove('in', { amount: '0,50', reason: 'Copie' }, '€').input).toMatchObject({ amount: 0.5 })
 })
 
 test('mouvement : montant au-dessus de zéro, motif obligatoire', () => {
-  expect(checkMove('in', { amount: '3 000', reason: ' Photocopies ' })).toEqual({
+  expect(checkMove('in', { amount: '3 000', reason: ' Photocopies ' }, 'Ar')).toEqual({
     errors: {}, input: { kind: 'in', amount: 3000, reason: 'Photocopies' }
   })
-  expect(checkMove('out', { amount: '0', reason: 'x' })).toMatchObject({
+  expect(checkMove('out', { amount: '0', reason: 'x' }, 'Ar')).toMatchObject({
     input: null, errors: { amount: expect.any(String), reason: expect.any(String) }
   })
 })
 
 test('lignes du calcul : retard et tickets déjà payés montrés seulement s’il y en a', () => {
   const session: CashSession = {
-    id: 1, openedAt: 'x', float: 100, sales: { count: 2, amount: 3000 }, late: { count: 0, amount: 0 }, entries: 0, exits: 0,
+    id: 1, currency: 'Ar', openedAt: 'x', float: 100, sales: { count: 2, amount: 3000 }, late: { count: 0, amount: 0 }, entries: 0, exits: 0,
     carried: 0, expected: 3100, movements: []
   }
   expect(cashLines(session).map((l) => l.key)).toEqual(['float', 'sales', 'entries', 'exits'])

@@ -1,4 +1,5 @@
-// Faux routeur MikroTik pour essayer Tapakila sans matériel : npm run fake-router [port]
+// Faux routeur MikroTik pour essayer Tapakila sans matériel : npm run fake-router -- [port] [7] [maison]
+// « 7 » : RouterOS 7 ; « 7 maison » : routeur neuf qui bloque encore le hotspot et les tâches planifiées.
 import { createFakeHotspot } from '../src/main/routeros/testing/fake-hotspot'
 import { startFakeRouter } from '../src/main/routeros/testing/fake-router'
 
@@ -9,6 +10,8 @@ function expiresIn(minutes: number): string {
   const d = new Date(Date.now() + minutes * 60_000)
   return `${MONTHS[d.getMonth()]}/${two(d.getDate())}/${d.getFullYear()} ${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`
 }
+const v7 = process.argv[3] === '7'
+const mode = process.argv[4] === 'maison' ? 'no' : 'yes'
 const mac = (n: number): string => `A4:5E:60:0C:1B:${n.toString(16).padStart(2, '0').toUpperCase()}`
 const clients = Array.from({ length: 23 }, (_, i) => ({
   user: `client${two(i + 1)}`,
@@ -25,7 +28,9 @@ let seed = Number(process.argv[2] ?? 8728)
 const random = (): number => (seed = (seed * 48271) % 2147483647) / 2147483647
 const sales = Array.from({ length: 41 }, (_, back) => {
   const day = new Date(Date.now() - (40 - back) * 86_400_000)
-  const date = `${MONTHS[day.getMonth()]}/${two(day.getDate())}/${day.getFullYear()}`
+  const date = v7
+    ? `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`
+    : `${MONTHS[day.getMonth()]}/${two(day.getDate())}/${day.getFullYear()}`
   return Array.from({ length: 12 + Math.floor(random() * 20) }, () => 7 * 3600 + Math.floor(random() * 13 * 3600))
     .sort((a, b) => a - b)
     .filter((s) => back < 40 || s < day.getHours() * 3600 + day.getMinutes() * 60)
@@ -43,6 +48,7 @@ const sales = Array.from({ length: 41 }, (_, back) => {
 
 /** Profils tels que Mikhmon les laisse sur un routeur, avec des tickets et des clients en ligne. */
 const hotspot = createFakeHotspot({
+  ...(v7 ? { v7: { hotspot: mode, scheduler: mode } } : {}),
   profiles: [
     { name: '1-Heure', 'rate-limit': '1M/2M', 'shared-users': '1', 'on-login': ':put (",remc,500,1h,0,,Disable,"); {}' },
     { name: '1-Jour', 'rate-limit': '2M/4M', 'shared-users': '1', 'on-login': ':put (",rem,1500,1d,0,,Enable,"); {}' },
@@ -127,7 +133,7 @@ const system = {
   '/system/resource/print': () =>
     reply([
       {
-        version: '6.49.18 (stable)',
+        version: v7 ? '7.26 (stable)' : '6.49.18 (stable)',
         'board-name': 'hAP',
         'cpu-load': cpuLoad(),
         'total-memory': '134217728',

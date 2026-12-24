@@ -9,7 +9,7 @@ const CSS = `
 * { box-sizing: border-box }
 body { margin: 0; font: 10pt/1.4 "Segoe UI", Arial, sans-serif; color: #000 }
 header { display: flex; align-items: center; gap: 4mm; padding-bottom: 4mm; border-bottom: .5mm solid #000 }
-header img { height: 12mm }
+header img { height: 12mm; max-width: 40mm; object-fit: contain }
 header div { flex: 1 }
 h1 { margin: 0; font-size: 16pt; line-height: 1.2 }
 h2 { margin: 7mm 0 2mm; font-size: 11.5pt; break-after: avoid }
@@ -26,19 +26,22 @@ tr { break-inside: avoid }
 .cancelled td.reason { text-decoration: none }
 `
 
+/** Règle de sécurité de la page : aucune image, sauf le logo s'il y en a un. */
+export const imageSource = (logoUrl: string | null): string => (logoUrl === null ? '' : `img-src ${logoUrl.split(':')[0]}:; `)
+
 /** `subtitle` et `title` sont du texte ; `body` est du HTML déjà protégé. */
 export function reportPage(page: {
   title: string
   subtitle: string
-  logoUrl: string
+  logoUrl: string | null
   printedAt: string
   body: string
 }): string {
   return (
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${page.logoUrl.split(':')[0]}:; style-src 'unsafe-inline'">` +
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${imageSource(page.logoUrl)}style-src 'unsafe-inline'">` +
     `<title>${esc(page.title)}</title><style>${CSS}</style></head><body>` +
-    `<header><img src="${esc(page.logoUrl)}" alt=""><div><h1>${esc(page.title)}</h1>` +
+    `<header>${page.logoUrl === null ? '' : `<img src="${esc(page.logoUrl)}" alt="">`}<div><h1>${esc(page.title)}</h1>` +
     `${esc(page.subtitle)}</div><div class="n">${esc(t('sales.printedAt', { date: page.printedAt }))}</div></header>` +
     `${page.body}</body></html>`
   )

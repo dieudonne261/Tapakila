@@ -21,7 +21,7 @@
 
 1. Mise à jour d'un PC déjà installé, caisse ouverte : rien ne change, ni nom, ni logo, ni attendu (tâches 1 et 2).
 2. Coupure entre la création du compte et l'écran du commerce : l'écran revient (tâche 3).
-3. « 12,50 » en euros accepté, « 12,5 » en ariary refusé, « 1.500 » lu comme 1500 partout (tâche 2).
+3. « 12,50 » en euros accepté, « 12,5 » en ariary refusé, « 1.500 » lu comme 1500 à la caisse et en PPPoE (tâche 2).
 4. Image illisible, énorme ou très large : refusée ou contenue dans le ticket (tâches 1 et 2).
 5. Routeur 7 neuf en mode `home` : profil refusé avec la commande à taper, jamais créé sans expiration (tâche 4).
 

@@ -7,6 +7,8 @@ import { isDay, PERIOD_KINDS } from './periods'
 import { SHEET_MODELS } from './print'
 import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
 
+/** Écrite telle quelle après les montants : « 1 500 Ar », « 12,50 € ». */
+const currency = z.string().trim().min(1).max(8)
 const managerPassword = z.string().min(8).max(128)
 
 export const SetupSchema = z.strictObject({
@@ -43,7 +45,7 @@ const routerFields = {
   username,
   password: routerPassword,
   hotspotName: z.string().trim().max(40),
-  currency: z.string().trim().min(1).max(8)
+  currency
 }
 
 export const RouterInputSchema = z.strictObject(routerFields)
@@ -66,6 +68,7 @@ export const IdSchema = z.strictObject({ id })
 export const SettingsPatchSchema = z.strictObject({
   mica: z.boolean().optional(),
   businessName: z.string().trim().min(1).max(60).optional(),
+  currency: currency.optional(),
   theme: z.enum(['system', 'light', 'dark']).optional(),
   ticketContact: z.string().trim().max(45).optional()
 })
@@ -204,13 +207,17 @@ export const SalesQuerySchema = z.strictObject({
 export const SaleCancelSchema = z.strictObject({ id, reason: z.string().trim().min(3).max(100) })
 export const SalesExportSchema = z.strictObject({ query: SalesQuerySchema, format: z.enum(EXPORT_FORMATS) })
 
-/** Ariary : pas de centimes. */
-const cash = z.number().int().min(0).max(1_000_000_000)
+/** Deux décimales au plus ; les devises sans centimes sont vérifiées à la saisie (`parseAmount`). */
+const cash = z
+  .number()
+  .min(0)
+  .max(1_000_000_000)
+  .refine((amount) => Math.round(amount * 100) / 100 === amount)
 
 export const CashOpenSchema = z.strictObject({ float: cash })
 export const CashMoveSchema = z.strictObject({
   kind: z.enum(CASH_MOVES),
-  amount: cash.min(1),
+  amount: cash.refine((amount) => amount > 0),
   reason: z.string().trim().min(3).max(100)
 })
 export const CashCloseSchema = z.strictObject({

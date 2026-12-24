@@ -2,6 +2,7 @@
 import type { TicketMode } from '../../shared/api'
 import { t } from '../../shared/i18n'
 import { perPage, SHEETS, type PrintInfo, type SheetModel } from '../../shared/print'
+import { imageSource } from '../export/report-page'
 
 export interface SheetTicket {
   /** Position dans le lot, la même à chaque réimpression. */
@@ -14,7 +15,8 @@ export interface SheetData extends PrintInfo {
   model: SheetModel
   title: string
   businessName: string
-  logoUrl: string
+  /** `null` : le nom prend toute la largeur. */
+  logoUrl: string | null
   mode: TicketMode
   duration: string
   price: string
@@ -39,9 +41,9 @@ function fitName(max: number, width: number, chars: number, em: number): number 
 
 /** Largeurs utiles en points et tailles les plus grandes, selon la grille et les marges du CSS. */
 const SIZES = {
-  normal: { name: [10.5, 94], code: [19, 156], pair: [14, 104], info: [12, 163] },
-  small: { name: [8, 70], code: [15, 117], pair: [10, 90], info: [9.5, 123] }
-} as const satisfies Record<SheetModel, Record<string, readonly [number, number]>>
+  normal: { name: [10.5, 94], logo: 38, code: [19, 156], pair: [14, 104], info: [12, 163] },
+  small: { name: [8, 70], logo: 25, code: [15, 117], pair: [10, 90], info: [9.5, 123] }
+} as const satisfies Record<SheetModel, { logo: number } & Record<string, number | readonly [number, number]>>
 
 const CSS = `
 @page { size: A4; margin: 0 }
@@ -55,7 +57,7 @@ body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #000; backg
 .top { border-top-width: .3mm }
 .left { border-left-width: .3mm }
 .head { display: flex; align-items: center; gap: 1.5mm; border-bottom: .4mm solid #000; font-weight: 700; line-height: 1.1 }
-.head img { display: block }
+.head img { display: block; object-fit: contain }
 .name { flex: 1; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical;
   -webkit-line-clamp: 2; overflow: hidden }
 .number { font-weight: 400; white-space: nowrap }
@@ -70,7 +72,7 @@ body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #000; backg
 .normal .grid { grid-template-columns: repeat(3, 1fr); grid-auto-rows: 46.8mm }
 .normal .ticket { padding: 2.3mm 3mm }
 .normal .head { height: 8.4mm; padding-bottom: 1mm }
-.normal .head img { height: 7mm }
+.normal .head img { height: 7mm; max-width: 12mm }
 .normal .number, .normal .label { font-size: 8pt }
 .normal .code { padding: .6mm }
 .normal .how { line-height: 1.25 }
@@ -78,7 +80,7 @@ body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #000; backg
 .small .grid { grid-template-columns: repeat(4, 1fr); grid-auto-rows: 28.1mm }
 .small .ticket { padding: 1.3mm 2mm }
 .small .head { height: 5.4mm; padding-bottom: .5mm }
-.small .head img { height: 4.5mm }
+.small .head img { height: 4.5mm; max-width: 7.7mm }
 .small .number, .small .label { font-size: 7pt }
 .small .code { padding: .3mm .8mm }
 .small .how { text-align: center; line-height: 1.15 }
@@ -127,7 +129,9 @@ export function renderSheets(d: SheetData): string {
   const count = perPage(d.model)
   const pages = Math.ceil(d.tickets.length / count)
   const sizes = SIZES[d.model]
-  const name = size(fitName(sizes.name[0], sizes.name[1], d.businessName.length, 0.6))
+  const nameWidth = sizes.name[1] + (d.logoUrl === null ? sizes.logo : 0)
+  const name = size(fitName(sizes.name[0], nameWidth, d.businessName.length, 0.6))
+  const logo = d.logoUrl === null ? '' : `<img src="${esc(d.logoUrl)}" alt="">`
   const info = size(fit(sizes.info[0], sizes.info[1], d.duration.length + d.price.length + 2, 0.6))
   const tail =
     `<div class="info" ${info}><span>${esc(d.duration)}</span><span>${esc(d.price)}</span></div>` + howTo(d) + '</div>'
@@ -135,7 +139,7 @@ export function renderSheets(d: SheetData): string {
   const ticket = (item: SheetTicket, i: number): string =>
     // Traits de coupe communs : seuls la première ligne et le premier rang portent le bord extérieur.
     `<div class="ticket${i < columns ? ' top' : ''}${i % columns === 0 ? ' left' : ''}">` +
-    `<div class="head"><img src="${esc(d.logoUrl)}" alt=""><span class="name" ${name}>${esc(d.businessName)}</span>` +
+    `<div class="head">${logo}<span class="name" ${name}>${esc(d.businessName)}</span>` +
     `<span class="number">N° ${item.number}</span></div>` +
     codeBox(d, item) +
     tail
@@ -148,7 +152,7 @@ export function renderSheets(d: SheetData): string {
 
   return (
     '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${d.logoUrl.split(':')[0]}:; style-src 'unsafe-inline'">` +
+    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; ${imageSource(d.logoUrl)}style-src 'unsafe-inline'">` +
     `<title>${esc(d.title)}</title><style>${CSS}</style></head><body>` +
     Array.from({ length: pages }, (_, n) => page(n)).join('') +
     '</body></html>'

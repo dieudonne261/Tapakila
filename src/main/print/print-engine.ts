@@ -1,10 +1,11 @@
 import { app, BrowserWindow, dialog, session } from 'electron'
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { AppError } from '../errors'
 import type { PrintEngine } from './print-service'
 
 const ORIGIN = 'tapakila-doc://doc'
+const LOGO_URL = `${ORIGIN}/logo.png`
 const READY_TIMEOUT_MS = 15_000
 
 const latin1 = (pdf: Uint8Array): string => Buffer.from(pdf).toString('latin1')
@@ -17,17 +18,17 @@ const pageCount = (pdf: Uint8Array): number => (latin1(pdf).match(/\/Type\s*\/Pa
  * PDF des planches par Chromium, dans des fenêtres cachées sans accès à l'application. Les documents passent par un
  * protocole en mémoire, propre à une session à part : aucun code de ticket n'est écrit dans un fichier temporaire.
  */
-export function createPrintEngine(opts: { logoPath: string; parent: () => BrowserWindow | null }): PrintEngine {
+export function createPrintEngine(opts: { logo: () => Buffer | null; parent: () => BrowserWindow | null }): PrintEngine {
   const docs = new Map<string, { body: Uint8Array | string; type: string }>()
-  const logo = readFile(opts.logoPath)
-  // Lue seulement à l'impression : ne pas laisser un échec sans gestionnaire d'ici là.
-  logo.catch(() => undefined)
   const isolated = session.fromPartition('impression')
   isolated.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
-  isolated.protocol.handle('tapakila-doc', async (request) => {
+  isolated.protocol.handle('tapakila-doc', (request) => {
     const { pathname } = new URL(request.url)
     if (pathname === '/logo.png') {
-      return new Response(new Uint8Array(await logo), { headers: { 'content-type': 'image/png' } })
+      const logo = opts.logo()
+      if (!logo) return new Response('', { status: 404 })
+      // Le logo peut changer d'une impression à l'autre.
+      return new Response(new Uint8Array(logo), { headers: { 'content-type': 'image/png', 'cache-control': 'no-store' } })
     }
     const doc = docs.get(pathname)
     if (!doc) return new Response('', { status: 404 })
@@ -71,7 +72,9 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
   }
 
   return {
-    logoUrl: `${ORIGIN}/logo.png`,
+    get logoUrl() {
+      return opts.logo() ? LOGO_URL : null
+    },
 
     toPdf: (html, { pages, footer }) =>
       withDocument({ body: html, type: 'text/html', extension: 'html' }, { javascript: false }, async (win) => {
@@ -90,7 +93,7 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
         })
         if (pages !== undefined && pageCount(pdf) !== pages) throw new AppError('PRINT_FAILED', 'nombre de pages inattendu')
         // Une image bloquée ne lève aucune erreur : mieux vaut refuser que d'imprimer des planches sans logo.
-        if (!/\/Subtype\s*\/Image\b/.test(latin1(pdf))) throw new AppError('PRINT_FAILED', 'logo absent')
+        if (html.includes(LOGO_URL) && !/\/Subtype\s*\/Image\b/.test(latin1(pdf))) throw new AppError('PRINT_FAILED', 'logo absent')
         return new Uint8Array(pdf)
       }),
 

@@ -1,7 +1,9 @@
 import { THEME_MODES, type UiSettings } from '../../shared/api'
 import type { DB } from '../db/database'
+import { AppError } from '../errors'
 
-const DEFAULTS: UiSettings = { mica: true, businessName: 'Dede Services', theme: 'system', ticketContact: '' }
+// Nom et devise vides : demandés au gérant après la création de son compte.
+const DEFAULTS: UiSettings = { mica: true, businessName: '', currency: '', theme: 'system', ticketContact: '' }
 
 /** Valeur enregistrée acceptable pour cette clé (même type que la valeur par défaut, thème connu). */
 function isValid(key: keyof UiSettings, value: unknown): boolean {
@@ -37,10 +39,18 @@ export class SettingsService {
       'insert into settings(key, value) values (?, ?) on conflict(key) do update set value = excluded.value'
     )
     this.db.transaction(() => {
+      if (patch.currency !== undefined) this.changeCurrency(this.get().currency, patch.currency)
       for (const [key, value] of Object.entries(patch)) {
         if (isKey(key) && value !== undefined) upsert.run(key, JSON.stringify(value))
       }
     })()
     return this.get()
+  }
+
+  /** Les routeurs qui avaient l'ancienne devise suivent ; les ventes déjà lues gardent la leur. */
+  private changeCurrency(old: string, next: string): void {
+    if (old === next) return
+    if (this.db.prepare('select 1 from cash_sessions where closed_at is null').get()) throw new AppError('CURRENCY_LOCKED')
+    this.db.prepare('update routers set currency = ? where currency = ?').run(next, old)
   }
 }

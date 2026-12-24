@@ -27,6 +27,8 @@ export interface FakeHotspotSeed {
   scripts?: Row[]
   /** Horloge du routeur ; sans elle, `/system/clock` répond l'heure du PC. */
   clock?: { date: string; time: string }
+  /** RouterOS 7 : dates `2026-12-24`, `!empty` quand rien n'est trouvé, et mode de l'appareil. */
+  v7?: { hotspot: 'yes' | 'no'; scheduler: 'yes' | 'no' }
 }
 
 export interface FakeHotspot {
@@ -63,6 +65,7 @@ const PPP: Record<keyof FakePpp, string> = {
 }
 const SCRIPTS = '/system/script'
 const CLOCK = '/system/clock'
+const DEVICE_MODE = '/system/device-mode/print'
 
 /** Requête de l'API : chaque `?champ=valeur` empile un résultat, `?#|` réunit les deux derniers ; tout doit être vrai. */
 function matches(row: Row, query: readonly string[]): boolean {
@@ -79,12 +82,14 @@ function matches(row: Row, query: readonly string[]): boolean {
   return stack.every(Boolean)
 }
 
-function pcClock(): { date: string; time: string } {
+function pcClock(v7: boolean): { date: string; time: string } {
   const now = new Date()
   const two = (n: number): string => String(n).padStart(2, '0')
   const month = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'][now.getMonth()]
   return {
-    date: `${month}/${two(now.getDate())}/${now.getFullYear()}`,
+    date: v7
+      ? `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`
+      : `${month}/${two(now.getDate())}/${now.getFullYear()}`,
     time: `${two(now.getHours())}:${two(now.getMinutes())}:${two(now.getSeconds())}`
   }
 }
@@ -107,9 +112,11 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     [SCRIPTS]: (seed.scripts ?? []).map(withId)
   }
   const state = { clock: seed.clock }
+  const { v7 } = seed
 
   function apply(command: string, params: Record<string, string>, query: string[]): Row[] {
-    if (command === `${CLOCK}/print`) return [{ ...(state.clock ?? pcClock()) }]
+    if (command === `${CLOCK}/print`) return [{ ...(state.clock ?? pcClock(v7 !== undefined)) }]
+    if (command === DEVICE_MODE && v7) return [{ mode: v7.hotspot === 'yes' ? 'advanced' : 'home', ...v7 }]
     const cut = command.lastIndexOf('/')
     const table = tables[command.slice(0, cut)]
     const action = command.slice(cut + 1)
@@ -129,7 +136,9 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
       throw new AppError('ROUTER_TRAP', 'input does not match any value of profile')
     }
     if (action === 'add') {
-      table.push(withId(values))
+      // Comme un vrai routeur : acceptée, mais désactivée.
+      const inactive = table === tables[SCHEDULERS] && v7?.scheduler === 'no'
+      table.push(withId(inactive ? { ...values, disabled: 'true' } : values))
       return []
     }
     const index = table.findIndex((row) => row['.id'] === id)
@@ -152,6 +161,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     }
     try {
       const rows = apply(command, params, rest.filter((w) => w.startsWith('?')))
+      if (rows.length === 0 && v7 && command.endsWith('/print')) return [['!empty'], ['!done']]
       return [...rows.map((row) => ['!re', ...Object.entries(row).map(([k, v]) => `=${k}=${v}`)]), ['!done']]
     } catch (err) {
       return [['!trap', `=message=${err instanceof AppError ? (err.detail ?? '') : String(err)}`], ['!done']]
@@ -190,7 +200,8 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
         ['print', 'add', 'set', 'unset', 'remove', 'reset-counters'].map((a) => [`${path}/${a}`, handler])
       ),
       [`${LEASES}/make-static`, handler],
-      [`${CLOCK}/print`, handler]
+      [`${CLOCK}/print`, handler],
+      [DEVICE_MODE, handler]
     ])
   }
 }

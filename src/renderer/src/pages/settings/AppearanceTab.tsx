@@ -7,13 +7,11 @@ import {
   ToastTitle,
   useToastController
 } from '@fluentui/react-components'
-import { Building24Regular, DarkTheme24Regular, WindowBrush24Regular } from '@fluentui/react-icons'
+import { DarkTheme24Regular, WindowBrush24Regular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 import { THEME_MODES, type AppInfo, type ThemeMode, type UiSettings } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
-import { SettingsPatchSchema } from '../../../../shared/schemas'
 import { api } from '../../api'
-import { SavedInput } from '../../components/SavedInput'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
 import { updateSettings, useUiSettings } from '../../hooks/useUiSettings'
 import { TOASTER_ID } from '../../toaster'
@@ -94,21 +92,6 @@ export function AppearanceTab() {
             checked={settings.mica && info.micaSupported}
             disabled={!info.micaSupported}
             onChange={(_e, data) => void save({ mica: data.checked })}
-          />
-        }
-      />
-      <SettingsCard
-        icon={<Building24Regular />}
-        title={t('settings.appearance.businessName')}
-        description={t('settings.appearance.businessNameHint')}
-        control={
-          <SavedInput
-            label={t('settings.appearance.businessName')}
-            value={settings.businessName}
-            maxLength={60}
-            parse={(text) => SettingsPatchSchema.safeParse({ businessName: text }).data?.businessName ?? null}
-            invalid={t('settings.appearance.businessNameInvalid')}
-            onSave={(businessName) => save({ businessName })}
           />
         }
       />

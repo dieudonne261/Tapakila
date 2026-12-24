@@ -33,6 +33,7 @@ import {
   type RouterField,
   type RouterFormValues
 } from '../../routers/router-form'
+import { useUiSettings } from '../../hooks/useUiSettings'
 import { TOASTER_ID } from '../../toaster'
 
 const useStyles = makeStyles({
@@ -58,14 +59,17 @@ const useStyles = makeStyles({
   checkbox: { alignSelf: 'end' }
 })
 
-type Notice = { intent: 'success' | 'error'; text: string }
+type Notice = { intent: 'success' | 'warning' | 'error'; text: string }
 
 /** Ajout (`router` nul) ou modification d'un routeur. Monté seulement quand il est ouvert. */
 export function RouterDialog(props: { router: RouterView | null; onClose: () => void; onSaved: () => void }) {
   const styles = useStyles()
   const { dispatchToast } = useToastController(TOASTER_ID)
+  const settings = useUiSettings()
   const id = props.router?.id ?? null
-  const [values, setValues] = useState<RouterFormValues>(() => (props.router ? formFromView(props.router) : emptyForm()))
+  const [values, setValues] = useState<RouterFormValues>(() => 
+    props.router ? formFromView(props.router) : emptyForm(settings?.currency ?? '')
+  )
   const [touched, setTouched] = useState<ReadonlySet<RouterField>>(new Set())
   const [submitted, setSubmitted] = useState(false)
   const [nameTaken, setNameTaken] = useState(false)
@@ -101,10 +105,12 @@ export function RouterDialog(props: { router: RouterView | null; onClose: () => 
     setNotice(null)
     const res = await api.routers.test(input)
     setTesting(false)
+    if (!res.ok) return setNotice({ intent: 'error', text: errorMessage(res.code, res.detail) })
+    const { unlock, ...router } = res.value
     setNotice(
-      res.ok
-        ? { intent: 'success', text: t('routers.dialog.testOk', { ...res.value }) }
-        : { intent: 'error', text: errorMessage(res.code, res.detail) }
+      unlock === null
+        ? { intent: 'success', text: t('routers.dialog.testOk', router) }
+        : { intent: 'warning', text: errorMessage('ROUTER_DEVICE_MODE', unlock) }
     )
   }
 
@@ -202,7 +208,7 @@ export function RouterDialog(props: { router: RouterView | null; onClose: () => 
               <Input {...text('currency', 8)} />
             </Field>
             {notice ? (
-              <MessageBar className={styles.message} intent={notice.intent}>
+              <MessageBar className={styles.message} intent={notice.intent} layout="multiline">
                 <MessageBarBody>{notice.text}</MessageBarBody>
               </MessageBar>
             ) : null}

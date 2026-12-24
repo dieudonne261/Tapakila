@@ -31,28 +31,36 @@ test('échéance en mots', () => {
 
 test('encaisser : montant proposé, date montrée, départ d’aujourd’hui si suspendu', () => {
   const late = sub('x', 'late', '2026-12-10')
-  expect(checkPay(late, { months: '2', amount: null }, TODAY)).toMatchObject({
+  expect(checkPay(late, { months: '2', amount: null }, TODAY, 'Ar')).toMatchObject({
     amount: '100 000', dueOn: '2027-02-10', restart: false, input: { subscriberId: 1, months: 2, amount: 100_000, dueOn: '2027-02-10' }
   })
-  expect(checkPay(late, { months: '1', amount: '40 000' }, TODAY).input).toMatchObject({ amount: 40_000 })
-  expect(checkPay(sub('x', 'suspended', '2026-12-10'), { months: '1', amount: null }, TODAY)).toMatchObject({ dueOn: '2027-01-24', restart: true })
-  for (const months of ['0', '13', '', '1,5']) expect(checkPay(late, { months, amount: null }, TODAY)).toMatchObject({ input: null, dueOn: null })
-  expect(checkPay(late, { months: '1', amount: 'x' }, TODAY)).toMatchObject({ input: null, errors: { amount: expect.any(String) } })
+  expect(checkPay(late, { months: '1', amount: '40 000' }, TODAY, 'Ar').input).toMatchObject({ amount: 40_000 })
+  expect(checkPay(sub('x', 'suspended', '2026-12-10'), { months: '1', amount: null }, TODAY, 'Ar')).toMatchObject({ dueOn: '2027-01-24', restart: true })
+  for (const months of ['0', '13', '', '1,5']) expect(checkPay(late, { months, amount: null }, TODAY, 'Ar')).toMatchObject({ input: null, dueOn: null })
+  expect(checkPay(late, { months: '1', amount: 'x' }, TODAY, 'Ar')).toMatchObject({ input: null, errors: { amount: expect.any(String) } })
+})
+
+test('abonnement en euros : centimes proposés et acceptés', () => {
+  const client = sub('x', 'late', '2026-12-10')
+  client.tracking!.monthly = 19.9
+  expect(checkPay(client, { months: '3', amount: null }, TODAY, '€')).toMatchObject({ amount: '59,70', input: { amount: 59.7 } })
+  expect(checkPay(client, { months: '1', amount: '19,90' }, TODAY, 'Ar').input).toBeNull()
+  expect(subscriberForm(client, TODAY).monthly).toBe('19,90')
 })
 
 test('formulaire abonné : première échéance dans un mois, mot de passe vide = inchangé', () => {
   const blank = subscriberForm(null, TODAY)
   expect(blank).toMatchObject({ tracked: true, dueOn: '2027-01-24' })
-  expect(Object.keys(checkSubscriber(blank, 'new').errors).sort()).toEqual(['monthly', 'name', 'password', 'profile'])
+  expect(Object.keys(checkSubscriber(blank, 'new', 'Ar').errors).sort()).toEqual(['monthly', 'name', 'password', 'profile'])
   const filled = { ...blank, name: 'soa', password: 'Azerty12', profile: '5M', monthly: '50 000' }
-  expect(checkSubscriber(filled, 'new').values).toMatchObject({
+  expect(checkSubscriber(filled, 'new', 'Ar').values).toMatchObject({
     name: 'soa', password: 'Azerty12', address: '', tracking: { phone: '', monthly: 50_000, dueOn: '2027-01-24' }
   })
-  expect(checkSubscriber({ ...filled, tracked: false, monthly: '' }, 'new').values).toMatchObject({ tracking: null })
-  expect(checkSubscriber({ ...filled, address: '10.0.0' }, 'new').errors).toHaveProperty('address')
+  expect(checkSubscriber({ ...filled, tracked: false, monthly: '' }, 'new', 'Ar').values).toMatchObject({ tracking: null })
+  expect(checkSubscriber({ ...filled, address: '10.0.0' }, 'new', 'Ar').errors).toHaveProperty('address')
   // Un compte fait dans Winbox peut porter un nom que Tapakila refuserait à la création.
   const old = subscriberForm(sub('Rakoto Jean', 'late', '2026-12-10'), TODAY)
-  expect(checkSubscriber(old, 'edit').values).toMatchObject({ password: null, tracking: { phone: '034 12', dueOn: '2026-12-10' } })
+  expect(checkSubscriber(old, 'edit', 'Ar').values).toMatchObject({ password: null, tracking: { phone: '034 12', dueOn: '2026-12-10' } })
   expect(subscriberForm(sub('x', 'untracked'), TODAY).tracked).toBe(false)
 })
 

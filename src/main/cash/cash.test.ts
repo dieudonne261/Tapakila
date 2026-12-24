@@ -13,8 +13,9 @@ let routers: RouterRepository
 let sales: SalesRepository
 let cash: CashService
 let now: Date
+let currency: string
 let refresh: ReturnType<typeof vi.fn<() => Promise<void>>>
-let engine: { [K in 'toPdf' | 'print' | 'save']: ReturnType<typeof vi.fn<PrintEngine[K]>> } & { logoUrl: string }
+let engine: { [K in 'toPdf' | 'print' | 'save']: ReturnType<typeof vi.fn<PrintEngine[K]>> } & { logoUrl: string | null }
 
 const at = (time: string, day = 24) => {
   const [h = 0, m = 0, s = 0] = time.split(':').map(Number)
@@ -43,6 +44,7 @@ const close = (counted: number, patch: { unused?: number; comment?: string } = {
 beforeEach(() => {
   db = migratedDb()
   now = at('07:42')
+  currency = 'Ar'
   routers = new RouterRepository(db)
   sales = new SalesRepository(db)
   addRouter('Cyber 1')
@@ -56,7 +58,7 @@ beforeEach(() => {
   cash = new CashService({
     repo: new CashRepository(db),
     sync: { refresh },
-    settings: { get: () => ({ businessName: 'Dede <Services>' }) },
+    settings: { get: () => ({ businessName: 'Dede <Services>', currency }) },
     engine,
     audit: new AuditService(db),
     now: () => now
@@ -154,7 +156,7 @@ test('vente arrivée pendant la saisie : clôture refusée', () => {
   expect(cash.state().session).not.toBeNull()
 })
 
-test('seuls les routeurs cochés, seulement en ariary', () => {
+test('seuls les routeurs cochés, seulement dans la devise de la caisse', () => {
   const zone = addRouter('Zone 2')
   const euro = addRouter('Euro', '€')
   cash.open({ float: 0 })
@@ -171,6 +173,33 @@ test('seuls les routeurs cochés, seulement en ariary', () => {
   cash.setRouters({ ids: [1, zone] })
   cash.open({ float: 0 })
   expect(expected()).toBe(0)
+})
+
+test('devise changée entre deux caisses : chacune garde la sienne, rien ne passe de l’une à l’autre', () => {
+  const euro = addRouter('Euro', '€')
+  cash.open({ float: 1000 })
+  now = at('10:00')
+  sell('a', '2026-12-24T09:00:00', 1500)
+  sell('b', '2026-12-24T09:00:00', 2.5, euro, '€')
+  close(3900, { unused: 1500, comment: 'manque' })
+  currency = '€'
+  now = at('11:00')
+  expect(cash.state()).toMatchObject({ currency: '€', session: null, previous: { currency: 'Ar' } })
+  cash.open({ float: 10 })
+  sell('c', '2026-12-24T10:30:00', 0.1, euro, '€')
+  sell('d', '2026-12-24T10:40:00', 0.2, euro, '€')
+  sell('e', '2026-12-24T10:45:00', 1500)
+  // Les 1 500 Ar de tickets payés d'avance ne deviennent pas 1 500 €.
+  expect(cash.state().session).toMatchObject({ currency: '€', carried: 0, sales: { count: 2, amount: 0.3 }, expected: 10.3 })
+  expect([cash.accepts(1), cash.accepts(euro)]).toEqual([false, true])
+  // Réglage changé sous une caisse ouverte : elle garde sa devise.
+  currency = 'Ar'
+  expect(cash.state().currency).toBe('€')
+  close(10.8, { comment: 'pièce trouvée' })
+  expect(cash.history({ day: '2026-12-24' }).totals).toEqual([
+    { currency: '€', missing: 0, extra: 0.5 }, { currency: 'Ar', missing: -100, extra: 0 }
+  ])
+  expect(new AuditService(db).recent(1)[0]!.detail).toContain('10,80 €')
 })
 
 test('routeur supprimé puis rajouté dans la journée : ses ventes restent', () => {
@@ -213,7 +242,7 @@ test('historique du mois : manques et surplus séparés, heure du PC', () => {
   close(1000)
   const december = cash.history({ day: '2026-12-10' })
   expect(december.closings.map((c) => c.gap)).toEqual([300, -100])
-  expect(december).toMatchObject({ missing: -100, extra: 300 })
+  expect(december.totals).toEqual([{ currency: 'Ar', missing: -100, extra: 300 }])
   expect(cash.history({ day: '2027-01-15' }).closings).toHaveLength(1)
 })
 
@@ -234,6 +263,10 @@ test('impression : clôture avec ses mouvements, mois, textes protégés', async
   await cash.print({ target: { id }, output: 'pdf' })
   expect(engine.save.mock.calls.map((c) => c[1])).toEqual(['Caisse, décembre 2026.pdf', 'Clôture de caisse, 24-12-2026 19 h 05.pdf'])
   await expect(cash.print({ target: { id: 99 }, output: 'pdf' })).rejects.toThrow(code('NOT_FOUND'))
+  expect(html).toContain('<img src="tapakila-doc:')
+  engine.logoUrl = null
+  await cash.print({ target: { id }, output: 'printer' })
+  expect(engine.toPdf.mock.calls.at(-1)![0]).not.toContain('<img')
 })
 
 test('relecture des routeurs : ne bloque jamais la clôture plus de 8 secondes', async () => {

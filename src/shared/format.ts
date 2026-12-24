@@ -1,5 +1,6 @@
 // Prix, durées et quantités de données en toutes lettres, communs à l'écran et aux tickets imprimés.
-import { CASH_CURRENCY, type CashClosing, type CashFigures } from './api'
+import type { CashClosing, CashFigures } from './api'
+import { numberText } from './currency'
 import { durationSeconds } from './duration'
 import { t } from './i18n'
 import type { PeriodKind } from './periods'
@@ -30,7 +31,7 @@ export function longDuration(text: string): string {
 }
 
 export function priceText(price: number | null, currency: string): string {
-  return price === null ? t('profiles.none') : `${price.toLocaleString('fr-FR')} ${currency}`
+  return price === null ? t('profiles.none') : `${numberText(price)} ${currency}`
 }
 
 /** « 24 décembre 2026 », « semaine du 21 décembre 2026 », « décembre 2026 » ; `from` : début de la période. */
@@ -64,16 +65,16 @@ export function gapText(gap: number, currency: string): string {
 
 /** Calcul de l'attendu, ligne par ligne ; les lignes nulles facultatives sont omises. */
 export function cashLines(figures: CashFigures | CashClosing): { key: string; label: string; amount: string }[] {
-  const signed = (amount: number, sign: '+' | '−'): string => `${sign} ${priceText(amount, CASH_CURRENCY)}`
-  const { sales, late, entries, exits, carried } = figures
+  const { currency, sales, late, entries, exits, carried } = figures
+  const signed = (amount: number, sign: '+' | '−'): string => `${sign} ${priceText(amount, currency)}`
   const unused = 'unused' in figures ? figures.unused : 0
   return [
-    { key: 'float', label: t('cash.float'), amount: priceText(figures.float, CASH_CURRENCY), shown: true },
+    { key: 'float', label: t('cash.float'), amount: priceText(figures.float, currency), shown: true },
     {
       key: 'sales',
       label:
         t('cash.salesLine', { n: sales.count }) +
-        (late.count === 0 ? '' : t('cash.lateLine', { n: late.count, amount: priceText(late.amount, CASH_CURRENCY) })),
+        (late.count === 0 ? '' : t('cash.lateLine', { n: late.count, amount: priceText(late.amount, currency) })),
       amount: signed(sales.amount, '+'),
       shown: true
     },

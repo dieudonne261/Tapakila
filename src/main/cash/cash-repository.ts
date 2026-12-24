@@ -1,9 +1,10 @@
-import { CASH_CURRENCY, type CashClosing, type CashFigures, type CashMovement, type CashMoveKind, type CashRouter } from '../../shared/api'
+import type { CashClosing, CashFigures, CashMovement, CashMoveKind, CashRouter } from '../../shared/api'
 import { localIso } from '../../shared/periods'
 import type { DB } from '../db/database'
 
 interface OpenRow {
   id: number
+  currency: string
   openedAt: string
   float: number
   carried: number
@@ -24,7 +25,7 @@ interface ClosedRow extends Omit<OpenRow, 'afterSaleId'> {
   comment: string
 }
 
-const CLOSED = `select id, opened_at as openedAt, opening_float as float, carried, closed_at as closedAt,
+const CLOSED = `select id, currency, opened_at as openedAt, opening_float as float, carried, closed_at as closedAt,
   sales_count as salesCount, sales_amount as salesAmount, late_count as lateCount, late_amount as lateAmount,
   entries, exits, unused, expected, counted, comment
   from cash_sessions where closed_at is not null`
@@ -54,13 +55,13 @@ export class CashRepository {
   current(): CashFigures | undefined {
     const row = this.db
       .prepare(
-        `select id, opened_at as openedAt, opening_float as float, carried, after_sale_id as afterSaleId
+        `select id, currency, opened_at as openedAt, opening_float as float, carried, after_sale_id as afterSaleId
          from cash_sessions where closed_at is null`
       )
       .get() as OpenRow | undefined
     if (!row) return undefined
     const { afterSaleId, ...session } = row
-    const { sales, late } = this.sales(afterSaleId)
+    const { sales, late } = this.sales(afterSaleId, row.currency)
     const { entries, exits } = this.db
       .prepare(
         `select coalesce(sum(case kind when 'in' then amount end), 0) as entries,
@@ -72,17 +73,20 @@ export class CashRepository {
     return { ...session, sales, late, entries, exits, expected }
   }
 
-  /** La première caisse part des ventes déjà lues ; les suivantes, de la clôture précédente. */
-  open(openedAt: string, float: number): void {
+  /**
+   * La première caisse part des ventes déjà lues ; les suivantes, de la clôture précédente. Les tickets payés d'avance
+   * dans une autre devise ne sont pas repris.
+   */
+  open(openedAt: string, float: number, currency: string): void {
     this.db
       .prepare(
-        `insert into cash_sessions(opened_at, opening_float, carried, after_sale_id) values (
-           @openedAt, @float,
-           coalesce((select unused from cash_sessions order by id desc limit 1), 0),
+        `insert into cash_sessions(currency, opened_at, opening_float, carried, after_sale_id) values (
+           @currency, @openedAt, @float,
+           coalesce((select iif(currency = @currency, unused, 0) from cash_sessions order by id desc limit 1), 0),
            coalesce((select last_sale_id from cash_sessions order by id desc limit 1), (select max(id) from sales), 0)
          )`
       )
-      .run({ openedAt, float })
+      .run({ openedAt, float, currency })
   }
 
   close(closing: CashClosing): void {
@@ -150,7 +154,7 @@ export class CashRepository {
   }
 
   /** Ventes lues depuis la clôture précédente, sauf celles d'avant la première ouverture ou d'avant l'ajout du routeur. */
-  private sales(afterSaleId: number): Pick<CashFigures, 'sales' | 'late'> {
+  private sales(afterSaleId: number, currency: string): Pick<CashFigures, 'sales' | 'late'> {
     const { first, previous } = this.db
       .prepare('select min(opened_at) as first, max(closed_at) as previous from cash_sessions')
       .get() as { first: string; previous: string | null }
@@ -169,7 +173,7 @@ export class CashRepository {
       )
       .get({
         afterSaleId,
-        currency: CASH_CURRENCY,
+        currency,
         first: localIso(new Date(first)),
         previous: previous === null ? '' : localIso(new Date(previous))
       }) as { count: number; amount: number; lateCount: number; lateAmount: number }

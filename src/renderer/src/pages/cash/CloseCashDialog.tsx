@@ -19,7 +19,7 @@ import {
   tokens
 } from '@fluentui/react-components'
 import { useEffect, useState } from 'react'
-import { CASH_CURRENCY, type CashClosing, type CashSession } from '../../../../shared/api'
+import type { CashClosing, CashSession } from '../../../../shared/api'
 import { gapText, priceText } from '../../../../shared/format'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
@@ -54,12 +54,13 @@ export function CloseCashDialog(props: {
 }) {
   const styles = useStyles()
   const { session, onReload } = props
+  const { currency } = session
   const [form, setForm] = useState<CloseForm>({ counted: '', unused: '', comment: '' })
   const [reading, setReading] = useState(true)
   const [checked, setChecked] = useState(false)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
-  const { total, gap, errors, input } = checkClose(form, session.expected)
+  const { total, gap, errors, input } = checkClose(form, session)
   const set = (patch: Partial<CloseForm>): void => {
     setForm((f) => ({ ...f, ...patch }))
     setFailure(null)
@@ -102,27 +103,27 @@ export function CloseCashDialog(props: {
                 <MessageBarBody>{t('cash.offline', { list: props.offline.join(', ') })}</MessageBarBody>
               </MessageBar>
             ) : null}
-            <Field label={t('cash.close.counted')} required validationMessage={checked ? errors.counted : undefined}>
+            <Field label={t('cash.close.counted', { currency })} required validationMessage={checked ? errors.counted : undefined}>
               <Input
                 autoFocus
-                inputMode="numeric"
+                inputMode="decimal"
                 value={form.counted}
                 maxLength={20}
                 onChange={(_e, d) => set({ counted: d.value })}
               />
             </Field>
             <Field
-              label={t('cash.close.unused')}
+              label={t('cash.close.unused', { currency })}
               validationMessage={errors.unused}
               hint={
                 t('cash.close.unusedHint') +
                 (session.carried > 0
-                  ? ` ${t('cash.close.unusedBefore', { amount: priceText(session.carried, CASH_CURRENCY) })}`
+                  ? ` ${t('cash.close.unusedBefore', { amount: priceText(session.carried, currency) })}`
                   : '')
               }
             >
               <Input
-                inputMode="numeric"
+                inputMode="decimal"
                 value={form.unused}
                 maxLength={20}
                 onChange={(_e, d) => set({ unused: d.value })}
@@ -131,7 +132,7 @@ export function CloseCashDialog(props: {
             <div className={styles.sums} aria-live="polite">
               <Body1>{t('cash.expected')}</Body1>
               <Body1 className={styles.amount}>
-                {priceText(total, CASH_CURRENCY)}
+                {priceText(total, currency)}
               </Body1>
               <Body1Strong>{t('cash.gap')}</Body1Strong>
               <Body1Strong
@@ -140,7 +141,7 @@ export function CloseCashDialog(props: {
                   gap === null ? undefined : gap < 0 ? styles.missing : gap > 0 ? styles.extra : styles.even
                 )}
               >
-                {gap === null ? '—' : gapText(gap, CASH_CURRENCY)}
+                {gap === null ? '—' : gapText(gap, currency)}
               </Body1Strong>
             </div>
             <Field

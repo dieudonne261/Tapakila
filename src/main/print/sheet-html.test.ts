@@ -47,6 +47,17 @@ test('la page n’autorise que le logo et son style', () => {
   expect(renderSheets(data())).toContain("default-src 'none'; img-src tapakila-doc:; style-src 'unsafe-inline'")
 })
 
+test('commerce sans logo : aucune image, et plus de place pour le nom', () => {
+  const long = 'Cyber Soa Tamatave'
+  const size = (html: string): number => Number(/class="name" style="font-size:([\d.]+)pt/.exec(html)![1])
+  for (const model of ['normal', 'small'] as const) {
+    const html = renderSheets(data({ model, logoUrl: null, businessName: long }))
+    expect(html).not.toContain('<img')
+    expect(html).toContain("default-src 'none'; style-src 'unsafe-inline'")
+    expect(size(html)).toBeGreaterThan(size(renderSheets(data({ model, businessName: long }))))
+  }
+})
+
 test('informations manquantes selon le modèle', () => {
   const info = { contact: '', wifiName: ' ', loginAddress: 'dede.wifi' }
   expect(missingInfo('normal', info)).toEqual(['contact', 'wifiName'])
