@@ -165,7 +165,8 @@ function start(): void {
     void Promise.allSettled([tickets.stop(), salesSync.stop(), routers.stopAll()]).then((results) => {
       for (const r of results) if (r.status === 'rejected') logger.error('Arrêt du logiciel', r.reason)
       db.close()
-      app.quit()
+      // Tour suivant : pendant l'annonce de la fermeture, Electron ignore app.quit() et le processus resterait ouvert.
+      setImmediate(() => app.quit())
     })
   })
 
