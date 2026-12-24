@@ -15,6 +15,7 @@ export type AuditAction =
   | 'ticket.enable'
   | 'ticket.reset'
   | 'host.remove'
+  | 'sale.cancel'
   | 'auth.setup'
   | 'auth.password-changed'
   | 'auth.lockout'

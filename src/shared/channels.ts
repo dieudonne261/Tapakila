@@ -37,6 +37,10 @@ export const INVOKE = {
   activeRemoveHost: 'active:remove-host',
   monitorClients: 'monitor:clients',
   monitorTraffic: 'monitor:traffic',
+  salesReport: 'sales:report',
+  salesCancel: 'sales:cancel',
+  salesSilent: 'sales:silent-profiles',
+  salesExport: 'sales:export',
   printPrepare: 'print:prepare',
   printPrint: 'print:print',
   printSave: 'print:save'
@@ -51,5 +55,6 @@ export const SEND = {
 export const EVENTS = {
   routerStatus: 'routers:status',
   authLocked: 'auth:locked',
-  ticketProgress: 'tickets:progress'
+  ticketProgress: 'tickets:progress',
+  salesChanged: 'sales:changed'
 } as const

@@ -1,7 +1,8 @@
 // Schémas zod partagés : le processus principal valide chaque appel, l'interface s'en sert pour ses formulaires.
 import { z } from 'zod'
-import { EXPIRE_MODES, TICKET_ACTIONS } from './api'
+import { EXPIRE_MODES, EXPORT_FORMATS, TICKET_ACTIONS } from './api'
 import { durationSeconds } from './duration'
+import { isDay, PERIOD_KINDS } from './periods'
 import { SHEET_MODELS } from './print'
 import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
 
@@ -163,3 +164,12 @@ export const HostRemoveSchema = z.strictObject({
   id: rosId,
   mac: z.string().regex(/^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/)
 })
+
+export const SalesQuerySchema = z.strictObject({
+  kind: z.enum(PERIOD_KINDS),
+  day: z.string().refine(isDay),
+  routerId: id.nullable(),
+  currency: z.string().max(8).nullable()
+})
+export const SaleCancelSchema = z.strictObject({ id, reason: z.string().trim().min(3).max(100) })
+export const SalesExportSchema = z.strictObject({ query: SalesQuerySchema, format: z.enum(EXPORT_FORMATS) })

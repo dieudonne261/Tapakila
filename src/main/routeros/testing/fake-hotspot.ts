@@ -11,6 +11,8 @@ export interface FakeHotspotSeed {
   active?: Row[]
   cookies?: Row[]
   hosts?: Row[]
+  /** Ventes et autres scripts : `{ name, source, comment }`. */
+  scripts?: Row[]
   /** Horloge du routeur ; sans elle, `/system/clock` répond l'heure du PC. */
   clock?: { date: string; time: string }
 }
@@ -22,6 +24,7 @@ export interface FakeHotspot {
   active: Row[]
   cookies: Row[]
   hosts: Row[]
+  scripts: Row[]
   clock: { date: string; time: string } | undefined
   run(command: string, params?: Params, opts?: RunOptions): Promise<Row[]>
   /** À passer à `startFakeRouter`. */
@@ -34,6 +37,7 @@ const SCHEDULERS = '/system/scheduler'
 const ACTIVE = '/ip/hotspot/active'
 const COOKIES = '/ip/hotspot/cookie'
 const HOSTS = '/ip/hotspot/host'
+const SCRIPTS = '/system/script'
 const CLOCK = '/system/clock'
 
 /** Requête de l'API : chaque `?champ=valeur` empile un résultat, `?#|` réunit les deux derniers ; tout doit être vrai. */
@@ -70,7 +74,8 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     [SCHEDULERS]: (seed.schedulers ?? []).map(withId),
     [ACTIVE]: (seed.active ?? []).map(withId),
     [COOKIES]: (seed.cookies ?? []).map(withId),
-    [HOSTS]: (seed.hosts ?? []).map(withId)
+    [HOSTS]: (seed.hosts ?? []).map(withId),
+    [SCRIPTS]: (seed.scripts ?? []).map(withId)
   }
   const state = { clock: seed.clock }
 
@@ -128,6 +133,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     active: tables[ACTIVE]!,
     cookies: tables[COOKIES]!,
     hosts: tables[HOSTS]!,
+    scripts: tables[SCRIPTS]!,
     get clock() {
       return state.clock
     },

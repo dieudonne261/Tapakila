@@ -5,6 +5,7 @@ import type { AuditAction, AuditService } from '../audit/audit-service'
 import { AppError } from '../errors'
 import type { Params, Row, RunOptions } from '../routeros/client'
 import { routerError } from '../routeros/errors'
+import { anyOf } from '../routeros/query'
 
 const USERS = '/ip/hotspot/user'
 const ACTIVE = '/ip/hotspot/active'
@@ -42,11 +43,6 @@ const AUDIT: Record<TicketAction, AuditAction> = {
 }
 
 const isTrue = (value: string | undefined): boolean => value === 'true' || value === 'yes'
-
-/** Requête RouterOS « l'un ou l'autre ». */
-function anyOf(words: readonly string[]): string[] {
-  return words.flatMap((word, i) => (i === 0 ? [word] : [word, '?#|']))
-}
 
 function secondsUntil(at: number | null, clock: number | null): number | null {
   return at === null || clock === null ? null : Math.max(0, Math.round((at - clock) / 1000))

@@ -6,7 +6,7 @@ import { MIGRATIONS } from './migrations'
 
 test('migrate crée les tables et passe en version 1', () => {
   const db = openDatabase(join(tempDir(), 't.db'))
-  expect(migrate(db, MIGRATIONS)).toBe(3)
+  expect(migrate(db, MIGRATIONS)).toBe(4)
   const names = db.prepare("select name from sqlite_master where type='table'").pluck().all()
   expect(names).toEqual(expect.arrayContaining(['users', 'routers', 'settings', 'audit_log']))
   expect(db.pragma('journal_mode', { simple: true })).toBe('wal')
@@ -16,8 +16,8 @@ test('migrate crée les tables et passe en version 1', () => {
 
 test('migrate est idempotent', () => {
   const db = openDatabase(join(tempDir(), 't.db'))
-  expect(migrate(db, MIGRATIONS)).toBe(3)
-  expect(migrate(db, MIGRATIONS)).toBe(3)
+  expect(migrate(db, MIGRATIONS)).toBe(4)
+  expect(migrate(db, MIGRATIONS)).toBe(4)
 })
 
 test('une migration en échec est annulée entièrement', () => {

@@ -73,12 +73,19 @@ const api: MikroApi = {
     clients: invoke(INVOKE.monitorClients),
     traffic: invoke(INVOKE.monitorTraffic)
   },
+  sales: {
+    report: invoke(INVOKE.salesReport),
+    cancel: invoke(INVOKE.salesCancel),
+    silentProfiles: invoke(INVOKE.salesSilent),
+    export: invoke(INVOKE.salesExport)
+  },
   print: {
     prepare: invoke(INVOKE.printPrepare),
     print: invoke(INVOKE.printPrint),
     save: invoke(INVOKE.printSave)
   },
   on: {
+    salesChanged: subscribe(EVENTS.salesChanged),
     ticketProgress: subscribe(EVENTS.ticketProgress),
     routerStatus: subscribe(EVENTS.routerStatus),
     authLocked: subscribe(EVENTS.authLocked)

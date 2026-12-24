@@ -1,4 +1,5 @@
 // Types échangés entre le processus principal et l'interface.
+import type { Period, PeriodKind } from './periods'
 import type { SheetModel } from './print'
 import type { ErrorCode, Result } from './result'
 import type { CodeKind } from './ticket-codes'
@@ -282,6 +283,66 @@ export interface TrafficSample {
   interfaces: InterfaceCounters[]
 }
 
+// Ventes et rapports (lot 4)
+
+export interface SalesQuery {
+  kind: PeriodKind
+  /** Un jour de la période, `AAAA-MM-JJ`. */
+  day: string
+  /** `null` : tous les routeurs. */
+  routerId: number | null
+  /** `null` : la devise la plus fréquente de la période. */
+  currency: string | null
+}
+
+export interface SaleTotal {
+  name: string
+  count: number
+  amount: number
+}
+
+export interface SaleView {
+  id: number
+  /** Heure du routeur, sans fuseau. */
+  soldAt: string
+  code: string
+  profile: string
+  router: string
+  price: number
+  currency: string
+  /** Horloge du routeur perdue : date reprise de la vente voisine. */
+  clockLost: boolean
+  /** Motif d'annulation ; la vente n'est plus comptée. */
+  cancelReason: string | null
+}
+
+export interface SalesReport {
+  period: Period
+  currency: string
+  currencies: string[]
+  total: { count: number; amount: number }
+  previous: { count: number; amount: number }
+  /** Heures d'un jour, ou jours d'une semaine ou d'un mois. */
+  buckets: SaleTotal[]
+  byProfile: SaleTotal[]
+  byRouter: SaleTotal[]
+  /** Les plus récentes d'abord, annulées comprises. */
+  sales: SaleView[]
+  salesTotal: number
+  /** Lecture la plus ancienne parmi les routeurs concernés. */
+  lastReadAt: string | null
+}
+
+/** Profil payant dont les ventes ne sont pas enregistrées par le routeur. */
+export interface SilentProfile {
+  routerId: number
+  router: string
+  profile: string
+}
+
+export type ExportFormat = 'xlsx' | 'pdf'
+export const EXPORT_FORMATS: readonly ExportFormat[] = ['xlsx', 'pdf']
+
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
 export interface MikroApi {
   app: {
@@ -336,6 +397,13 @@ export interface MikroApi {
     clients(input: { routerId: number }): Promise<Result<number>>
     traffic(input: { routerId: number }): Promise<Result<TrafficSample>>
   }
+  sales: {
+    report(input: SalesQuery): Promise<Result<SalesReport>>
+    cancel(input: { id: number; reason: string }): Promise<Result<void>>
+    silentProfiles(): Promise<Result<SilentProfile[]>>
+    /** `false` : enregistrement annulé. */
+    export(input: { query: SalesQuery; format: ExportFormat }): Promise<Result<boolean>>
+  }
   print: {
     prepare(input: { id: number; model: SheetModel }): Promise<Result<PrintPreview>>
     /** `false` : annulée dans la fenêtre de Windows. */
@@ -343,6 +411,7 @@ export interface MikroApi {
     save(input: { id: number }): Promise<Result<boolean>>
   }
   on: {
+    salesChanged(cb: () => void): () => void
     ticketProgress(cb: (batch: BatchView) => void): () => void
     routerStatus(cb: (status: RouterStatus) => void): () => void
     authLocked(cb: (state: AuthState) => void): () => void
