@@ -50,10 +50,10 @@ const reply = (rows: Record<string, string>[]) => [
   ['!done']
 ]
 const started = Date.now()
-/** Octets passés depuis le lancement, autour de `mbits` Mbit/s, avec des vagues. */
+/** Octets passés depuis le lancement, autour de `mbits` Mbit/s, avec des vagues ; ne recule jamais. */
 function bytes(mbits: number, offset: number): string {
   const s = (Date.now() - started) / 1000
-  return String(Math.round(1e9 + (mbits * 1e6 * (s + 4 * Math.sin(s / 6 + offset) + 1.5 * Math.sin(s / 1.7))) / 8))
+  return String(Math.round(1e9 + (mbits * 1e6 * (s + 4 * Math.sin(s / 6 + offset) + 0.4 * Math.sin(s / 1.7))) / 8))
 }
 // Le routeur émet vers les clients (pont, Wi-Fi) ce qu'il reçoit d'Internet (ether1).
 const flow = (name: string, down: number, up: number, clientSide: boolean) => ({

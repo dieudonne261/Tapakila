@@ -29,10 +29,10 @@
 
 **Interfaces:** `RouterStatus.health: RouterHealth | null` avec `{ cpu; memory; uptime; highCpu }` ; `MonitorService { clients(): Promise<ClientCount[]>; interfaces(routerId): Promise<TrafficSample> }`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 2: Écrans
 
 **Files:** Create `traffic/traffic-series.ts` + test, `components/TrafficChart.tsx`, `pages/traffic/TrafficPage.tsx`, `hooks/useAlerts.ts`, `shell/alerts.ts` + test ; Modify `DashboardPage.tsx`, `AppShell.tsx`, `NavMenu.tsx`, `fr.ts`, `README.md`.
 
-- [ ] Tests, écrans, essai dans l'application, commit.
+- [x] Tests, écrans, essai dans l'application, commit.

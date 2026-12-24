@@ -30,6 +30,7 @@ Exposées en variables CSS (`--win-*`) par `src/renderer/src/win11.ts`.
 | Fond de barre de progression | `#E6E6E6` | `#3A3A3F` | Disponibilité des routeurs |
 | Survol / sélection | `#0000000A` / `#00000012` | `#FFFFFF0D` / `#FFFFFF17` | Entrées du menu, encart des routeurs |
 | Texte secondaire | `#5C5C5C` | `#A3A3A8` | Descriptions ; contraste AA dans les deux thèmes |
+| Courbes | `#257DE0`, `#F47230` | `#338CED`, `#E76624` | Débit descendant (plein), montant (pointillé) |
 | Accent | `#000000` | `#FFFFFF` | Bouton principal, trait de la page ouverte, barres de progression, focus |
 | États | succès `#0F7B0F`, alerte `#9D5D00`, erreur `#C42B1C` | `#6CCB5F`, `#FCE100`, `#FF99A4` | En ligne, connexion, hors ligne, erreurs |
 

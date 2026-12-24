@@ -6,6 +6,7 @@ import { errorMessage, t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { api } from '../api'
 import { useActivityPing } from '../hooks/useActivityPing'
+import { useAlerts } from '../hooks/useAlerts'
 import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
 import { ActivePage } from '../pages/active/ActivePage'
@@ -14,8 +15,10 @@ import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { ProfilesPage } from '../pages/profiles/ProfilesPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { TicketsPage } from '../pages/tickets/TicketsPage'
+import { TrafficPage } from '../pages/traffic/TrafficPage'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
+import { newAlerts } from './alerts'
 import { COMING_IN_LOT, NavMenu } from './NavMenu'
 import { RouterPicker } from './RouterPicker'
 import type { Navigate, Route } from './routes'
@@ -23,6 +26,8 @@ import { readFlag, shortcutAction } from './shell-logic'
 import { TitleBar } from './TitleBar'
 
 const NAV_KEY = 'mikrodede.navCollapsed'
+/** Gardé hors du composant : un verrouillage ne fait pas annoncer deux fois la même alerte. */
+const announcedAlerts = new Set<string>()
 
 // Fond de fenêtre uni portant la barre de titre et le menu ; les pages dans un grand panneau arrondi à droite.
 const useStyles = makeStyles({
@@ -63,6 +68,7 @@ function renderPage(route: Route, navigate: Navigate): ReactNode {
   if (route.page === 'dashboard') return <DashboardPage onNavigate={navigate} />
   if (route.page === 'settings') return <SettingsPage section={route.section ?? 'home'} onNavigate={navigate} />
   if (route.page === 'active') return <ActivePage onNavigate={navigate} />
+  if (route.page === 'traffic') return <TrafficPage onNavigate={navigate} />
   if (route.page === 'profiles') return <ProfilesPage onNavigate={navigate} />
   if (route.page === 'tickets') return <TicketsPage route={route} onNavigate={navigate} />
   const lot = COMING_IN_LOT[route.page]
@@ -77,6 +83,18 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   useActivityPing()
 
   useEffect(() => localStorage.setItem(NAV_KEY, String(navCollapsed)), [navCollapsed])
+
+  const alerts = useAlerts()
+  useEffect(() => {
+    for (const alert of newAlerts(alerts, announcedAlerts)) {
+      dispatchToast(
+        <Toast>
+          <ToastTitle>{alert.text}</ToastTitle>
+        </Toast>,
+        { intent: 'warning', timeout: 10_000 }
+      )
+    }
+  }, [alerts, dispatchToast])
 
   const { onNavigate } = props
   const toggleNav = () => setNavCollapsed((c) => !c)

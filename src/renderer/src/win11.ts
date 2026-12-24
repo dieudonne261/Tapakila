@@ -19,6 +19,9 @@ const LIGHT = {
   '--win-divider': '#EBEBEB',
   '--win-track': '#E6E6E6',
   '--win-text-secondary': '#5C5C5C',
+  // Courbes : paire vérifiée pour les daltoniens sur le fond des cartes.
+  '--win-series-1': '#257DE0',
+  '--win-series-2': '#F47230',
   '--win-success': '#0F7B0F',
   '--win-caution': '#9D5D00',
   '--win-critical': '#C42B1C',
@@ -40,6 +43,8 @@ const DARK: typeof LIGHT = {
   '--win-divider': '#2E2E33',
   '--win-track': '#3A3A3F',
   '--win-text-secondary': '#A3A3A8',
+  '--win-series-1': '#338CED',
+  '--win-series-2': '#E76624',
   '--win-success': '#6CCB5F',
   '--win-caution': '#FCE100',
   '--win-critical': '#FF99A4',
@@ -68,6 +73,9 @@ export const win = {
   /** Fond des barres de progression. */
   track: 'var(--win-track)',
   textSecondary: 'var(--win-text-secondary)',
+  /** Courbes d'un graphique, dans cet ordre. */
+  series1: 'var(--win-series-1)',
+  series2: 'var(--win-series-2)',
   success: 'var(--win-success)',
   caution: 'var(--win-caution)',
   critical: 'var(--win-critical)',

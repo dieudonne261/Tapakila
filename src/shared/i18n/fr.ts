@@ -499,11 +499,43 @@ export const fr = {
     onlineLabel: 'Routeurs en ligne',
     onlineDetail: 'sur {total} enregistrés',
     onlineDetailOne: 'sur 1 enregistré',
-    offlineLabel: 'Hors ligne',
-    offlineNone: 'Aucun incident',
-    offlineSome: 'Détail sur les cartes ci-dessous',
-    availabilityLabel: 'Disponibilité',
-    availabilityDetail: '{online} / {total} routeurs répondent'
+    clientsLabel: 'Clients connectés',
+    clientsDetail: 'sur tous les routeurs en ligne',
+    alertsLabel: 'Alertes',
+    alertsNone: 'Aucune alerte',
+    alertsMore: '{text} Autres alertes : {n}.',
+    clients: 'Connectés',
+    uptime: 'Allumé depuis',
+    cpu: 'Processeur',
+    memory: 'Mémoire',
+    openClients: 'Connectés',
+    openTraffic: 'Trafic'
+  },
+  alerts: {
+    offline: '{router} est hors ligne.',
+    cpu: '{router} : processeur chargé à {cpu} %.'
+  },
+  traffic: {
+    title: 'Trafic',
+    offline: '{router} est hors ligne : voici les dernières mesures.',
+    loading: 'Première mesure…',
+    empty: 'Aucune interface sur ce routeur.',
+    interfaces: 'Interfaces du routeur',
+    down: 'Descendant',
+    up: 'Montant',
+    now: 'maintenant',
+    minutes: '−{n} min',
+    agoLong: 'il y a {m} min {s} s',
+    chartLabel: 'Débit de {name} sur cinq minutes. Descendant : {down}. Montant : {up}.',
+    columns: {
+      name: 'Interface',
+      side: 'Côté'
+    },
+    side: {
+      clients: 'Clients',
+      other: 'Internet ou réseau',
+      down: 'Débranchée'
+    }
   },
   errors: {
     INVALID_INPUT: 'Certaines valeurs sont invalides.',

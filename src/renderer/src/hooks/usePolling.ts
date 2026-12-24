@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { errorMessage } from '../../../shared/i18n'
 import type { Result } from '../../../shared/result'
+import { pollWhileVisible } from './poll'
 
 export interface Polled<T> {
   /** Dernière valeur lue, gardée après une erreur. */
@@ -47,25 +48,7 @@ export function usePolling<T>(
       if (!loaded.current) void refresh()
       return
     }
-    let turn = 0
-    let timer: ReturnType<typeof setTimeout> | undefined
-    const tick = async (): Promise<void> => {
-      const mine = ++turn
-      clearTimeout(timer)
-      if (document.hidden) return
-      await refresh()
-      if (mine === turn) timer = setTimeout(() => void tick(), intervalMs)
-    }
-    const onVisibility = (): void => {
-      if (!document.hidden) void tick()
-    }
-    document.addEventListener('visibilitychange', onVisibility)
-    void tick()
-    return () => {
-      turn += 1
-      clearTimeout(timer)
-      document.removeEventListener('visibilitychange', onVisibility)
-    }
+    return pollWhileVisible(refresh, intervalMs)
   }, [enabled, live, intervalMs, refresh])
 
   return { ...state, refresh }
