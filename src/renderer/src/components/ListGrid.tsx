@@ -33,6 +33,7 @@ export function ListGrid<T>(props: {
   columns: TableColumnDefinition<T>[]
   rowId: (item: T) => string
   sortBy: string
+  descending?: boolean
   /** Colonnes au contenu long. */
   wide?: readonly string[]
   /** Petite fenêtre : le tableau défile en largeur plutôt que d'abréger les codes. */
@@ -48,7 +49,7 @@ export function ListGrid<T>(props: {
         items={props.items}
         columns={props.columns}
         sortable
-        defaultSortState={{ sortColumn: props.sortBy, sortDirection: 'ascending' }}
+        defaultSortState={{ sortColumn: props.sortBy, sortDirection: props.descending ? 'descending' : 'ascending' }}
         getRowId={props.rowId}
         focusMode="composite"
         aria-label={props.label}

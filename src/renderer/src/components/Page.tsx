@@ -72,7 +72,7 @@ const useStyles = makeStyles({
 export function Page(props: {
   title: string
   /** Ligne sous le titre (date, résumé). */
-  subtitle?: string
+  subtitle?: ReactNode
   parent?: { label: string; onClick: () => void }
   actions?: ReactNode
   children?: ReactNode

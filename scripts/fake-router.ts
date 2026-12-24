@@ -20,6 +20,27 @@ const clients = Array.from({ length: 23 }, (_, i) => ({
   'bytes-out': String((i + 1) * 38_000_000)
 }))
 
+/** Ventes des 40 derniers jours, telles que les profils les enregistrent ; le hasard est fixe. */
+let seed = Number(process.argv[2] ?? 8728)
+const random = (): number => (seed = (seed * 48271) % 2147483647) / 2147483647
+const sales = Array.from({ length: 41 }, (_, back) => {
+  const day = new Date(Date.now() - (40 - back) * 86_400_000)
+  const date = `${MONTHS[day.getMonth()]}/${two(day.getDate())}/${day.getFullYear()}`
+  return Array.from({ length: 12 + Math.floor(random() * 20) }, () => 7 * 3600 + Math.floor(random() * 13 * 3600))
+    .sort((a, b) => a - b)
+    .filter((s) => back < 40 || s < day.getHours() * 3600 + day.getMinutes() * 60)
+    .map((s) => {
+      const hour = random() < 0.4
+      const time = `${two(Math.floor(s / 3600))}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`
+      const code = Math.floor(random() * 2e9).toString(36)
+      return {
+        name: [date, time, code, hour ? 500 : 1500, '10.5.50.9', mac(9), hour ? '1h' : '1d', hour ? '1-Heure' : '1-Jour', 'vc-1'].join('-|-'),
+        source: date,
+        comment: 'mikhmon'
+      }
+    })
+}).flat()
+
 /** Profils tels que Mikhmon les laisse sur un routeur, avec des tickets et des clients en ligne. */
 const hotspot = createFakeHotspot({
   profiles: [
@@ -37,6 +58,7 @@ const hotspot = createFakeHotspot({
     ...clients.map(({ profile: _profile, ...session }) => session),
     { user: 'T-' + mac(60), address: '10.5.50.60', 'mac-address': mac(60), uptime: '3m', 'session-time-left': '27m' }
   ],
+  scripts: sales,
   cookies: clients.map((c) => ({ user: c.user, 'mac-address': c['mac-address'] })),
   hosts: [
     ...clients.map((c) => ({ 'mac-address': c['mac-address'], address: c.address, authorized: 'true', bypassed: 'false' })),

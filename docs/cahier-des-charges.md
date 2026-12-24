@@ -247,7 +247,7 @@ Durées estimées pour un développeur à temps plein ; chaque lot se termine pa
 
 - [ ] Échéance : la date donnée (13 décembre 2026) est aujourd'hui ; fixer une date réaliste pour la V1 en caisse, environ 10 semaines après le démarrage.
 - [ ] Qui développe : seul, avec Claude, ou un prestataire ? Les durées du planning en dépendent.
-- [ ] Moment où une vente est comptée : à la première connexion du ticket (proposé, comme Mikhmon) ou à l'impression.
+- [x] Moment où une vente est comptée : à la première connexion du ticket, comme Mikhmon (validé le 24 décembre 2026).
 - [ ] Mise à jour de RouterOS v6 vers v7 sur certains routeurs : à décider routeur par routeur ; le logiciel reste compatible v6.
 - [x] Modèles de tickets A4 : les deux modèles Dede Services de Mikhmon, 18 tickets par page (normal) et 40 (petit).
 - [ ] Nom commercial du produit pour la future vente.

@@ -29,16 +29,16 @@
 
 **Interfaces:** `periodOf(kind, anchor, now): Period` ; `SalesSync { start(); stop(): Promise<void> }` émet `changed` ; `SalesService { report(query): SalesReport; cancel({ id, reason }); silentProfiles(); export({ query, format }): Promise<boolean> }`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 2: Exports
 
 **Files:** Create `src/main/export/xlsx.ts` + test, `src/main/sales/report-html.ts` + test ; Modify `print-engine.ts`, `print-service.ts`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 3: Écran
 
 **Files:** Create `components/{Kpi,BarChart}.tsx`, `pages/sales/{SalesPage,CancelSaleDialog}.tsx`, `sales/sales-view.ts` + test ; Modify `DashboardPage.tsx`, `AppShell.tsx`, `NavMenu.tsx`, `fr.ts`, `README.md`.
 
-- [ ] Tests, écran, essai dans l'application, commit.
+- [x] Tests, écran, essai dans l'application, commit.

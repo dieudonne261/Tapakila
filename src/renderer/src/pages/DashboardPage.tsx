@@ -19,14 +19,13 @@ import {
   DataTrending20Regular,
   People20Regular,
   PlugConnected20Regular,
-  Router24Regular,
-  type FluentIcon
+  Router24Regular
 } from '@fluentui/react-icons'
-import type { ReactNode } from 'react'
 import type { RouterStatus, RouterView } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { shortDuration } from '../active/active-list'
 import { api } from '../api'
+import { Kpi, KpiRow } from '../components/Kpi'
 import { Page } from '../components/Page'
 import { StatusText } from '../components/StatusText'
 import { useAlerts } from '../hooks/useAlerts'
@@ -45,30 +44,6 @@ import { win } from '../win11'
 const REFRESH_MS = 10_000
 
 const useStyles = makeStyles({
-  // Indicateurs : une ligne de cartes égales, icône et libellé, grand chiffre, détail.
-  kpis: {
-    display: 'grid',
-    gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))',
-    gap: tokens.spacingHorizontalL
-  },
-  kpi: {
-    display: 'flex',
-    flexDirection: 'column',
-    gap: tokens.spacingVerticalS,
-    padding: '24px 28px',
-    backgroundColor: win.card,
-    border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusCard
-  },
-  kpiLabel: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalS, color: win.textSecondary },
-  kpiIcon: { display: 'flex', fontSize: '20px', color: tokens.colorNeutralForeground1 },
-  kpiValue: {
-    margin: 0,
-    fontFamily: win.fontDisplay,
-    fontSize: tokens.fontSizeHero800,
-    lineHeight: tokens.lineHeightHero800,
-    fontWeight: tokens.fontWeightSemibold
-  },
   kpiTrack: { height: '4px', borderRadius: '2px', backgroundColor: win.track, overflow: 'hidden' },
   kpiBar: {
     height: '100%',
@@ -277,24 +252,6 @@ function RouterCard(props: {
   )
 }
 
-function Kpi(props: { icon: FluentIcon; label: string; value: string; detail: string; children?: ReactNode }) {
-  const styles = useStyles()
-  const Icon = props.icon
-  return (
-    <section className={styles.kpi} aria-label={props.label}>
-      <Body1 className={styles.kpiLabel}>
-        <span className={styles.kpiIcon} aria-hidden>
-          <Icon />
-        </span>
-        {props.label}
-      </Body1>
-      <p className={styles.kpiValue}>{props.value}</p>
-      {props.children}
-      <Body1 className={styles.secondary}>{props.detail}</Body1>
-    </section>
-  )
-}
-
 /** Résumé sous le titre : état d'ensemble des routeurs. */
 function routersLine(summary: { total: number; online: number; offline: number }): string {
   if (summary.total === 0) return t('dashboard.noRouter')
@@ -339,7 +296,7 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
         </div>
       ) : (
         <>
-          <div className={styles.kpis}>
+          <KpiRow>
             <Kpi
               icon={People20Regular}
               label={t('dashboard.clientsLabel')}
@@ -366,7 +323,7 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
               value={String(alerts.length)}
               detail={alertsDetail}
             />
-          </div>
+          </KpiRow>
           <section aria-labelledby="dashboard-routers">
             <div className={styles.sectionHead}>
               <Subtitle2 as="h2" id="dashboard-routers" className={styles.heading}>

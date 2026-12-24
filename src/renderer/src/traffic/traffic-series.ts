@@ -62,9 +62,9 @@ export function rateText(bits: number | null): string {
   return `${Math.round(bits / 1000)} kbit/s`
 }
 
-/** Graduations rondes de 0 au-dessus du maximum : au plus 5 intervalles, au moins 100 kbit/s. */
-export function scaleTicks(max: number): number[] {
-  const top = Math.max(max, 100_000)
+/** Graduations rondes de 0 au-dessus du maximum : au plus 5 intervalles, au moins `min` (100 kbit/s). */
+export function scaleTicks(max: number, min = 100_000): number[] {
+  const top = Math.max(max, min)
   const magnitude = 10 ** Math.floor(Math.log10(top / 4))
   const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => top / s <= 5) ?? 10 * magnitude
   return Array.from({ length: Math.ceil(top / step) + 1 }, (_, i) => i * step)
