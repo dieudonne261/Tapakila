@@ -29,7 +29,7 @@
 
 **Interfaces:** `codeSpace(kind: CodeKind, length: number): number` ; `minLength(kind, quantity): number` ; `randomCode(kind, length): string` ; `TicketRepository { insertBatch; list(routerId); get(id); tickets(id); saveStates(changes); markCancelled(id); codeExists(routerId, code) }`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 2: Service et IPC
 
@@ -37,10 +37,10 @@
 
 **Interfaces:** `TicketService extends EventEmitter<{ progress: [BatchView] }> { batches(routerId); tickets(id); create(input): Promise<BatchView>; resume(id): BatchView; cancel(id): Promise<BatchView>; stop(): Promise<void>; idle(): Promise<void> }`. `create` et `resume` rendent la main dès que l'envoi est lancé.
 
-- [ ] Tests du Review Focus, échec, code, succès, commit.
+- [x] Tests du Review Focus, échec, code, succès, commit.
 
 ### Task 3: Écran
 
 **Files:** Create `hooks/useBatches.ts`, `tickets/ticket-form.ts` et son test, `pages/tickets/TicketsPage.tsx`, `GenerateDialog.tsx`, `BatchDialog.tsx` ; Modify `routes.ts`, `shell-logic.ts`, `AppShell.tsx`, `NavMenu.tsx`, `README.md`.
 
-- [ ] Tests du formulaire, écran, essai dans l'application avec le faux routeur, commit.
+- [x] Tests du formulaire, écran, essai dans l'application avec le faux routeur, commit.

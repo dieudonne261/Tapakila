@@ -132,15 +132,12 @@ function start(): void {
     quitting = true
     event.preventDefault()
     // Un envoi de tickets en cours s'arrête et enregistre ce qu'il a créé ; couper la connexion libère sa commande.
-    const sending = tickets.stop()
-    void routers
-      .stopAll()
-      .then(() => sending)
-      .catch((err: unknown) => logger.error('Arrêt des connexions aux routeurs', err))
-      .finally(() => {
-        db.close()
-        app.quit()
-      })
+    // La base se ferme après les deux, même si l'un échoue.
+    void Promise.allSettled([tickets.stop(), routers.stopAll()]).then((results) => {
+      for (const r of results) if (r.status === 'rejected') logger.error('Arrêt du logiciel', r.reason)
+      db.close()
+      app.quit()
+    })
   })
 
   const registry = createIpcRegistry({

@@ -261,6 +261,93 @@ export const fr = {
       price: 'Montant positif ou nul.'
     }
   },
+  tickets: {
+    title: 'Tickets',
+    generate: 'Générer des tickets',
+    generateShortcut: 'Générer des tickets (Ctrl+G)',
+    empty: 'Aucun lot sur ce routeur. Générez vos premiers tickets.',
+    offline: '{router} est hors ligne : les lots restent visibles, mais rien ne peut être envoyé.',
+    view: 'Voir les codes',
+    resume: 'Reprendre',
+    cancel: 'Annuler le lot',
+    cancelTitle: 'Annuler le lot',
+    cancelConfirm: 'Supprimer les tickets',
+    cancelMessage: 'Supprimer du routeur les tickets jamais utilisés de ce lot ({n} × {profile}) ? Les tickets déjà utilisés continuent de fonctionner.',
+    cancelled: 'Lot annulé, tickets supprimés : {n}',
+    done: 'Lot prêt : {n} × {profile}',
+    interrupted: 'Envoi incomplet : {created} sur {total}. {reason}',
+    columns: {
+      date: 'Date',
+      profile: 'Profil',
+      note: 'Commentaire',
+      quantity: 'Quantité',
+      price: 'Prix',
+      state: 'État',
+      actions: 'Actions'
+    },
+    state: {
+      sending: 'Envoi : {created} sur {total}',
+      cancelling: 'Annulation…',
+      cancelled: 'Annulé',
+      cancelledUsed: 'Annulé, déjà utilisés : {n}',
+      ready: 'Prêt',
+      incomplete: 'Incomplet : {created} sur {total}'
+    },
+    ticketState: {
+      pending: 'À envoyer',
+      created: 'Créé',
+      failed: 'Refusé',
+      cancelled: 'Annulé'
+    },
+    kinds: {
+      mixed: 'Lettres et chiffres',
+      digits: 'Chiffres',
+      letters: 'Lettres'
+    },
+    modes: {
+      code: 'Un seul code, qui sert aussi de mot de passe',
+      pair: 'Utilisateur et mot de passe différents'
+    },
+    units: { mb: 'Mo', gb: 'Go' },
+    dialog: {
+      title: 'Générer des tickets sur {router}',
+      profile: 'Profil',
+      choose: 'Choisir un profil',
+      loading: 'Lecture des profils…',
+      profileOption: '{name}, {price}, {validity}',
+      quantity: 'Quantité',
+      kind: 'Type de code',
+      length: 'Longueur du code',
+      mode: 'Connexion du client',
+      prefix: 'Préfixe',
+      note: 'Commentaire',
+      time: 'Limite de temps',
+      data: 'Limite de données',
+      optional: 'Vide : sans limite.',
+      total: '{n} tickets à {price} : {total}',
+      openProfiles: 'Ouvrir les profils',
+      generate: 'Générer'
+    },
+    batch: {
+      title: '{n} tickets {profile}',
+      summary: 'Prix : {price}. Validité : {validity}. {state}.',
+      codes: 'Codes du lot',
+      code: 'Code',
+      user: 'Utilisateur',
+      password: 'Mot de passe',
+      refused: 'Refusé : {detail}',
+      close: 'Fermer'
+    },
+    rules: {
+      profile: 'Choisissez un profil.',
+      quantity: 'Entre 1 et 500.',
+      length: 'Entre {min} et 12 pour cette quantité, sinon les codes se devinent.',
+      prefix: '6 lettres ou chiffres au plus, sans accent.',
+      note: '30 caractères au plus : lettres sans accent, chiffres, espace, point, tiret.',
+      timeLimit: 'Nombre entier, ou vide.',
+      dataLimit: 'Nombre positif, ou vide.'
+    }
+  },
   nav: {
     dashboard: 'Tableau de bord',
     tickets: 'Tickets',

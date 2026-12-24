@@ -12,6 +12,7 @@ import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { ProfilesPage } from '../pages/profiles/ProfilesPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
+import { TicketsPage } from '../pages/tickets/TicketsPage'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
 import { COMING_IN_LOT, NavMenu } from './NavMenu'
@@ -61,6 +62,7 @@ function renderPage(route: Route, navigate: Navigate): ReactNode {
   if (route.page === 'dashboard') return <DashboardPage onNavigate={navigate} />
   if (route.page === 'settings') return <SettingsPage section={route.section ?? 'home'} onNavigate={navigate} />
   if (route.page === 'profiles') return <ProfilesPage onNavigate={navigate} />
+  if (route.page === 'tickets') return <TicketsPage route={route} onNavigate={navigate} />
   const lot = COMING_IN_LOT[route.page]
   return <PlaceholderPage titleKey={`nav.${route.page}`} lot={lot ?? 0} />
 }
@@ -78,14 +80,17 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const toggleNav = () => setNavCollapsed((c) => !c)
   const lock = () => void api.auth.lock()
 
-  // Raccourcis globaux (Ctrl+B, Ctrl+L, Ctrl+,).
+  // Raccourcis globaux (Ctrl+B, Ctrl+L, Ctrl+G, Ctrl+,).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const action = shortcutAction(e)
       if (!action) return
       e.preventDefault()
+      // Un dialogue ouvert garde la main : sa saisie ne doit pas être perdue.
+      if (action === 'generate' && document.querySelector('[role=dialog], [role=alertdialog]')) return
       if (action === 'toggleNav') setNavCollapsed((c) => !c)
       else if (action === 'lock') void api.auth.lock()
+      else if (action === 'generate') onNavigate({ page: 'tickets', open: 'generate' })
       else onNavigate({ page: 'settings', section: 'home' })
     }
     window.addEventListener('keydown', onKey)

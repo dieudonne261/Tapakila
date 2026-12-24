@@ -2,7 +2,7 @@
 
 **Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 a commencé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon. Les tickets, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 a commencé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables. L'impression, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
 
 ## Prérequis
 
@@ -57,7 +57,7 @@ Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'appelait MikroDede : au premie
 
 | Dossier | Contenu |
 | --- | --- |
-| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, journal des actions |
+| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, lots de tickets avec leurs codes lisibles, journal des actions |
 | `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
 | `logs\tapakila.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
 

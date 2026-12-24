@@ -1,7 +1,7 @@
 // Logique sans React de la coquille : raccourcis, préférences de disposition, résumé des routeurs, date.
 import type { RouterStatus, RouterView } from '../../../shared/api'
 
-export type ShellAction = 'toggleNav' | 'lock' | 'settings'
+export type ShellAction = 'toggleNav' | 'lock' | 'settings' | 'generate'
 
 interface KeyLike {
   key: string
@@ -11,7 +11,10 @@ interface KeyLike {
   metaKey: boolean
 }
 
-/** Raccourcis globaux, repris de VS Code : Ctrl+B (menu latéral), Ctrl+, (réglages), plus Ctrl+L (verrouiller). */
+/**
+ * Raccourcis globaux, repris de VS Code : Ctrl+B (menu latéral), Ctrl+, (réglages), plus Ctrl+L (verrouiller) et
+ * Ctrl+G (générer des tickets).
+ */
 export function shortcutAction(e: KeyLike): ShellAction | null {
   if (!e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) return null
   switch (e.key.toLowerCase()) {
@@ -21,6 +24,8 @@ export function shortcutAction(e: KeyLike): ShellAction | null {
       return 'lock'
     case ',':
       return 'settings'
+    case 'g':
+      return 'generate'
     default:
       return null
   }
