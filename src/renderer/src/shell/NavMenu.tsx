@@ -68,7 +68,9 @@ const useStyles = makeStyles({
     padding: `0 ${win.gutter} ${win.gutter}`,
     overflowX: 'hidden',
     overflowY: 'auto',
+    // `scrollbarWidth` écarte les styles de global.css : sans couleur, la barre serait blanche en thème sombre.
     scrollbarWidth: 'thin',
+    scrollbarColor: 'var(--win-scrollbar) transparent',
     // Repli et dépli : la largeur glisse, les icônes restent en place, les libellés s'effacent.
     transitionProperty: 'width',
     transitionDuration: '260ms',

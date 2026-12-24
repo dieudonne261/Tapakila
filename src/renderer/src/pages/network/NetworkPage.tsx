@@ -5,7 +5,6 @@ import {
   makeStyles,
   SearchBox,
   Tab,
-  TableCellLayout,
   TabList,
   Toast,
   ToastTitle,
@@ -22,6 +21,7 @@ import { byAddress } from '../../../../shared/network'
 import type { Result } from '../../../../shared/result'
 import { shortDuration } from '../../active/active-list'
 import { api } from '../../api'
+import { CellText } from '../../components/CellText'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ListGrid } from '../../components/ListGrid'
 import { Page } from '../../components/Page'
@@ -166,7 +166,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
         columnId: 'name',
         compare: (a, b) => text(a.name, b.name),
         renderHeaderCell: () => t('network.columns.name'),
-        renderCell: (a) => <TableCellLayout truncate>{a.name || t('network.unnamed')}</TableCellLayout>
+        renderCell: (a) => <CellText text={a.name || t('network.unnamed')} />
       }),
       createTableColumn<AccessEntry>({
         columnId: 'device',
@@ -224,7 +224,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
         columnId: 'name',
         compare: (a, b) => text(a.name, b.name),
         renderHeaderCell: () => t('network.columns.deviceName'),
-        renderCell: (l) => <TableCellLayout truncate>{l.name || t('network.unnamed')}</TableCellLayout>
+        renderCell: (l) => <CellText text={l.name || t('network.unnamed')} />
       }),
       createTableColumn<LeaseView>({
         columnId: 'address',
@@ -275,7 +275,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
         columnId: 'user',
         compare: (a, b) => text(a.user, b.user),
         renderHeaderCell: () => t('network.columns.user'),
-        renderCell: (c) => <TableCellLayout truncate>{c.user}</TableCellLayout>
+        renderCell: (c) => <CellText text={c.user} />
       }),
       createTableColumn<HotspotCookie>({
         columnId: 'mac',
@@ -327,6 +327,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
           className={styles.search}
           aria-label={t('active.search')}
           placeholder={t('active.search')}
+          dismiss={{ 'aria-label': t('active.clearSearch') }}
           value={search}
           maxLength={60}
           onChange={(_e, d) => setSearch(d.value)}

@@ -34,6 +34,7 @@ import type { ProfileView } from '../../../../shared/api'
 import { durationSeconds } from '../../../../shared/duration'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
+import { CellText } from '../../components/CellText'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
 import { useProfiles } from '../../hooks/useProfiles'
@@ -126,13 +127,13 @@ function RouterProfiles({
         columnId: 'name',
         compare: (a, b) => text(a.name, b.name),
         renderHeaderCell: () => t('profiles.columns.name'),
-        renderCell: (p) => <TableCellLayout truncate>{p.name}</TableCellLayout>
+        renderCell: (p) => <CellText text={p.name} />
       }),
       createTableColumn<ProfileView>({
         columnId: 'rate',
         compare: (a, b) => text(a.rateLimit, b.rateLimit),
         renderHeaderCell: () => t('profiles.columns.rate'),
-        renderCell: (p) => <TableCellLayout truncate>{p.rateLimit || t('profiles.unlimited')}</TableCellLayout>
+        renderCell: (p) => <CellText text={p.rateLimit || t('profiles.unlimited')} />
       }),
       createTableColumn<ProfileView>({
         columnId: 'shared',
@@ -164,7 +165,7 @@ function RouterProfiles({
               </TableCellLayout>
             </Tooltip>
           ) : (
-            <TableCellLayout truncate>{t(`profiles.expireShort.${p.expire}`)}</TableCellLayout>
+            <CellText text={t(`profiles.expireShort.${p.expire}`)} />
           )
       }),
       createTableColumn<ProfileView>({

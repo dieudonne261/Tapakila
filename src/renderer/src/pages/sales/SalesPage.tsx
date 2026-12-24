@@ -15,7 +15,6 @@ import {
   Table,
   TableBody,
   TableCell,
-  TableCellLayout,
   TableHeader,
   TableHeaderCell,
   TableRow,
@@ -45,6 +44,7 @@ import { localIso, neighbour, PERIOD_KINDS, type PeriodKind } from '../../../../
 import { api } from '../../api'
 import { BarChart } from '../../components/BarChart'
 import { Kpi, KpiRow } from '../../components/Kpi'
+import { CellText } from '../../components/CellText'
 import { ListGrid } from '../../components/ListGrid'
 import { Page } from '../../components/Page'
 import { pollWhileVisible } from '../../hooks/poll'
@@ -244,13 +244,13 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
         columnId: 'profile',
         compare: (a, b) => a.profile.localeCompare(b.profile, 'fr', { numeric: true }),
         renderHeaderCell: () => t('sales.columns.profile'),
-        renderCell: (s) => <TableCellLayout truncate>{s.profile}</TableCellLayout>
+        renderCell: (s) => <CellText text={s.profile} />
       }),
       createTableColumn<SaleView>({
         columnId: 'router',
         compare: (a, b) => a.router.localeCompare(b.router, 'fr', { numeric: true }),
         renderHeaderCell: () => t('sales.columns.router'),
-        renderCell: (s) => <TableCellLayout truncate>{s.router}</TableCellLayout>
+        renderCell: (s) => <CellText text={s.router} />
       }),
       createTableColumn<SaleView>({
         columnId: 'price',

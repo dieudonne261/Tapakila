@@ -93,6 +93,7 @@ export function AccessDialog(props: {
             >
               <Combobox
                 freeform
+                expandIcon={{ 'aria-label': t('network.add.openList') }}
                 autoFocus
                 value={text}
                 selectedOptions={device ? [device.mac] : []}

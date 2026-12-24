@@ -116,7 +116,7 @@ export const fr = {
     home: {
       routers: 'Ajouter, modifier et surveiller vos MikroTik',
       tickets: 'Contact, réseau Wi-Fi et adresse écrits sur les tickets',
-      appearance: "Effet Mica et nom de l'entreprise",
+      appearance: "Thème clair ou sombre, effet Mica et nom de l'entreprise",
       account: 'Mot de passe du gérant'
     }
   },
@@ -375,6 +375,7 @@ export const fr = {
     },
     tabCount: '{tab} ({n})',
     search: 'Rechercher',
+    clearSearch: 'Effacer la recherche',
     filter: 'Filtrer par profil',
     allProfiles: 'Tous les profils',
     noMatch: 'Aucun résultat pour cette recherche.',
@@ -471,6 +472,7 @@ export const fr = {
       action: 'Ajouter un accès',
       title: 'Ajouter un accès',
       device: 'Appareil',
+      openList: 'Montrer les appareils',
       deviceHint: 'Choisissez un appareil vu par le routeur, ou tapez son adresse MAC.',
       macRule: 'Choisissez un appareil dans la liste, ou tapez une adresse MAC comme A4:5E:60:0C:1B:00.',
       type: 'Accès',
@@ -509,8 +511,8 @@ export const fr = {
       untracked: 'Sans suivi',
       absent: 'Absent du routeur'
     },
-    lateDays: 'En retard de {n} jours',
-    lateOne: "En retard d'un jour",
+    lateDays: 'Retard de {n} jours',
+    lateOne: "Retard d'un jour",
     today: "Aujourd'hui",
     tomorrow: 'Demain',
     inDays: 'Dans {n} jours',

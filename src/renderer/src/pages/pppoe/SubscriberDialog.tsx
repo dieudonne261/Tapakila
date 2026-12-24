@@ -11,7 +11,6 @@ import {
   Field,
   Input,
   makeStyles,
-  mergeClasses,
   MessageBar,
   MessageBarBody,
   Option,
@@ -23,7 +22,6 @@ import type { RouterView, Subscriber } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { checkSubscriber, randomPassword, subscriberForm, type SubscriberField, type SubscriberForm } from '../../pppoe/pppoe-view'
-import { win } from '../../win11'
 
 const useStyles = makeStyles({
   surface: { maxWidth: '640px' },
@@ -36,10 +34,8 @@ const useStyles = makeStyles({
   wide: { gridColumn: '1 / -1' },
   // Champs Fluent : largeur minimale par défaut trop grande pour deux colonnes.
   input: { minWidth: 0, width: '100%' },
-  // Calendrier et icône dessinés par Chromium : ils suivent le thème choisi.
-  date: { colorScheme: 'light dark' },
   stack: { display: 'flex', flexDirection: 'column', gap: tokens.spacingVerticalM },
-  secondary: { color: win.textSecondary }
+  generate: { fontSize: tokens.fontSizeBase300, lineHeight: tokens.lineHeightBase300 }
 })
 
 /** Nouvel abonné, ou modification. Un mot de passe choisi est montré une dernière fois avant la fermeture. */
@@ -156,7 +152,7 @@ export function SubscriberDialog(props: {
                 spellCheck={false}
                 onChange={(_e, d) => set({ password: d.value })}
                 contentAfter={
-                  <Button size="small" onClick={() => set({ password: randomPassword() })}>
+                  <Button className={styles.generate} size="small" onClick={() => set({ password: randomPassword() })}>
                     {t('pppoe.dialog.generate')}
                   </Button>
                 }
@@ -212,7 +208,7 @@ export function SubscriberDialog(props: {
                 </Field>
                 <Field label={t('pppoe.dialog.dueOn')} required validationMessage={shown('dueOn')}>
                   <Input
-                    className={mergeClasses(styles.input, styles.date)}
+                    className={styles.input}
                     type="date"
                     value={form.dueOn}
                     onChange={(_e, d) => set({ dueOn: d.value })}

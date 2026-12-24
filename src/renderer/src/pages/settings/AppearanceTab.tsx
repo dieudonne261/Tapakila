@@ -7,7 +7,7 @@ import {
   ToastTitle,
   useToastController
 } from '@fluentui/react-components'
-import { Building24Regular, DarkTheme20Regular, WindowBrush24Regular } from '@fluentui/react-icons'
+import { Building24Regular, DarkTheme24Regular, WindowBrush24Regular } from '@fluentui/react-icons'
 import { useEffect, useState } from 'react'
 import { THEME_MODES, type AppInfo, type ThemeMode, type UiSettings } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
@@ -20,7 +20,6 @@ import { TOASTER_ID } from '../../toaster'
 
 const useStyles = makeStyles({
   control: { width: '280px' },
-  themeIcon: { fontSize: '24px' }
 })
 
 export function AppearanceTab() {
@@ -57,7 +56,7 @@ export function AppearanceTab() {
   return (
     <SettingsGroup>
       <SettingsCard
-        icon={<DarkTheme20Regular className={styles.themeIcon} />}
+        icon={<DarkTheme24Regular />}
         title={t('settings.appearance.theme')}
         description={t('settings.appearance.themeDescription')}
         control={

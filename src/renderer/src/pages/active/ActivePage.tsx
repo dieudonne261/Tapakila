@@ -6,7 +6,6 @@ import {
   Option,
   SearchBox,
   Tab,
-  TableCellLayout,
   TabList,
   Toast,
   ToastTitle,
@@ -29,6 +28,7 @@ import { errorMessage, t } from '../../../../shared/i18n'
 import type { Result } from '../../../../shared/result'
 import { byTimeLeft, filterClients, matchesSearch, profilesOf, shortDuration, timeLeftText } from '../../active/active-list'
 import { api } from '../../api'
+import { CellText } from '../../components/CellText'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ListGrid } from '../../components/ListGrid'
 import { Page } from '../../components/Page'
@@ -140,13 +140,13 @@ function RouterClients({ router }: { router: RouterView }) {
         columnId: 'user',
         compare: (a, b) => text(a.user, b.user),
         renderHeaderCell: () => t('active.columns.user'),
-        renderCell: (c) => <TableCellLayout truncate>{c.user}</TableCellLayout>
+        renderCell: (c) => <CellText text={c.user} />
       }),
       createTableColumn<ActiveClient>({
         columnId: 'profile',
         compare: (a, b) => text(a.profile ?? '', b.profile ?? ''),
         renderHeaderCell: () => t('active.columns.profile'),
-        renderCell: (c) => <TableCellLayout truncate>{c.profile ?? t('active.noTicket')}</TableCellLayout>
+        renderCell: (c) => <CellText text={c.profile ?? t('active.noTicket')} />
       }),
       createTableColumn<ActiveClient>({
         columnId: 'device',
@@ -341,6 +341,7 @@ function RouterClients({ router }: { router: RouterView }) {
           className={styles.search}
           aria-label={t('active.search')}
           placeholder={t('active.search')}
+          dismiss={{ 'aria-label': t('active.clearSearch') }}
           value={search}
           maxLength={60}
           onChange={(_e, d) => setSearch(d.value)}

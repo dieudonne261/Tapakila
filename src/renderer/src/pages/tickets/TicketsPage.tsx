@@ -35,6 +35,7 @@ import type { BatchView, RouterView } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import type { Result } from '../../../../shared/result'
 import { api } from '../../api'
+import { CellText } from '../../components/CellText'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { Page } from '../../components/Page'
 import { useBatches } from '../../hooks/useBatches'
@@ -163,13 +164,13 @@ function RouterTickets({
         columnId: 'profile',
         compare: (a, b) => a.profile.localeCompare(b.profile, 'fr', { numeric: true }),
         renderHeaderCell: () => t('tickets.columns.profile'),
-        renderCell: (b) => <TableCellLayout truncate>{b.profile}</TableCellLayout>
+        renderCell: (b) => <CellText text={b.profile} />
       }),
       createTableColumn<BatchView>({
         columnId: 'note',
         compare: (a, b) => a.note.localeCompare(b.note, 'fr'),
         renderHeaderCell: () => t('tickets.columns.note'),
-        renderCell: (b) => <TableCellLayout truncate>{b.note || t('profiles.none')}</TableCellLayout>
+        renderCell: (b) => <CellText text={b.note || t('profiles.none')} />
       }),
       createTableColumn<BatchView>({
         columnId: 'quantity',

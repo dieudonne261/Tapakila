@@ -72,3 +72,9 @@ body,
     transition-duration: 1ms !important;
   }
 }
+
+/* Calendrier et flèches dessinés par Chromium : ils suivent le thème choisi au lieu de rester noirs en sombre. */
+input[type='date'],
+input[type='number'] {
+  color-scheme: light dark;
+}

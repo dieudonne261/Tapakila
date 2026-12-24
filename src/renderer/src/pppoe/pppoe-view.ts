@@ -33,7 +33,7 @@ export function filterSubscribers(list: readonly Subscriber[], search: string, s
 
 export const dateText = (day: string): string => `${day.slice(8, 10)}/${day.slice(5, 7)}/${day.slice(0, 4)}`
 
-/** Sous la date : « En retard de 4 jours », « Demain ». Vide si l'échéance ne presse pas ou ne compte plus. */
+/** Sous la date : « Retard de 4 jours », « Demain ». Vide si l'échéance ne presse pas ou ne compte plus. */
 export function dueText(sub: Subscriber, today: string): string {
   if (!sub.tracking || !['late', 'soon', 'ok'].includes(sub.state)) return ''
   const days = daysUntil(sub.tracking.dueOn, today)

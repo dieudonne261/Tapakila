@@ -45,7 +45,8 @@ const useStyles = makeStyles({
     color: 'inherit',
     background: 'none',
     border: 'none',
-    padding: '0 4px',
+    // 24 px de haut : cible minimale au clic.
+    padding: '2px 4px',
     marginLeft: '-4px',
     borderRadius: '6px',
     cursor: 'pointer',

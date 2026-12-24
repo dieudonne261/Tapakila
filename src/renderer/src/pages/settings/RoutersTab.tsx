@@ -9,7 +9,6 @@ import {
   DataGridHeaderCell,
   DataGridRow,
   makeStyles,
-  TableCellLayout,
   Toast,
   Tooltip,
   ToastTitle,
@@ -22,6 +21,7 @@ import { useMemo, useState } from 'react'
 import type { ConnState, RouterStatus, RouterView } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
+import { CellText } from '../../components/CellText'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
 import { StatusText } from '../../components/StatusText'
@@ -92,7 +92,7 @@ export function RoutersTab() {
         columnId: 'name',
         compare: (a, b) => a.name.localeCompare(b.name, 'fr', { sensitivity: 'base' }),
         renderHeaderCell: () => t('routers.columns.name'),
-        renderCell: (r) => <TableCellLayout truncate>{r.name}</TableCellLayout>
+        renderCell: (r) => <CellText text={r.name} />
       }),
       createTableColumn<RouterView>({
         columnId: 'address',
@@ -100,16 +100,14 @@ export function RoutersTab() {
         renderHeaderCell: () => t('routers.columns.address'),
         renderCell: (r) => (
           // Texte à 14 px plutôt qu'un badge (10 px) : même écriture que sur le tableau de bord.
-          <TableCellLayout truncate>
-            {r.useTls ? `${r.host}:${r.port}, ${t('routers.ssl')}` : `${r.host}:${r.port}`}
-          </TableCellLayout>
+          <CellText text={r.useTls ? `${r.host}:${r.port}, ${t('routers.ssl')}` : `${r.host}:${r.port}`} />
         )
       }),
       createTableColumn<RouterView>({
         columnId: 'username',
         compare: (a, b) => a.username.localeCompare(b.username, 'fr'),
         renderHeaderCell: () => t('routers.columns.username'),
-        renderCell: (r) => <TableCellLayout truncate>{r.username}</TableCellLayout>
+        renderCell: (r) => <CellText text={r.username} />
       }),
       createTableColumn<RouterView>({
         columnId: 'currency',

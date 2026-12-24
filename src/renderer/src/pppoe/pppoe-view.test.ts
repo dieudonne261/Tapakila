@@ -23,7 +23,7 @@ test('ordre : le plus en retard d’abord, puis bientôt, à jour, sans suivi, s
 test('échéance en mots', () => {
   const text = (dueOn: string, state: SubscriberState = 'ok') => dueText(sub('x', state, dueOn), TODAY)
   expect([text('2026-12-23', 'late'), text('2026-12-20', 'late'), text(TODAY, 'soon'), text('2026-12-25', 'soon'), text('2026-12-27', 'soon')]).toEqual([
-    'En retard d\'un jour', 'En retard de 4 jours', 'Aujourd\'hui', 'Demain', 'Dans 3 jours'
+    'Retard d\'un jour', 'Retard de 4 jours', 'Aujourd\'hui', 'Demain', 'Dans 3 jours'
   ])
   expect(text('2026-01-01', 'suspended')).toBe('')
   expect(dateText('2027-01-05')).toBe('05/01/2027')

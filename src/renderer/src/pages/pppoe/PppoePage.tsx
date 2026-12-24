@@ -14,7 +14,6 @@ import {
   Option,
   SearchBox,
   Tab,
-  TableCellLayout,
   TabList,
   Toast,
   ToastTitle,
@@ -42,6 +41,7 @@ import { byAddress } from '../../../../shared/network'
 import type { Result } from '../../../../shared/result'
 import { matchesSearch, shortDuration } from '../../active/active-list'
 import { api } from '../../api'
+import { CellText } from '../../components/CellText'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ListGrid } from '../../components/ListGrid'
 import { Page } from '../../components/Page'
@@ -202,11 +202,7 @@ function RouterPppoe({ router }: { router: RouterView }) {
         columnId: 'name',
         compare: (a, b) => text(a.name, b.name),
         renderHeaderCell: () => t('pppoe.columns.name'),
-        renderCell: (s) => (
-          <TableCellLayout truncate description={s.tracking?.phone || undefined}>
-            {s.name}
-          </TableCellLayout>
-        )
+        renderCell: (s) => <CellText text={s.name} description={s.tracking?.phone} />
       }),
       createTableColumn<Subscriber>({
         columnId: 'connection',
@@ -313,7 +309,7 @@ function RouterPppoe({ router }: { router: RouterView }) {
         columnId: 'name',
         compare: (a, b) => text(a.name, b.name),
         renderHeaderCell: () => t('pppoe.columns.name'),
-        renderCell: (c) => <TableCellLayout truncate>{c.name}</TableCellLayout>
+        renderCell: (c) => <CellText text={c.name} />
       }),
       createTableColumn<PppConnection>({
         columnId: 'address',
@@ -358,9 +354,7 @@ function RouterPppoe({ router }: { router: RouterView }) {
         compare: (a, b) => text(a.name, b.name),
         renderHeaderCell: () => t('pppoe.columns.profile'),
         renderCell: (p) => (
-          <TableCellLayout truncate description={p.builtin ? t('pppoe.profile.builtin') : undefined}>
-            {p.name}
-          </TableCellLayout>
+          <CellText text={p.name} description={p.builtin ? t('pppoe.profile.builtin') : undefined} />
         )
       }),
       createTableColumn<PppProfile>({
@@ -450,6 +444,7 @@ function RouterPppoe({ router }: { router: RouterView }) {
           className={styles.search}
           aria-label={t('active.search')}
           placeholder={t('active.search')}
+          dismiss={{ 'aria-label': t('active.clearSearch') }}
           value={search}
           maxLength={60}
           onChange={(_e, d) => setSearch(d.value)}

@@ -89,7 +89,9 @@ Plus la surface est grande, plus le coin est rond.
 
 - `Page` : en-tête (fil d'Ariane, titre, sous-titre, actions) + contenu pleine largeur.
 - Indicateur (tableau de bord) : icône et libellé, grand chiffre, barre de progression facultative, détail.
-- `SettingsCard` : icône, titre, description, contrôle à droite ; cliquable avec un chevron quand elle mène à une sous-page. Cartes d'un groupe espacées de 6 px.
+- `RouterPage` : parties communes des pages d'un routeur (Connectés, Réseau, PPPoE) : dernière lecture et Actualiser (F5), hors ligne, liste vide, aucun routeur.
+- `ListGrid` : tableau triable ; petite fenêtre : il défile en largeur plutôt que d'abréger. `CellText` : texte sur une ligne, lu en entier au survol, description facultative en 14 px. Ne pas écrire de description avec `TableCellLayout` seul : Fluent la met en 12 px.
+- `SettingsCard` : icône 24 px, titre, description, contrôle à droite ; cliquable avec un chevron quand elle mène à une sous-page. Cartes d'un groupe espacées de 6 px.
 - `StatusText` : état d'un routeur, toujours icône colorée + texte (« En ligne », « Connexion… », « Hors ligne »).
 - Connexion : écran du type ouverture de session Windows (logo dans un disque, nom, gérant, mot de passe avec la flèche).
 - Mouvement : voir la section suivante.
@@ -109,6 +111,14 @@ Le mouvement répond aux gestes du gérant ; rien ne bouge tout seul en boucle. 
 
 Si Windows a désactivé les effets d'animation (`prefers-reduced-motion`), tous les mouvements deviennent instantanés (`global.css`).
 
+## Vérifications avant de livrer un écran
+
+- Regarder en clair et en sombre, à 1280 × 720 et à 1024 × 640 (plus petite fenêtre permise).
+- Regarder **en Google Sans** : un poste de développement qui a Aptos ne montre pas la police de la version distribuée, plus large.
+- Tout ce que Chromium dessine lui-même doit suivre le thème : `color-scheme` pour les champs date et nombre (`global.css`), `scrollbarColor` partout où `scrollbarWidth` est employé.
+- Libellés cachés de Fluent en français : `expandIcon` de `Combobox`, `dismiss` de `SearchBox`.
+- Texte à 4,5:1 de contraste au moins, cibles de 24 px au moins.
+
 ## Ce qu'on s'interdit
 
 - Largeur maximale sur les pages, marges qui laissent un vide à droite.
@@ -117,3 +127,4 @@ Si Windows a désactivé les effets d'animation (`prefers-reduced-motion`), tous
 - Couleur seule pour porter une information.
 - Texte sous 14 px.
 - Icônes d'autres familles que Fluent System Icons, emojis.
+- Texte anglais, même pour le Narrateur seulement.
