@@ -73,6 +73,16 @@ const api: MikroApi = {
     clients: invoke(INVOKE.monitorClients),
     traffic: invoke(INVOKE.monitorTraffic)
   },
+  network: {
+    access: invoke(INVOKE.networkAccess),
+    leases: invoke(INVOKE.networkLeases),
+    cookies: invoke(INVOKE.networkCookies),
+    devices: invoke(INVOKE.networkDevices),
+    addAccess: invoke(INVOKE.networkAddAccess),
+    changeAccess: invoke(INVOKE.networkChangeAccess),
+    changeLease: invoke(INVOKE.networkChangeLease),
+    removeCookie: invoke(INVOKE.networkRemoveCookie)
+  },
   sales: {
     report: invoke(INVOKE.salesReport),
     cancel: invoke(INVOKE.salesCancel),

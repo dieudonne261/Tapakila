@@ -1,6 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage } from 'electron'
 import { mkdirSync } from 'node:fs'
-import { release } from 'node:os'
+import { networkInterfaces, release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import appIcon from '../../resources/icon.ico?asset'
@@ -19,6 +19,7 @@ import { registerIpc } from './ipc/handlers'
 import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
 import { MonitorService } from './monitor/monitor-service'
+import { NetworkService } from './network/network-service'
 import { createPrintEngine } from './print/print-engine'
 import { PrintService } from './print/print-service'
 import { ProfileService } from './profiles/profile-service'
@@ -57,6 +58,12 @@ if (!app.requestSingleInstanceLock()) {
     mainWindow.focus()
   })
   void app.whenReady().then(start)
+}
+
+/** Cartes réseau de ce PC, relues à chaque demande : le Wi-Fi peut changer. */
+function thisComputer(): { macs: string[]; addresses: string[] } {
+  const cards = Object.values(networkInterfaces()).flatMap((card) => card ?? []).filter((c) => !c.internal)
+  return { macs: cards.map((c) => c.mac.toUpperCase()), addresses: cards.map((c) => c.address) }
 }
 
 function openData(dataDir: string, logger: Logger): DB | null {
@@ -195,6 +202,7 @@ function start(): void {
     print,
     active,
     monitor: new MonitorService({ routers }),
+    network: new NetworkService({ routers, audit, self: thisComputer }),
     sales,
     cash
   })

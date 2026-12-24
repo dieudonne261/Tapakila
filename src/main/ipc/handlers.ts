@@ -1,6 +1,8 @@
 import type { AppInfo, ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import {
+  AccessAddSchema,
+  AccessChangeSchema,
   CashCloseSchema,
   CashHistorySchema,
   CashMoveSchema,
@@ -9,8 +11,10 @@ import {
   CashRoutersSchema,
   ChangePasswordSchema,
   ClientDisconnectSchema,
+  CookieRemoveSchema,
   HostRemoveSchema,
   IdSchema,
+  LeaseChangeSchema,
   LoginSchema,
   PrintPrepareSchema,
   ProfileCopySchema,
@@ -34,6 +38,7 @@ import type { ActiveService } from '../active/active-service'
 import type { AuthService } from '../auth/auth-service'
 import type { CashService } from '../cash/cash-service'
 import type { MonitorService } from '../monitor/monitor-service'
+import type { NetworkService } from '../network/network-service'
 import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
@@ -58,6 +63,7 @@ export interface IpcDeps {
   print?: PrintService
   active?: ActiveService
   monitor?: MonitorService
+  network?: NetworkService
   sales?: SalesService
   cash?: CashService
 }
@@ -131,6 +137,18 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   if (monitor) {
     reg.handle(INVOKE.monitorClients, ProfilesListSchema, ({ routerId }) => monitor.clients(routerId))
     reg.handle(INVOKE.monitorTraffic, ProfilesListSchema, ({ routerId }) => monitor.traffic(routerId))
+  }
+
+  const network = deps.network
+  if (network) {
+    reg.handle(INVOKE.networkAccess, ProfilesListSchema, ({ routerId }) => network.access(routerId))
+    reg.handle(INVOKE.networkLeases, ProfilesListSchema, ({ routerId }) => network.leases(routerId))
+    reg.handle(INVOKE.networkCookies, ProfilesListSchema, ({ routerId }) => network.cookies(routerId))
+    reg.handle(INVOKE.networkDevices, ProfilesListSchema, ({ routerId }) => network.devices(routerId))
+    reg.handle(INVOKE.networkAddAccess, AccessAddSchema, (input) => network.addAccess(input))
+    reg.handle(INVOKE.networkChangeAccess, AccessChangeSchema, (input) => network.changeAccess(input))
+    reg.handle(INVOKE.networkChangeLease, LeaseChangeSchema, (input) => network.changeLease(input))
+    reg.handle(INVOKE.networkRemoveCookie, CookieRemoveSchema, (input) => network.removeCookie(input))
   }
 
   const sales = deps.sales

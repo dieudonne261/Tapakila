@@ -59,7 +59,23 @@ const hotspot = createFakeHotspot({
     { user: 'T-' + mac(60), address: '10.5.50.60', 'mac-address': mac(60), uptime: '3m', 'session-time-left': '27m' }
   ],
   scripts: sales,
-  cookies: clients.map((c) => ({ user: c.user, 'mac-address': c['mac-address'] })),
+  bindings: [
+    { 'mac-address': mac(81), type: 'bypassed', comment: 'Imprimante', disabled: 'false' },
+    { 'mac-address': mac(90), type: 'blocked', comment: 'Voisin', disabled: 'false' },
+    { address: '10.5.50.200-10.5.50.210', type: 'regular', comment: '', disabled: 'true' }
+  ],
+  leases: [
+    ...clients.map((c, i) => ({
+      address: c.address,
+      'mac-address': c['mac-address'],
+      'host-name': i % 4 === 0 ? '' : `Galaxy-A${i + 10}`,
+      dynamic: 'true',
+      status: 'bound',
+      'last-seen': `${i}m12s`
+    })),
+    { address: '10.5.50.81', 'mac-address': mac(81), 'host-name': 'EPSON', comment: 'Imprimante', dynamic: 'false', status: 'waiting', 'last-seen': 'never' }
+  ],
+  cookies: clients.map((c) => ({ user: c.user, 'mac-address': c['mac-address'], 'expires-in': '2d4h' })),
   hosts: [
     ...clients.map((c) => ({ 'mac-address': c['mac-address'], address: c.address, authorized: 'true', bypassed: 'false' })),
     { 'mac-address': mac(80), address: '10.5.50.80', authorized: 'false', bypassed: 'false' },

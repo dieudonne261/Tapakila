@@ -6,6 +6,7 @@ import { AppError } from '../errors'
 import type { Params, Row, RunOptions } from '../routeros/client'
 import { routerError } from '../routeros/errors'
 import { anyOf } from '../routeros/query'
+import { removeRow } from '../routeros/remove-row'
 
 const USERS = '/ip/hotspot/user'
 const ACTIVE = '/ip/hotspot/active'
@@ -198,14 +199,8 @@ export class ActiveService {
     for (const row of sessions) await this.remove(routerId, ACTIVE, row['.id'] ?? '')
   }
 
-  /** Déjà parti de lui-même : le but est atteint. */
-  private async remove(routerId: number, table: string, id: string): Promise<void> {
-    try {
-      await this.run(routerId, `${table}/remove`, { '.id': id })
-    } catch (err) {
-      const gone = err instanceof AppError && err.code === 'ROUTER_TRAP' && /no such item/i.test(err.detail ?? '')
-      if (!gone) throw err
-    }
+  private remove(routerId: number, table: string, id: string): Promise<void> {
+    return removeRow((command, params = {}) => this.run(routerId, command, params), table, id)
   }
 
   /** Profil et expiration des clients en ligne : seuls les tickets inconnus ou trop anciens sont demandés. */

@@ -265,6 +265,59 @@ export interface HotspotHost {
 export type TicketAction = 'disable' | 'enable' | 'reset'
 export const TICKET_ACTIONS: readonly TicketAction[] = ['disable', 'enable', 'reset']
 
+// Réseau (lot 5)
+
+/** `regular` : fait dans Winbox, l'appareil se connecte normalement. */
+export type AccessType = 'bypassed' | 'blocked' | 'regular'
+
+export interface AccessEntry {
+  id: string
+  /** Commentaire sur le routeur. */
+  name: string
+  /** Vides si l'accès ne les précise pas. */
+  mac: string
+  /** Adresse, ou plage. */
+  address: string
+  type: AccessType
+  enabled: boolean
+}
+
+export type AccessAction = 'enable' | 'disable' | 'remove'
+export const ACCESS_ACTIONS: readonly AccessAction[] = ['enable', 'disable', 'remove']
+
+export interface AccessAddInput {
+  routerId: number
+  mac: string
+  type: 'bypassed' | 'blocked'
+  name: string
+}
+
+export interface LeaseView {
+  id: string
+  /** Commentaire, sinon nom annoncé par l'appareil. */
+  name: string
+  address: string
+  mac: string
+  fixed: boolean
+  /** Secondes depuis la dernière demande ; `null` : jamais vu. */
+  lastSeen: number | null
+}
+
+export interface HotspotCookie {
+  id: string
+  user: string
+  mac: string
+  /** Secondes ; `null` : inconnu. */
+  expiresIn: number | null
+}
+
+/** Appareil vu par le hotspot ou le serveur DHCP. */
+export interface NetworkDevice {
+  mac: string
+  address: string
+  name: string
+}
+
 // Trafic (lot 3)
 
 export interface InterfaceCounters {
@@ -483,6 +536,23 @@ export interface MikroApi {
   monitor: {
     clients(input: { routerId: number }): Promise<Result<number>>
     traffic(input: { routerId: number }): Promise<Result<TrafficSample>>
+  }
+  network: {
+    access(input: { routerId: number }): Promise<Result<AccessEntry[]>>
+    leases(input: { routerId: number }): Promise<Result<LeaseView[]>>
+    cookies(input: { routerId: number }): Promise<Result<HotspotCookie[]>>
+    devices(input: { routerId: number }): Promise<Result<NetworkDevice[]>>
+    addAccess(input: AccessAddInput): Promise<Result<void>>
+    changeAccess(input: {
+      routerId: number
+      id: string
+      mac: string
+      address: string
+      action: AccessAction
+    }): Promise<Result<void>>
+    /** `fixed` : garder cette adresse, ou la rendre automatique. */
+    changeLease(input: { routerId: number; id: string; mac: string; fixed: boolean }): Promise<Result<void>>
+    removeCookie(input: { routerId: number; id: string; user: string }): Promise<Result<void>>
   }
   sales: {
     report(input: SalesQuery): Promise<Result<SalesReport>>

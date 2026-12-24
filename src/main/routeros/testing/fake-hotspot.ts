@@ -11,6 +11,8 @@ export interface FakeHotspotSeed {
   active?: Row[]
   cookies?: Row[]
   hosts?: Row[]
+  bindings?: Row[]
+  leases?: Row[]
   /** Ventes et autres scripts : `{ name, source, comment }`. */
   scripts?: Row[]
   /** Horloge du routeur ; sans elle, `/system/clock` répond l'heure du PC. */
@@ -24,6 +26,8 @@ export interface FakeHotspot {
   active: Row[]
   cookies: Row[]
   hosts: Row[]
+  bindings: Row[]
+  leases: Row[]
   scripts: Row[]
   clock: { date: string; time: string } | undefined
   run(command: string, params?: Params, opts?: RunOptions): Promise<Row[]>
@@ -37,6 +41,8 @@ const SCHEDULERS = '/system/scheduler'
 const ACTIVE = '/ip/hotspot/active'
 const COOKIES = '/ip/hotspot/cookie'
 const HOSTS = '/ip/hotspot/host'
+const BINDINGS = '/ip/hotspot/ip-binding'
+const LEASES = '/ip/dhcp-server/lease'
 const SCRIPTS = '/system/script'
 const CLOCK = '/system/clock'
 
@@ -75,6 +81,8 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     [ACTIVE]: (seed.active ?? []).map(withId),
     [COOKIES]: (seed.cookies ?? []).map(withId),
     [HOSTS]: (seed.hosts ?? []).map(withId),
+    [BINDINGS]: (seed.bindings ?? []).map(withId),
+    [LEASES]: (seed.leases ?? []).map(withId),
     [SCRIPTS]: (seed.scripts ?? []).map(withId)
   }
   const state = { clock: seed.clock }
@@ -88,7 +96,8 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     if (action === 'print') {
       return table.filter((row) => matches(row, query)).map((row) => ({ ...row }))
     }
-    const { '.id': id, ...values } = params
+    const { '.id': rowId, numbers, ...values } = params
+    const id = rowId ?? numbers
     const taken =
       values['name'] !== undefined && table.some((row) => row['.id'] !== id && row['name'] === values['name'])
     if (taken && table === tables[USERS]) {
@@ -107,6 +116,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     if (action === 'set') table[index] = { ...table[index], ...values }
     else if (action === 'remove') table.splice(index, 1)
     else if (action === 'reset-counters') table[index] = { ...table[index], uptime: '0s', 'bytes-in': '0', 'bytes-out': '0' }
+    else if (action === 'make-static') table[index] = { ...table[index], dynamic: 'false' }
     else throw new AppError('ROUTER_TRAP', 'no such command')
     return []
   }
@@ -133,6 +143,8 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
     active: tables[ACTIVE]!,
     cookies: tables[COOKIES]!,
     hosts: tables[HOSTS]!,
+    bindings: tables[BINDINGS]!,
+    leases: tables[LEASES]!,
     scripts: tables[SCRIPTS]!,
     get clock() {
       return state.clock
@@ -148,6 +160,7 @@ export function createFakeHotspot(seed: FakeHotspotSeed = {}): FakeHotspot {
       ...Object.keys(tables).flatMap((path) =>
         ['print', 'add', 'set', 'remove', 'reset-counters'].map((a) => [`${path}/${a}`, handler])
       ),
+      [`${LEASES}/make-static`, handler],
       [`${CLOCK}/print`, handler]
     ])
   }

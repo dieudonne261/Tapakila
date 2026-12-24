@@ -1,7 +1,8 @@
 // Schémas zod partagés : le processus principal valide chaque appel, l'interface s'en sert pour ses formulaires.
 import { z } from 'zod'
-import { CASH_MOVES, CASH_OUTPUTS, EXPIRE_MODES, EXPORT_FORMATS, TICKET_ACTIONS } from './api'
+import { ACCESS_ACTIONS, CASH_MOVES, CASH_OUTPUTS, EXPIRE_MODES, EXPORT_FORMATS, TICKET_ACTIONS } from './api'
 import { durationSeconds } from './duration'
+import { normalMac } from './network'
 import { isDay, PERIOD_KINDS } from './periods'
 import { SHEET_MODELS } from './print'
 import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
@@ -164,6 +165,33 @@ export const HostRemoveSchema = z.strictObject({
   id: rosId,
   mac: z.string().regex(/^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/)
 })
+
+export const AccessAddSchema = z.strictObject({
+  routerId: id,
+  mac: z.string().transform((text, ctx) => {
+    const mac = normalMac(text)
+    if (mac === null) ctx.addIssue({ code: 'custom', message: 'mac' })
+    return mac ?? z.NEVER
+  }),
+  type: z.enum(['bypassed', 'blocked']),
+  name: z
+    .string()
+    .trim()
+    .min(1)
+    .max(40)
+    .regex(/^[^\p{Cc}]*$/u)
+})
+/** MAC et adresse telles qu'affichées : elles prouvent que la ligne est toujours la même. */
+const shownText = z.string().max(100)
+export const AccessChangeSchema = z.strictObject({
+  routerId: id,
+  id: rosId,
+  mac: shownText,
+  address: shownText,
+  action: z.enum(ACCESS_ACTIONS)
+})
+export const LeaseChangeSchema = z.strictObject({ routerId: id, id: rosId, mac: shownText, fixed: z.boolean() })
+export const CookieRemoveSchema = z.strictObject({ routerId: id, id: rosId, user: z.string().max(200) })
 
 export const SalesQuerySchema = z.strictObject({
   kind: z.enum(PERIOD_KINDS),
