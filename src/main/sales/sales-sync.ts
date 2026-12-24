@@ -78,6 +78,12 @@ export class SalesSync extends EventEmitter<{ changed: [] }> {
     return this.reads.get(routerId) ?? null
   }
 
+  /** Relit tout de suite les routeurs en ligne ; se termine avec la dernière lecture, réussie ou non. */
+  async refresh(): Promise<void> {
+    for (const id of [...this.watches.keys()]) this.tick(id)
+    await Promise.all([...this.watches.values()].map((w) => w.running))
+  }
+
   private follow(status: RouterStatus): void {
     if (this.closed) return
     if (status.state !== 'online') return this.unwatch(status.id)

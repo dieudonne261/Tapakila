@@ -96,7 +96,7 @@ export function createPrintEngine(opts: { logoPath: string; parent: () => Browse
 
     print: (pdf, pages) =>
       withDocument({ body: pdf, type: 'application/pdf', extension: 'pdf' }, { plugins: true }, async (win) => {
-        await waitForPages(win, pages)
+        await waitForPages(win, pages ?? pageCount(pdf))
         return new Promise<boolean>((resolve, reject) => {
           win.webContents.print({ silent: false, pageSize: 'A4' }, (success, reason) => {
             if (success) resolve(true)

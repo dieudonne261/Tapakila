@@ -12,8 +12,8 @@ export interface PrintEngine {
   logoUrl: string
   /** `pages` : nombre attendu, vérifié ; `footer` : texte au bas de chaque page, avec son numéro. */
   toPdf(html: string, opts: { pages?: number; footer?: string }): Promise<Uint8Array>
-  /** Ouvre la fenêtre d'impression de Windows ; `false` : annulée. */
-  print(pdf: Uint8Array, pages: number): Promise<boolean>
+  /** Ouvre la fenêtre d'impression de Windows ; `false` : annulée. `pages` : compté dans le document si absent. */
+  print(pdf: Uint8Array, pages?: number): Promise<boolean>
   /** Demande où enregistrer (PDF ou Excel, selon l'extension) ; `false` : annulé. */
   save(data: Uint8Array, fileName: string): Promise<boolean>
 }

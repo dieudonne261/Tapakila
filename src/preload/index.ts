@@ -79,6 +79,17 @@ const api: MikroApi = {
     silentProfiles: invoke(INVOKE.salesSilent),
     export: invoke(INVOKE.salesExport)
   },
+  cash: {
+    state: invoke(INVOKE.cashState),
+    refresh: invoke(INVOKE.cashRefresh),
+    open: invoke(INVOKE.cashOpen),
+    move: invoke(INVOKE.cashMove),
+    removeMovement: invoke(INVOKE.cashRemoveMovement),
+    close: invoke(INVOKE.cashClose),
+    history: invoke(INVOKE.cashHistory),
+    setRouters: invoke(INVOKE.cashSetRouters),
+    print: invoke(INVOKE.cashPrint)
+  },
   print: {
     prepare: invoke(INVOKE.printPrepare),
     print: invoke(INVOKE.printPrint),

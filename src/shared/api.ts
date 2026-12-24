@@ -343,6 +343,93 @@ export interface SilentProfile {
 export type ExportFormat = 'xlsx' | 'pdf'
 export const EXPORT_FORMATS: readonly ExportFormat[] = ['xlsx', 'pdf']
 
+// Caisse
+
+/** Seule monnaie de la caisse ; les ventes dans une autre devise n'y entrent pas. */
+export const CASH_CURRENCY = 'Ar'
+
+export type CashMoveKind = 'in' | 'out'
+export const CASH_MOVES: readonly CashMoveKind[] = ['in', 'out']
+
+export type CashOutput = 'printer' | 'pdf'
+export const CASH_OUTPUTS: readonly CashOutput[] = ['printer', 'pdf']
+
+export interface CashMovement {
+  id: number
+  at: string
+  kind: CashMoveKind
+  amount: number
+  reason: string
+}
+
+/** Contenu d'une caisse, ouverte ou clôturée. */
+export interface CashFigures {
+  id: number
+  openedAt: string
+  float: number
+  /** `late` : part des ventes faites avant la clôture précédente, lues après elle. */
+  sales: { count: number; amount: number }
+  late: { count: number; amount: number }
+  entries: number
+  exits: number
+  /** Tickets payés pas encore utilisés à la clôture précédente, à retirer. */
+  carried: number
+  /** Dans le tiroir ; pour une caisse ouverte, sans les tickets payés pas encore utilisés. */
+  expected: number
+}
+
+export interface CashSession extends CashFigures {
+  /** Les plus récents d'abord. */
+  movements: CashMovement[]
+}
+
+export interface CashClosing extends CashFigures {
+  closedAt: string
+  unused: number
+  counted: number
+  /** Compté moins attendu : négatif = manque. */
+  gap: number
+  comment: string
+}
+
+export interface CashRouter {
+  id: number
+  name: string
+  currency: string
+  inCash: boolean
+}
+
+export interface CashState {
+  /** `null` : caisse fermée. */
+  session: CashSession | null
+  /** Dernière clôture. */
+  previous: CashClosing | null
+  routers: CashRouter[]
+}
+
+export interface CashHistory {
+  period: Period
+  /** Les plus récentes d'abord. */
+  closings: CashClosing[]
+  /** Manques et surplus séparés : ils ne doivent pas s'effacer l'un l'autre. */
+  missing: number
+  extra: number
+}
+
+export interface CashCloseInput {
+  counted: number
+  unused: number
+  comment: string
+  /** Attendu affiché au gérant, sans `unused` : la clôture est refusée s'il a changé. */
+  expected: number
+}
+
+export interface CashPrintInput {
+  /** Une clôture, ou le mois de `day`. */
+  target: { id: number } | { day: string }
+  output: CashOutput
+}
+
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
 export interface MikroApi {
   app: {
@@ -403,6 +490,20 @@ export interface MikroApi {
     silentProfiles(): Promise<Result<SilentProfile[]>>
     /** `false` : enregistrement annulé. */
     export(input: { query: SalesQuery; format: ExportFormat }): Promise<Result<boolean>>
+  }
+  cash: {
+    state(): Promise<Result<CashState>>
+    /** Relit les ventes des routeurs en ligne ; rend la main au plus tard après quelques secondes. */
+    refresh(): Promise<Result<void>>
+    open(input: { float: number }): Promise<Result<void>>
+    move(input: { kind: CashMoveKind; amount: number; reason: string }): Promise<Result<void>>
+    removeMovement(input: { id: number }): Promise<Result<void>>
+    close(input: CashCloseInput): Promise<Result<CashClosing>>
+    history(input: { day: string }): Promise<Result<CashHistory>>
+    /** Routeurs dont l'argent arrive dans cette caisse. */
+    setRouters(input: { ids: number[] }): Promise<Result<void>>
+    /** `false` : annulé dans la fenêtre de Windows. */
+    print(input: CashPrintInput): Promise<Result<boolean>>
   }
   print: {
     prepare(input: { id: number; model: SheetModel }): Promise<Result<PrintPreview>>

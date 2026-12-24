@@ -1,6 +1,12 @@
 import type { AppInfo, ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import {
+  CashCloseSchema,
+  CashHistorySchema,
+  CashMoveSchema,
+  CashOpenSchema,
+  CashPrintSchema,
+  CashRoutersSchema,
   ChangePasswordSchema,
   ClientDisconnectSchema,
   HostRemoveSchema,
@@ -26,6 +32,7 @@ import {
 } from '../../shared/schemas'
 import type { ActiveService } from '../active/active-service'
 import type { AuthService } from '../auth/auth-service'
+import type { CashService } from '../cash/cash-service'
 import type { MonitorService } from '../monitor/monitor-service'
 import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
@@ -52,6 +59,7 @@ export interface IpcDeps {
   active?: ActiveService
   monitor?: MonitorService
   sales?: SalesService
+  cash?: CashService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -131,6 +139,19 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.salesCancel, SaleCancelSchema, (input) => sales.cancel(input))
     reg.handle(INVOKE.salesSilent, null, () => sales.silentProfiles())
     reg.handle(INVOKE.salesExport, SalesExportSchema, (input) => sales.export(input))
+  }
+
+  const cash = deps.cash
+  if (cash) {
+    reg.handle(INVOKE.cashState, null, () => cash.state())
+    reg.handle(INVOKE.cashRefresh, null, () => cash.refresh())
+    reg.handle(INVOKE.cashOpen, CashOpenSchema, (input) => cash.open(input))
+    reg.handle(INVOKE.cashMove, CashMoveSchema, (input) => cash.move(input))
+    reg.handle(INVOKE.cashRemoveMovement, IdSchema, (input) => cash.removeMovement(input))
+    reg.handle(INVOKE.cashClose, CashCloseSchema, (input) => cash.close(input))
+    reg.handle(INVOKE.cashHistory, CashHistorySchema, (input) => cash.history(input))
+    reg.handle(INVOKE.cashSetRouters, CashRoutersSchema, (input) => cash.setRouters(input))
+    reg.handle(INVOKE.cashPrint, CashPrintSchema, (input) => cash.print(input))
   }
 
   const print = deps.print

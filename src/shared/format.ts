@@ -1,4 +1,5 @@
 // Prix, durées et quantités de données en toutes lettres, communs à l'écran et aux tickets imprimés.
+import { CASH_CURRENCY, type CashClosing, type CashFigures } from './api'
 import { durationSeconds } from './duration'
 import { t } from './i18n'
 import type { PeriodKind } from './periods'
@@ -46,4 +47,41 @@ export function dataText(bytes: number): string {
   const gb = bytes / 1024 ** 3
   const [value, unit] = gb >= 1 ? [gb, t('tickets.units.gb')] : [bytes / 1024 ** 2, t('tickets.units.mb')]
   return `${value.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${unit}`
+}
+
+/** Heure du PC : « 24/12/2026 19:05 ». */
+export function clockText(iso: string): string {
+  const date = new Date(iso)
+  const two = (n: number): string => String(n).padStart(2, '0')
+  return `${two(date.getDate())}/${two(date.getMonth() + 1)}/${date.getFullYear()} ${two(date.getHours())}:${two(date.getMinutes())}`
+}
+
+/** « Manque de 1 000 Ar », « Surplus de 500 Ar », « Aucun écart ». */
+export function gapText(gap: number, currency: string): string {
+  if (gap === 0) return t('cash.noGap')
+  return t(gap < 0 ? 'cash.missing' : 'cash.extra', { amount: priceText(Math.abs(gap), currency) })
+}
+
+/** Calcul de l'attendu, ligne par ligne ; les lignes nulles facultatives sont omises. */
+export function cashLines(figures: CashFigures | CashClosing): { key: string; label: string; amount: string }[] {
+  const signed = (amount: number, sign: '+' | '−'): string => `${sign} ${priceText(amount, CASH_CURRENCY)}`
+  const { sales, late, entries, exits, carried } = figures
+  const unused = 'unused' in figures ? figures.unused : 0
+  return [
+    { key: 'float', label: t('cash.float'), amount: priceText(figures.float, CASH_CURRENCY), shown: true },
+    {
+      key: 'sales',
+      label:
+        t('cash.salesLine', { n: sales.count }) +
+        (late.count === 0 ? '' : t('cash.lateLine', { n: late.count, amount: priceText(late.amount, CASH_CURRENCY) })),
+      amount: signed(sales.amount, '+'),
+      shown: true
+    },
+    { key: 'entries', label: t('cash.entries'), amount: signed(entries, '+'), shown: true },
+    { key: 'exits', label: t('cash.exits'), amount: signed(exits, '−'), shown: true },
+    { key: 'carried', label: t('cash.carried'), amount: signed(carried, '−'), shown: carried > 0 },
+    { key: 'unused', label: t('cash.unusedLine'), amount: signed(unused, '+'), shown: unused > 0 }
+  ]
+    .filter((line) => line.shown)
+    .map(({ key, label, amount }) => ({ key, label, amount }))
 }

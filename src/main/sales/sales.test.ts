@@ -126,6 +126,16 @@ test('vente juste avant minuit, lue après : présente, au bon jour', async () =
   expect(service.report(query()).sales).toMatchObject([{ code: 'nuit', soldAt: '2026-12-24T23:59:50' }])
 })
 
+test('relecture demandée : la vente est là quand elle se termine', async () => {
+  sync.start()
+  await settle()
+  hotspot.scripts.push(sale('dec/24/2026', '14:59:58', 'derniere'))
+  await sync.refresh()
+  expect(service.report(query()).sales.map((s) => s.code)).toEqual(['derniere'])
+  offline = true
+  await expect(sync.refresh()).resolves.toBeUndefined()
+})
+
 test('RouterOS 7 : dates écrites autrement', async () => {
   hotspot.clock = { date: '2026-12-24', time: '15:00:00' }
   sync.start()

@@ -9,6 +9,8 @@ import { EVENTS } from '../shared/channels'
 import { ActiveService } from './active/active-service'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
+import { CashRepository } from './cash/cash-repository'
+import { CashService } from './cash/cash-service'
 import { prepareDatabaseFile, resolveDataDir } from './data-dir'
 import { runDailyBackup } from './db/backup'
 import { migrate, openDatabase, type DB } from './db/database'
@@ -150,6 +152,8 @@ function start(): void {
     changed: salesChanged
   })
 
+  const cash = new CashService({ repo: new CashRepository(db), sync: salesSync, settings, engine, audit })
+
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
   let quitting = false
   app.on('will-quit', (event) => {
@@ -190,7 +194,8 @@ function start(): void {
     print,
     active,
     monitor: new MonitorService({ routers }),
-    sales
+    sales,
+    cash
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.

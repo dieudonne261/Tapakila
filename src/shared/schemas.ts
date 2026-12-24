@@ -1,6 +1,6 @@
 // Schémas zod partagés : le processus principal valide chaque appel, l'interface s'en sert pour ses formulaires.
 import { z } from 'zod'
-import { EXPIRE_MODES, EXPORT_FORMATS, TICKET_ACTIONS } from './api'
+import { CASH_MOVES, CASH_OUTPUTS, EXPIRE_MODES, EXPORT_FORMATS, TICKET_ACTIONS } from './api'
 import { durationSeconds } from './duration'
 import { isDay, PERIOD_KINDS } from './periods'
 import { SHEET_MODELS } from './print'
@@ -173,3 +173,26 @@ export const SalesQuerySchema = z.strictObject({
 })
 export const SaleCancelSchema = z.strictObject({ id, reason: z.string().trim().min(3).max(100) })
 export const SalesExportSchema = z.strictObject({ query: SalesQuerySchema, format: z.enum(EXPORT_FORMATS) })
+
+/** Ariary : pas de centimes. */
+const cash = z.number().int().min(0).max(1_000_000_000)
+
+export const CashOpenSchema = z.strictObject({ float: cash })
+export const CashMoveSchema = z.strictObject({
+  kind: z.enum(CASH_MOVES),
+  amount: cash.min(1),
+  reason: z.string().trim().min(3).max(100)
+})
+export const CashCloseSchema = z.strictObject({
+  counted: cash,
+  unused: cash,
+  comment: z.string().trim().max(300),
+  expected: z.number()
+})
+const day = z.string().refine(isDay)
+export const CashHistorySchema = z.strictObject({ day })
+export const CashRoutersSchema = z.strictObject({ ids: z.array(id).max(1000) })
+export const CashPrintSchema = z.strictObject({
+  target: z.union([z.strictObject({ id }), z.strictObject({ day })]),
+  output: z.enum(CASH_OUTPUTS)
+})

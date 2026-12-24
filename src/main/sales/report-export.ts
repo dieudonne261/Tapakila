@@ -3,6 +3,7 @@ import type { SalesReport, SaleTotal } from '../../shared/api'
 import { priceText } from '../../shared/format'
 import { t } from '../../shared/i18n'
 import type { PeriodKind } from '../../shared/periods'
+import { esc, reportPage } from '../export/report-page'
 import { buildXlsx, type Cell } from '../export/xlsx'
 
 export interface ReportHeader {
@@ -16,34 +17,11 @@ export interface ReportHeader {
   printedAt: string
 }
 
-const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }
-const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => ESCAPES[c]!)
-
 const day = (iso: string): string => `${iso.slice(8, 10)}/${iso.slice(5, 7)}/${iso.slice(0, 4)}`
 
 export function bucketText(kind: PeriodKind, name: string): string {
   return kind === 'day' ? t('sales.hour', { from: Number(name), to: Number(name) + 1 }) : day(name)
 }
-
-const CSS = `
-@page { size: A4; margin: 14mm 14mm 16mm }
-* { box-sizing: border-box }
-body { margin: 0; font: 10pt/1.4 "Segoe UI", Arial, sans-serif; color: #000 }
-header { display: flex; align-items: center; gap: 4mm; padding-bottom: 4mm; border-bottom: .5mm solid #000 }
-header img { height: 12mm }
-header div { flex: 1 }
-h1 { margin: 0; font-size: 16pt; line-height: 1.2 }
-h2 { margin: 7mm 0 2mm; font-size: 11.5pt; break-after: avoid }
-.figures { display: flex; gap: 12mm; margin-top: 6mm }
-.figures b { display: block; font-size: 17pt; line-height: 1.25 }
-table { width: 100%; border-collapse: collapse }
-th, td { padding: 1.2mm 2mm; text-align: left; border-bottom: .2mm solid #bbb }
-th { border-bottom: .4mm solid #000 }
-.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
-tr { break-inside: avoid }
-.cancelled td { text-decoration: line-through; color: #555 }
-.cancelled td.reason { text-decoration: none }
-`
 
 export function renderReport(report: SalesReport, header: ReportHeader): string {
   const money = (amount: number): string => esc(priceText(amount, report.currency))
@@ -78,21 +56,20 @@ export function renderReport(report: SalesReport, header: ReportHeader): string 
           )
           .join('') +
         '</tbody></table>'
-  return (
-    '<!doctype html><html lang="fr"><head><meta charset="utf-8">' +
-    `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src ${header.logoUrl.split(':')[0]}:; style-src 'unsafe-inline'">` +
-    `<title>${esc(t('sales.reportTitle', { period: header.period }))}</title><style>${CSS}</style></head><body>` +
-    `<header><img src="${esc(header.logoUrl)}" alt=""><div><h1>${esc(t('sales.reportTitle', { period: header.period }))}</h1>` +
-    `${esc(header.businessName)}, ${esc(header.scope)}</div><div class="n">${esc(t('sales.printedAt', { date: header.printedAt }))}</div></header>` +
-    `<section class="figures"><div>${esc(t('sales.amount'))}<b>${money(report.total.amount)}</b></div>` +
-    `<div>${esc(t('sales.tickets'))}<b>${report.total.count}</b></div>` +
-    `<div>${esc(t(report.period.current ? 'sales.previousSoFar' : 'sales.previous'))}<b>${money(report.previous.amount)}</b></div></section>` +
-    table(t('sales.byProfile'), t('sales.columns.profile'), report.byProfile) +
-    table(t('sales.byRouter'), t('sales.columns.router'), report.byRouter) +
-    table(t(header.kind === 'day' ? 'sales.byHour' : 'sales.byDay'), t(header.kind === 'day' ? 'sales.columns.hour' : 'sales.columns.day'), buckets) +
-    detail +
-    '</body></html>'
-  )
+  return reportPage({
+    title: t('sales.reportTitle', { period: header.period }),
+    subtitle: `${header.businessName}, ${header.scope}`,
+    logoUrl: header.logoUrl,
+    printedAt: header.printedAt,
+    body:
+      `<section class="figures"><div>${esc(t('sales.amount'))}<b>${money(report.total.amount)}</b></div>` +
+      `<div>${esc(t('sales.tickets'))}<b>${report.total.count}</b></div>` +
+      `<div>${esc(t(report.period.current ? 'sales.previousSoFar' : 'sales.previous'))}<b>${money(report.previous.amount)}</b></div></section>` +
+      table(t('sales.byProfile'), t('sales.columns.profile'), report.byProfile) +
+      table(t('sales.byRouter'), t('sales.columns.router'), report.byRouter) +
+      table(t(header.kind === 'day' ? 'sales.byHour' : 'sales.byDay'), t(header.kind === 'day' ? 'sales.columns.hour' : 'sales.columns.day'), buckets) +
+      detail
+  })
 }
 
 export function reportWorkbook(report: SalesReport, header: ReportHeader): Buffer {
