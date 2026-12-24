@@ -15,7 +15,7 @@ Un ticket dont le signal Wi-Fi est découpé, en noir et blanc. Kit et guide d'u
 - Noir en thème clair. En thème sombre, la version blanche du kit, aux découpes élargies : jamais le noir simplement inversé.
 - Le violet du kit n'est pas repris : l'accent reste noir ou blanc.
 - Icône de la fenêtre et de la barre des tâches : `resources/icon.ico`, tuile noire du kit (`02-app-icon`), de 16 à 256 px, en version réduite jusqu'à 40 px.
-- Le logo Dede Services (Dd, `assets/logo-dede-services.png`) reste réservé aux tickets imprimés.
+- Le logo Dede Services (Dd, `resources/logo-dede-services.png`) reste réservé aux tickets imprimés.
 
 ## Couleurs
 

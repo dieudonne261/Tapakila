@@ -249,6 +249,6 @@ Durées estimées pour un développeur à temps plein ; chaque lot se termine pa
 - [ ] Qui développe : seul, avec Claude, ou un prestataire ? Les durées du planning en dépendent.
 - [ ] Moment où une vente est comptée : à la première connexion du ticket (proposé, comme Mikhmon) ou à l'impression.
 - [ ] Mise à jour de RouterOS v6 vers v7 sur certains routeurs : à décider routeur par routeur ; le logiciel reste compatible v6.
-- [ ] Modèles de tickets A4 à reprendre en priorité (combien de tickets par page, informations affichées).
+- [x] Modèles de tickets A4 : les deux modèles Dede Services de Mikhmon, 18 tickets par page (normal) et 40 (petit).
 - [ ] Nom commercial du produit pour la future vente.
 - [ ] Effet Mica : prévu dès la V1, à désactiver si le PC de caisse est trop lent.
