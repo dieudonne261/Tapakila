@@ -6,3 +6,5 @@ dist/
 *.db-shm
 *.log
 .superpowers/
+# Police Microsoft, non distribuable (facultative, voir docs/design/interface-windows11.md)
+src/renderer/src/assets/fonts/aptos*.ttf

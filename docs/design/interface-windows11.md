@@ -46,6 +46,8 @@ Plus la surface est grande, plus le coin est rond.
 
 ## Typographie
 
+**Aptos (facultative)** : si `aptos.ttf`, `aptos-semibold.ttf` et `aptos-bold.ttf` sont présents dans `src/renderer/src/assets/fonts`, l'interface s'affiche en Aptos (`src/renderer/src/aptos.ts`) ; sinon en Google Sans. C'est une police de Microsoft, dont la licence n'autorise pas la distribution dans un logiciel : ces fichiers sont ignorés par Git et **doivent être retirés avant de compiler une version destinée à d'autres**, car la compilation les copie dans `out/`.
+
 **Google Sans**, intégrée au logiciel (licence libre SIL OFL 1.1, utilisable dans un logiciel vendu) : paquet `@fontsource-variable/google-sans`, déclarée dans `src/renderer/src/fonts.css`. Seuls l'alphabet latin et ses extensions sont embarqués (57 Ko), en graisse variable de 400 à 700 ; Segoe UI ne sert qu'en secours. Elle remplace Segoe UI Variable, prévue par le cahier des charges. Ne pas utiliser les fichiers « Product Sans » qu'on trouve en ligne : cette police reste réservée à Google. **Tout le texte fait 14 px au moins** (cahier des charges) : corps, descriptions, menus, barre d'état, info-bulles, aides et erreurs sous les champs. Seul le nom de l'application dans la barre de titre de l'écran de connexion est en 12 px, comme dans Windows.
 
 | Niveau | Taille / interligne | Graisse |
