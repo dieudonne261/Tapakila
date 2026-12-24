@@ -214,6 +214,43 @@ export interface PrintPreview {
   checked: boolean
 }
 
+// Clients en ligne (lot 3)
+
+export interface ActiveClient {
+  /** Identifiant RouterOS de la session. */
+  id: string
+  /** Code du ticket. */
+  user: string
+  /** `null` : en ligne sans ticket (essai gratuit, MAC autorisée). */
+  profile: string | null
+  address: string
+  mac: string
+  /** Secondes. */
+  uptime: number
+  /** Octets reçus et envoyés par le client. */
+  received: number
+  sent: number
+  /** Secondes avant la fin du ticket ; `null` : sans fin connue. */
+  timeLeft: number | null
+}
+
+export interface DisabledTicket {
+  user: string
+  profile: string
+  timeLeft: number | null
+}
+
+export interface HotspotHost {
+  id: string
+  mac: string
+  address: string
+  /** `waiting` : devant la page de connexion ; `bypassed` : passe sans ticket. */
+  state: 'connected' | 'waiting' | 'bypassed'
+}
+
+export type TicketAction = 'disable' | 'enable' | 'reset'
+export const TICKET_ACTIONS: readonly TicketAction[] = ['disable', 'enable', 'reset']
+
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
 export interface MikroApi {
   app: {
@@ -255,6 +292,14 @@ export interface MikroApi {
     create(input: TicketBatchInput): Promise<Result<BatchView>>
     resume(input: { id: number }): Promise<Result<BatchView>>
     cancel(input: { id: number }): Promise<Result<BatchView>>
+  }
+  active: {
+    list(input: { routerId: number }): Promise<Result<ActiveClient[]>>
+    disabled(input: { routerId: number }): Promise<Result<DisabledTicket[]>>
+    hosts(input: { routerId: number }): Promise<Result<HotspotHost[]>>
+    disconnect(input: { routerId: number; id: string; user: string }): Promise<Result<void>>
+    ticket(input: { routerId: number; user: string; action: TicketAction }): Promise<Result<void>>
+    removeHost(input: { routerId: number; id: string; mac: string }): Promise<Result<void>>
   }
   print: {
     prepare(input: { id: number; model: SheetModel }): Promise<Result<PrintPreview>>

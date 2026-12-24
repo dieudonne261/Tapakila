@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import appIcon from '../../resources/icon.ico?asset'
 import ticketLogo from '../../resources/logo-dede-services.png?asset'
 import { EVENTS } from '../shared/channels'
+import { ActiveService } from './active/active-service'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
 import { prepareDatabaseFile, resolveDataDir } from './data-dir'
@@ -126,7 +127,9 @@ function start(): void {
     open: (t) => openSession({ host: t.host, port: t.port, tls: t.useTls, username: t.username, password: t.password })
   })
   const profiles = new ProfileService({ routers, audit })
-  const tickets = new TicketService({ repo: new TicketRepository(db), routers, profiles, audit, logger })
+  const ticketRepo = new TicketRepository(db)
+  const active = new ActiveService({ routers, batches: ticketRepo, audit })
+  const tickets = new TicketService({ repo: ticketRepo, routers, profiles, audit, logger })
   const print = new PrintService({
     tickets,
     routers,
@@ -171,7 +174,8 @@ function start(): void {
     routers,
     profiles,
     tickets,
-    print
+    print,
+    active
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.

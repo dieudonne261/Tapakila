@@ -29,6 +29,12 @@ export const INVOKE = {
   ticketsCreate: 'tickets:create',
   ticketsResume: 'tickets:resume',
   ticketsCancel: 'tickets:cancel',
+  activeList: 'active:list',
+  activeDisabled: 'active:disabled',
+  activeHosts: 'active:hosts',
+  activeDisconnect: 'active:disconnect',
+  activeTicket: 'active:ticket',
+  activeRemoveHost: 'active:remove-host',
   printPrepare: 'print:prepare',
   printPrint: 'print:print',
   printSave: 'print:save'

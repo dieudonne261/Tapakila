@@ -466,6 +466,7 @@ export const fr = {
     PROFILE_NO_PRICE: "Ce profil n'a pas de prix. Ouvrez-le dans Profils et enregistrez son prix.",
     PROFILE_INACTIVE: "L'expiration de ce profil est inactive sur le routeur. Ouvrez-le dans Profils et enregistrez-le.",
     BATCH_RUNNING: 'Un lot est déjà en cours sur ce routeur. Attendez la fin.',
+    CLIENT_GONE: "Ce client ou ce ticket n'est plus sur le routeur. La liste vient d'être actualisée.",
     PRINT_NOTHING: 'Aucun ticket à imprimer dans ce lot : ils sont utilisés, annulés ou pas encore créés.',
     PRINT_INFO_MISSING: 'À remplir dans Réglages › Tickets imprimés : {detail}.',
     PRINT_FAILED: "L'impression a échoué. Vérifiez l'imprimante puis réessayez. ({detail})",

@@ -1,6 +1,6 @@
 // Schémas zod partagés : le processus principal valide chaque appel, l'interface s'en sert pour ses formulaires.
 import { z } from 'zod'
-import { EXPIRE_MODES } from './api'
+import { EXPIRE_MODES, TICKET_ACTIONS } from './api'
 import { durationSeconds } from './duration'
 import { SHEET_MODELS } from './print'
 import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
@@ -153,3 +153,13 @@ export const TicketBatchSchema = z
       ctx.addIssue({ code: 'custom', path: ['length'], message: 'length' })
     }
   })
+
+const hotspotUser = z.string().min(1).max(200)
+
+export const ClientDisconnectSchema = z.strictObject({ routerId: id, id: rosId, user: hotspotUser })
+export const TicketActionSchema = z.strictObject({ routerId: id, user: hotspotUser, action: z.enum(TICKET_ACTIONS) })
+export const HostRemoveSchema = z.strictObject({
+  routerId: id,
+  id: rosId,
+  mac: z.string().regex(/^(?:[0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/)
+})

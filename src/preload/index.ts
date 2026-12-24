@@ -61,6 +61,14 @@ const api: MikroApi = {
     resume: invoke(INVOKE.ticketsResume),
     cancel: invoke(INVOKE.ticketsCancel)
   },
+  active: {
+    list: invoke(INVOKE.activeList),
+    disabled: invoke(INVOKE.activeDisabled),
+    hosts: invoke(INVOKE.activeHosts),
+    disconnect: invoke(INVOKE.activeDisconnect),
+    ticket: invoke(INVOKE.activeTicket),
+    removeHost: invoke(INVOKE.activeRemoveHost)
+  },
   print: {
     prepare: invoke(INVOKE.printPrepare),
     print: invoke(INVOKE.printPrint),

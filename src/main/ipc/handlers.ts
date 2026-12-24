@@ -2,6 +2,8 @@ import type { AppInfo, ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import {
   ChangePasswordSchema,
+  ClientDisconnectSchema,
+  HostRemoveSchema,
   IdSchema,
   LoginSchema,
   PrintPrepareSchema,
@@ -16,8 +18,10 @@ import {
   RouterUpdateSchema,
   SettingsPatchSchema,
   SetupSchema,
+  TicketActionSchema,
   TicketBatchSchema
 } from '../../shared/schemas'
+import type { ActiveService } from '../active/active-service'
 import type { AuthService } from '../auth/auth-service'
 import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
@@ -40,6 +44,7 @@ export interface IpcDeps {
   profiles?: ProfileService
   tickets?: TicketService
   print?: PrintService
+  active?: ActiveService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -95,6 +100,16 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.ticketsCreate, TicketBatchSchema, (input) => tickets.create(input))
     reg.handle(INVOKE.ticketsResume, IdSchema, ({ id }) => tickets.resume(id))
     reg.handle(INVOKE.ticketsCancel, IdSchema, ({ id }) => tickets.cancel(id))
+  }
+
+  const active = deps.active
+  if (active) {
+    reg.handle(INVOKE.activeList, ProfilesListSchema, ({ routerId }) => active.list(routerId))
+    reg.handle(INVOKE.activeDisabled, ProfilesListSchema, ({ routerId }) => active.disabled(routerId))
+    reg.handle(INVOKE.activeHosts, ProfilesListSchema, ({ routerId }) => active.hosts(routerId))
+    reg.handle(INVOKE.activeDisconnect, ClientDisconnectSchema, (input) => active.disconnect(input))
+    reg.handle(INVOKE.activeTicket, TicketActionSchema, (input) => active.ticket(input))
+    reg.handle(INVOKE.activeRemoveHost, HostRemoveSchema, (input) => active.removeHost(input))
   }
 
   const print = deps.print

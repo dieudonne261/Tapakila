@@ -113,6 +113,16 @@ export class TicketRepository {
     this.db.prepare('update ticket_batches set printed_at = ? where id = ?').run(at, batchId)
   }
 
+  /** Lot d'un code sur ce routeur, le plus récent d'abord. */
+  batchOf(routerId: number, code: string): { comment: string; timeLimit: string } | undefined {
+    return this.db
+      .prepare(
+        `select b.comment, b.time_limit as timeLimit from tickets t join ticket_batches b on b.id = t.batch_id
+         where t.code = ? and b.router_id = ? order by b.id desc limit 1`
+      )
+      .get(code, routerId) as { comment: string; timeLimit: string } | undefined
+  }
+
   codeExists(routerId: number, code: string): boolean {
     return (
       this.db
