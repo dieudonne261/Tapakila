@@ -252,7 +252,7 @@ function RouterProfiles({
           </MessageBarBody>
           {status.state === 'offline' ? (
             <MessageBarActions>
-              <Button onClick={() => void api.routers.reconnect({ id: router.id })}>{t('routers.reconnect')}</Button>
+              <Button size="medium" onClick={() => void api.routers.reconnect({ id: router.id })}>{t('routers.reconnect')}</Button>
             </MessageBarActions>
           ) : null}
         </MessageBar>
