@@ -171,6 +171,96 @@ export const fr = {
     version: 'RouterOS',
     reconnect: 'Reconnecter'
   },
+  profiles: {
+    title: 'Profils et tarifs',
+    subtitle: 'Sur le routeur {router}',
+    add: 'Nouveau profil',
+    refresh: 'Actualiser',
+    refreshShortcut: 'Actualiser (F5)',
+    loading: 'Lecture des profils…',
+    connecting: 'Connexion à {router}…',
+    offline: '{router} est hors ligne : ses profils ne peuvent pas être lus.',
+    edit: 'Modifier',
+    remove: 'Supprimer',
+    defaultLocked: 'Le profil par défaut de RouterOS ne se supprime pas',
+    removeTitle: 'Supprimer le profil',
+    removeMessage: 'Supprimer « {name} » du routeur {router} ?',
+    saved: 'Profil enregistré',
+    removed: 'Profil supprimé',
+    none: '—',
+    unlimited: 'Illimité',
+    inactive: 'Expiration inactive',
+    inactiveHint: 'Le routeur ne fait pas expirer ces tickets. Ouvrez le profil et enregistrez-le pour réparer.',
+    columns: {
+      name: 'Nom',
+      rate: 'Débit',
+      shared: 'Appareils',
+      validity: 'Validité',
+      price: 'Prix',
+      expire: "À l'expiration",
+      actions: 'Actions'
+    },
+    short: { s: '{n} s', m: '{n} min', h: '{n} h', d: '{n} j' },
+    units: { s: 'Secondes', m: 'Minutes', h: 'Heures', d: 'Jours' },
+    expire: {
+      'remove-record': 'Supprimer le ticket, vente enregistrée sur le routeur',
+      remove: 'Supprimer le ticket',
+      'block-record': 'Bloquer le ticket, vente enregistrée sur le routeur',
+      block: 'Bloquer le ticket',
+      none: "Pas d'expiration"
+    },
+    expireShort: {
+      'remove-record': 'Supprimer, vente enregistrée',
+      remove: 'Supprimer',
+      'block-record': 'Bloquer, vente enregistrée',
+      block: 'Bloquer',
+      none: 'Aucune'
+    },
+    dialog: {
+      addTitle: 'Nouveau profil sur {router}',
+      editTitle: 'Modifier le profil sur {router}',
+      name: 'Nom',
+      rate: 'Débit',
+      rateAdvanced: 'Débit avancé réglé sur le routeur : il est conservé tel quel.',
+      up: 'Débit montant',
+      down: 'Débit descendant',
+      rateHint: '512k, 2M… Vide : illimité.',
+      price: 'Prix ({currency})',
+      sharedUsers: 'Appareils en même temps',
+      sharedUsersHint: 'Vide : illimité.',
+      expire: "À l'expiration",
+      validity: 'Validité',
+      validityHint: 'Compte à partir de la première connexion du ticket.',
+      unit: 'Unité',
+      lockMac: 'Réserver le ticket au premier appareil connecté',
+      replaces: {
+        mikhmon: 'Profil fait avec Mikhmon : en enregistrant, son script est remplacé par celui de Tapakila. Mikhmon pourra toujours le lire.',
+        other: 'Ce profil contient un script personnel : en enregistrant, il est remplacé par celui de Tapakila.'
+      },
+      save: 'Enregistrer',
+      saving: 'Enregistrement…'
+    },
+    copy: {
+      menu: "Copier vers d'autres routeurs",
+      title: 'Copier « {name} »',
+      intro: "Un profil du même nom n'est jamais écrasé.",
+      noOther: 'Aucun autre routeur enregistré.',
+      offline: '{name} (hors ligne)',
+      action: 'Copier',
+      copying: 'Copie en cours…',
+      close: 'Fermer',
+      done: 'profil copié',
+      result: '{router} : {result}',
+      unusable: "Ce profil ne peut pas être copié tel quel : ouvrez-le, corrigez son nom ou sa validité, puis enregistrez-le."
+    },
+    rules: {
+      name: '1 à 40 caractères : lettres sans accent, chiffres, espace, point, tiret.',
+      rateLimit: 'Remplissez les deux débits, par exemple 1M et 2M.',
+      sharedUsers: 'Nombre entre 1 et 10000, ou vide.',
+      validity: 'Nombre entier, 10 ans au plus.',
+      price: 'Montant positif ou nul.'
+    }
+  },
   nav: {
     dashboard: 'Tableau de bord',
     tickets: 'Tickets',
@@ -221,7 +311,7 @@ export const fr = {
     ROUTER_OFFLINE: 'Routeur hors ligne.',
     ROUTER_FORBIDDEN: "L'utilisateur RouterOS n'a pas les droits nécessaires. Voir « Préparer le MikroTik » dans le README.",
     PROFILE_EXISTS: 'Un profil porte déjà ce nom sur ce routeur.',
-    PROFILE_IN_USE: 'Suppression impossible : tickets qui utilisent encore ce profil : {detail}.',
+    PROFILE_IN_USE: 'Suppression impossible : ce profil sert encore à {detail} ticket(s).',
     INTERNAL: 'Erreur interne. Consultez le journal.'
   } satisfies Record<ErrorCode, string>
 } as const

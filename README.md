@@ -2,7 +2,7 @@
 
 **Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Les tickets, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 a commencé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon. Les tickets, les ventes et la caisse arrivent dans les lots suivants (voir `docs/cahier-des-charges.md`).
 
 ## Prérequis
 
@@ -39,6 +39,16 @@ node node_modules/electron/install.js
 2. Dans un second : `npm run dev`.
 3. Créez le compte gérant, puis ouvrez **Réglages › Routeurs › Ajouter un routeur** : adresse `127.0.0.1`, utilisateur `admin`, mot de passe vide.
 4. « Tester la connexion » doit afficher « Connecté à MikroTik — RouterOS 6.49.18 (long-term), hAP ac2 ». Arrêtez le faux routeur avec Ctrl+C : le routeur passe « Hors ligne », puis revient seul quand vous le relancez.
+
+Le faux routeur contient des profils d'exemple, visibles dans **Profils**. Il n'exécute pas les scripts : aucun ticket n'y expire.
+
+## Essayer l'expiration sur un vrai routeur
+
+À faire une fois par routeur, avant de vendre des tickets avec un profil enregistré par Tapakila :
+
+1. Dans **Profils**, créez `Essai` avec une validité de 5 minutes.
+2. Dans Winbox, créez un utilisateur hotspot avec ce profil, sans commentaire, et connectez un appareil avec lui.
+3. Son commentaire doit devenir une date, 5 minutes plus tard. Après cette heure, il doit disparaître en 2 minutes environ. En cas de problème, l'erreur est dans **Log** de Winbox.
 
 ## Où sont les données
 

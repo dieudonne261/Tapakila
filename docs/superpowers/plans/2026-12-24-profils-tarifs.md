@@ -38,8 +38,8 @@
 - `parseOnLogin(script: string): ParsedScript`, `buildOnLogin(input: ProfileInput, secondPrice: string): string`, `buildMonitor(input: ProfileInput): string`
 - Codes d'erreur : `PROFILE_EXISTS`, `PROFILE_IN_USE`, `ROUTER_FORBIDDEN`
 
-- [ ] Tests : en-têtes Mikhmon des cinq modes ; aller-retour écrire puis lire ; noms refusés ; validité obligatoire avec expiration ; accolades et guillemets équilibrés.
-- [ ] Échec, code, succès, commit.
+- [x] Tests : en-têtes Mikhmon des cinq modes ; aller-retour écrire puis lire ; noms refusés ; validité obligatoire avec expiration ; accolades et guillemets équilibrés.
+- [x] Échec, code, succès, commit.
 
 ### Task 2: Service et faux hotspot
 
@@ -47,19 +47,19 @@
 
 **Interfaces:** `ProfileService { list(routerId); create(routerId, input); update(routerId, id, input); remove(routerId, id); copy(routerId, id, targets) }`, tous asynchrones ; `createFakeHotspot(seed?): { run; handlers; profiles; schedulers; users }`.
 
-- [ ] Tests : les quatre premiers points du Review Focus, doublon, suppression refusée avec nombre, copie partielle, droits insuffisants.
-- [ ] Ordre : création = tâche puis profil ; modification = profil puis tâche ; suppression = profil puis tâche.
-- [ ] Échec, code, succès, commit.
+- [x] Tests : les quatre premiers points du Review Focus, doublon, suppression refusée avec nombre, copie partielle, droits insuffisants.
+- [x] Ordre : création = tâche puis profil ; modification = profil puis tâche ; suppression = profil puis tâche.
+- [x] Échec, code, succès, commit.
 
 ### Task 3: Canaux IPC
 
 **Files:** Modify `channels.ts`, `handlers.ts`, `preload/index.ts`, `main/index.ts`, `handlers.test.ts`.
 
-- [ ] `profiles:list | create | update | remove | copy`, refusés session verrouillée, entrées validées par zod. Commit.
+- [x] `profiles:list | create | update | remove | copy`, refusés session verrouillée, entrées validées par zod. Commit.
 
 ### Task 4: Écran
 
 **Files:** Create `hooks/useSelectedRouter.ts`, `hooks/useProfiles.ts`, `profiles/profile-form.ts` et son test, `pages/profiles/ProfilesPage.tsx`, `ProfileDialog.tsx`, `CopyProfileDialog.tsx` ; Modify `RouterPicker.tsx`, `AppShell.tsx`, `NavMenu.tsx`.
 
-- [ ] Tests du formulaire : débit simple ou avancé, validité en minutes, heures ou jours, prix avec espaces.
-- [ ] Écran, `npm test`, `npm run typecheck`, `npm run build`, puis essai avec le faux routeur. README. Commit.
+- [x] Tests du formulaire : débit simple ou avancé, validité en minutes, heures ou jours, prix avec espaces.
+- [x] Écran, `npm test`, `npm run typecheck`, `npm run build`, puis essai avec le faux routeur. README. Commit.

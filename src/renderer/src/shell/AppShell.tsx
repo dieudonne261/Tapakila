@@ -10,6 +10,7 @@ import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
 import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
+import { ProfilesPage } from '../pages/profiles/ProfilesPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
@@ -59,6 +60,7 @@ const useStyles = makeStyles({
 function renderPage(route: Route, navigate: Navigate): ReactNode {
   if (route.page === 'dashboard') return <DashboardPage onNavigate={navigate} />
   if (route.page === 'settings') return <SettingsPage section={route.section ?? 'home'} onNavigate={navigate} />
+  if (route.page === 'profiles') return <ProfilesPage onNavigate={navigate} />
   const lot = COMING_IN_LOT[route.page]
   return <PlaceholderPage titleKey={`nav.${route.page}`} lot={lot ?? 0} />
 }
