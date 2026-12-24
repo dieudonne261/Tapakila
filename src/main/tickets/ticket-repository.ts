@@ -27,6 +27,7 @@ export interface BatchRow extends Omit<NewBatch, 'routerId'> {
   routerId: number | null
   quantity: number
   cancelledAt: string | null
+  printedAt: string | null
   created: number
   failed: number
   cancelled: number
@@ -45,7 +46,7 @@ export interface TicketChange {
 
 const BATCHES = `select b.id, b.router_id as routerId, b.router_name as routerName, b.profile, b.price, b.currency,
   b.validity, b.mode, b.prefix, b.code_kind as kind, b.code_length as length, b.quantity, b.note, b.comment, b.time_limit as timeLimit, b.data_limit as dataLimit,
-  b.created_at as createdAt, b.cancelled_at as cancelledAt,
+  b.created_at as createdAt, b.cancelled_at as cancelledAt, b.printed_at as printedAt,
   (select count(*) from tickets t where t.batch_id = b.id and t.state = 'created') as created,
   (select count(*) from tickets t where t.batch_id = b.id and t.state = 'failed') as failed,
   (select count(*) from tickets t where t.batch_id = b.id and t.state = 'cancelled') as cancelled
@@ -106,6 +107,10 @@ export class TicketRepository {
         .run(batchId)
       this.db.prepare('update ticket_batches set cancelled_at = ? where id = ?').run(at, batchId)
     })()
+  }
+
+  markPrinted(batchId: number, at: string): void {
+    this.db.prepare('update ticket_batches set printed_at = ? where id = ?').run(at, batchId)
   }
 
   codeExists(routerId: number, code: string): boolean {

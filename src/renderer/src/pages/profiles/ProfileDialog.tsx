@@ -18,6 +18,7 @@ import {
 } from '@fluentui/react-components'
 import { useState, type KeyboardEvent } from 'react'
 import { EXPIRE_MODES, type ExpireMode, type ProfileView, type RouterView } from '../../../../shared/api'
+import type { ValidityUnit } from '../../../../shared/format'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import {
@@ -25,8 +26,7 @@ import {
   profileFormFromView,
   validateProfile,
   type ProfileField,
-  type ProfileFormValues,
-  type ValidityUnit
+  type ProfileFormValues
 } from '../../profiles/profile-form'
 
 const useStyles = makeStyles({

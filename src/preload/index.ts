@@ -44,7 +44,8 @@ const api: MikroApi = {
     remove: invoke(INVOKE.routersRemove),
     test: invoke(INVOKE.routersTest),
     statuses: invoke(INVOKE.routersStatuses),
-    reconnect: invoke(INVOKE.routersReconnect)
+    reconnect: invoke(INVOKE.routersReconnect),
+    setTicketInfo: invoke(INVOKE.routersTicketInfo)
   },
   profiles: {
     list: invoke(INVOKE.profilesList),
@@ -59,6 +60,11 @@ const api: MikroApi = {
     create: invoke(INVOKE.ticketsCreate),
     resume: invoke(INVOKE.ticketsResume),
     cancel: invoke(INVOKE.ticketsCancel)
+  },
+  print: {
+    prepare: invoke(INVOKE.printPrepare),
+    print: invoke(INVOKE.printPrint),
+    save: invoke(INVOKE.printSave)
   },
   on: {
     ticketProgress: subscribe(EVENTS.ticketProgress),

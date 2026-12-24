@@ -50,7 +50,7 @@ test('settings:set enregistre puis applique Mica', async () => {
   setup(true)
   expect(await ipc.call(INVOKE.settingsSet, { mica: false, businessName: '  Cyber Dede ' })).toEqual({
     ok: true,
-    value: { mica: false, businessName: 'Cyber Dede', theme: 'system' }
+    value: { mica: false, businessName: 'Cyber Dede', theme: 'system', ticketContact: '' }
   })
   expect(applyMica).toHaveBeenLastCalledWith(false)
   await ipc.call(INVOKE.settingsSet, { mica: true })
@@ -84,7 +84,7 @@ test('session verrouillée : infos et réglages lisibles, modification refusée'
   expect(await ipc.call(INVOKE.appInfo)).toEqual({ ok: true, value: { version: '0.1.0', micaSupported: true } })
   expect(await ipc.call(INVOKE.settingsGet)).toEqual({
     ok: true,
-    value: { mica: true, businessName: 'Dede Services', theme: 'system' }
+    value: { mica: true, businessName: 'Dede Services', theme: 'system', ticketContact: '' }
   })
   expect(await ipc.call(INVOKE.settingsSet, { mica: false })).toEqual({ ok: false, code: 'LOCKED' })
   expect(applyMica).not.toHaveBeenCalled()

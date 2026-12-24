@@ -11,11 +11,13 @@ export interface RouterRow {
   passwordEnc: Buffer
   hotspotName: string
   currency: string
+  wifiName: string
+  loginAddress: string
   createdAt: string
   updatedAt: string
 }
 
-export type NewRouterRow = Omit<RouterRow, 'id' | 'createdAt' | 'updatedAt'>
+export type NewRouterRow = Omit<RouterRow, 'id' | 'wifiName' | 'loginAddress' | 'createdAt' | 'updatedAt'>
 
 interface DbRow {
   id: number
@@ -27,11 +29,14 @@ interface DbRow {
   password_enc: Buffer
   hotspot_name: string
   currency: string
+  wifi_name: string
+  login_address: string
   created_at: string
   updated_at: string
 }
 
-const COLUMNS = 'id, name, host, port, use_tls, username, password_enc, hotspot_name, currency, created_at, updated_at'
+const COLUMNS =
+  'id, name, host, port, use_tls, username, password_enc, hotspot_name, currency, wifi_name, login_address, created_at, updated_at'
 
 function toRow(r: DbRow): RouterRow {
   return {
@@ -44,6 +49,8 @@ function toRow(r: DbRow): RouterRow {
     passwordEnc: r.password_enc,
     hotspotName: r.hotspot_name,
     currency: r.currency,
+    wifiName: r.wifi_name,
+    loginAddress: r.login_address,
     createdAt: r.created_at,
     updatedAt: r.updated_at
   }
@@ -98,6 +105,10 @@ export class RouterRepository {
         )
         .run(...params(r), id)
     )
+  }
+
+  setTicketInfo(id: number, wifiName: string, loginAddress: string): void {
+    this.db.prepare('update routers set wifi_name = ?, login_address = ? where id = ?').run(wifiName, loginAddress, id)
   }
 
   delete(id: number): boolean {

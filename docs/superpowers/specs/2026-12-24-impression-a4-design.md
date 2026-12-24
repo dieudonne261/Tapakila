@@ -21,7 +21,7 @@ Imprimer un lot en planches A4, telles que l'aperçu les montre, sans jamais imp
 | Normal | 3 × 6 = 18 | logo, nom, numéro, code, durée, prix, mode d'emploi, contact |
 | Petit | 4 × 10 = 40 | logo, nom, numéro, code, durée, prix, réseau et adresse |
 
-Repris des modèles Dede Services du gérant. Marges de 8 mm, traits de coupe communs, lot et numéro de page en bas de feuille. Un texte long rétrécit, il n'est jamais coupé.
+Repris des modèles Dede Services du gérant. Marges de 8 mm, traits de coupe communs, lot et numéro de page en bas de feuille. Un texte long rétrécit au lieu de déborder ; seul un nom d'entreprise très long est abrégé.
 
 ## Règles
 

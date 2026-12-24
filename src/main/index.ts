@@ -4,6 +4,7 @@ import { release } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import appIcon from '../../resources/icon.ico?asset'
+import ticketLogo from '../../resources/logo-dede-services.png?asset'
 import { EVENTS } from '../shared/channels'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
@@ -14,6 +15,8 @@ import { MIGRATIONS } from './db/migrations'
 import { registerIpc } from './ipc/handlers'
 import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
+import { createPrintEngine } from './print/print-engine'
+import { PrintService } from './print/print-service'
 import { ProfileService } from './profiles/profile-service'
 import { supportsMica } from './platform'
 import { openSession } from './routeros/client'
@@ -124,6 +127,12 @@ function start(): void {
   })
   const profiles = new ProfileService({ routers, audit })
   const tickets = new TicketService({ repo: new TicketRepository(db), routers, profiles, audit, logger })
+  const print = new PrintService({
+    tickets,
+    routers,
+    settings,
+    engine: createPrintEngine({ logoPath: ticketLogo, parent: () => mainWindow })
+  })
 
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
   let quitting = false
@@ -161,11 +170,15 @@ function start(): void {
     auth,
     routers,
     profiles,
-    tickets
+    tickets,
+    print
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.
-  auth.on('locked', (state) => mainWindow?.webContents.send(EVENTS.authLocked, state))
+  auth.on('locked', (state) => {
+    print.clear()
+    mainWindow?.webContents.send(EVENTS.authLocked, state)
+  })
   powerMonitor.on('lock-screen', () => auth.lock())
   powerMonitor.on('suspend', () => auth.lock())
 

@@ -28,6 +28,15 @@ export interface TicketServiceDeps {
   now?: () => Date
 }
 
+export interface Printable {
+  batch: BatchRow
+  tickets: { number: number; code: string; password: string }[]
+  /** Tickets retirés : déjà utilisés ou disparus du routeur. */
+  used: number
+  /** `false` : routeur injoignable, rien n'a pu être retiré. */
+  checked: boolean
+}
+
 interface Run {
   batchId: number
   activity: BatchActivity
@@ -137,6 +146,37 @@ export class TicketService extends EventEmitter<{ progress: [BatchView] }> {
     return this.view(batchId)
   }
 
+  /** Tickets à imprimer : confirmés par le routeur et, s'il répond, encore neufs. */
+  async printable(batchId: number): Promise<Printable> {
+    const batch = this.batch(batchId)
+    const { routerId } = batch
+    if (routerId === null || batch.cancelledAt !== null) throw new AppError('PRINT_NOTHING')
+    if (this.runs.get(routerId)?.batchId === batchId) throw new AppError('BATCH_RUNNING')
+    const created = this.deps.repo
+      .tickets(batchId)
+      .map((ticket, i) => ({ ...ticket, number: i + 1 }))
+      .filter((ticket) => ticket.state === 'created')
+      .map(({ number, code, password }) => ({ number, code, password }))
+    let tickets = created
+    let checked = true
+    try {
+      const free = new Set((await this.unused(routerId, batch.comment)).map((user) => user['name']))
+      tickets = created.filter((ticket) => free.has(ticket.code))
+    } catch (err) {
+      if (!(err instanceof AppError)) throw err
+      checked = false
+    }
+    if (tickets.length === 0) throw new AppError('PRINT_NOTHING')
+    return { batch, tickets, used: created.length - tickets.length, checked }
+  }
+
+  markPrinted(batchId: number): void {
+    const batch = this.batch(batchId)
+    this.deps.repo.markPrinted(batchId, this.now().toISOString())
+    this.deps.audit.record('tickets.print', `${batch.quantity} × ${batch.profile} (${batch.routerName})`)
+    this.progress(batchId)
+  }
+
   /** Fin des travaux en cours (tests). */
   async idle(): Promise<void> {
     await Promise.all([...this.runs.values()].map((run) => run.done))
@@ -237,17 +277,14 @@ export class TicketService extends EventEmitter<{ progress: [BatchView] }> {
     const { repo, audit } = this.deps
     const batch = this.batch(run.batchId)
     const byCode = new Map(repo.tickets(batch.id).map((t) => [t.code, t]))
-    const users = await this.onRouter(routerId, batch.comment, '.id,name,uptime')
-    const active = await this.run(routerId, '/ip/hotspot/active/print', { '.proplist': 'user' })
-    const connected = new Set(active.map((row) => row['user']))
+    const users = await this.unused(routerId, batch.comment)
     let removed = 0
     let changes: TicketChange[] = []
     try {
       for (const user of users) {
         if (run.stopping) throw new AppError('ROUTER_OFFLINE')
         const ticket = byCode.get(user['name'] ?? '')
-        const unused = ['', '0s', '00:00:00'].includes(user['uptime'] ?? '') && !connected.has(user['name'])
-        if (!ticket || !unused) continue
+        if (!ticket) continue
         await this.run(routerId, `${USERS}/remove`, { '.id': user['.id'] ?? '' })
         changes.push({ id: ticket.id, state: 'cancelled' })
         removed += 1
@@ -262,6 +299,14 @@ export class TicketService extends EventEmitter<{ progress: [BatchView] }> {
     }
     repo.markCancelled(batch.id, this.now().toISOString())
     audit.record('tickets.cancel', `${removed} × ${batch.profile} (${batch.routerName})`)
+  }
+
+  /** Tickets du lot encore neufs sur le routeur : commentaire du lot intact, durée nulle, pas connectés. */
+  private async unused(routerId: number, comment: string): Promise<Row[]> {
+    const users = await this.onRouter(routerId, comment, '.id,name,uptime')
+    const active = await this.run(routerId, '/ip/hotspot/active/print', { '.proplist': 'user' })
+    const connected = new Set(active.map((row) => row['user']))
+    return users.filter((u) => ['', '0s', '00:00:00'].includes(u['uptime'] ?? '') && !connected.has(u['name']))
   }
 
   private onRouter(routerId: number, comment: string, fields: string): Promise<Row[]> {

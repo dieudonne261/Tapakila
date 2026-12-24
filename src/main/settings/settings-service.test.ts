@@ -6,14 +6,15 @@ test('valeurs par défaut', () => {
   expect(new SettingsService(migratedDb()).get()).toEqual({
     mica: true,
     businessName: 'Dede Services',
-    theme: 'system'
+    theme: 'system',
+    ticketContact: ''
   })
 })
 
 test('un changement est conservé', () => {
   const db = migratedDb()
   new SettingsService(db).set({ mica: false })
-  expect(new SettingsService(db).get()).toEqual({ mica: false, businessName: 'Dede Services', theme: 'system' })
+  expect(new SettingsService(db).get()).toEqual({ mica: false, businessName: 'Dede Services', theme: 'system', ticketContact: '' })
 })
 
 test('thème : choix conservé, valeur inconnue ramenée à Système', () => {

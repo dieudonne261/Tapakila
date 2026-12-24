@@ -86,6 +86,7 @@ export const fr = {
   settings: {
     tabs: {
       routers: 'Routeurs',
+      tickets: 'Tickets imprimés',
       appearance: 'Apparence',
       account: 'Compte'
     },
@@ -99,9 +100,26 @@ export const fr = {
       businessNameHint: "Affiché dans le menu et sur l'écran de connexion.",
       businessNameInvalid: 'Entre 1 et 60 caractères.'
     },
+    tickets: {
+      common: 'Tous les tickets',
+      businessName: 'Nom affiché',
+      businessNameHint: "Le nom de l'entreprise, aussi montré dans le menu.",
+      contact: 'Contact',
+      contactHint: 'En bas du modèle normal. Exemple : Dede Services, Fénérive-Est, et votre numéro.',
+      contactInvalid: '45 caractères au plus.',
+      router: 'Routeur {name}',
+      wifiName: 'Réseau Wi-Fi',
+      wifiNameHint: 'Le nom que le client voit sur son téléphone.',
+      wifiNameInvalid: '32 caractères au plus.',
+      loginAddress: 'Adresse de connexion',
+      loginAddressHint: 'La page où le client tape son code. Exemple : dede.wifi',
+      loginAddressInvalid: 'Une adresse sans espace ni https, 40 caractères au plus.',
+      noRouter: "Ajoutez d'abord un routeur : son réseau et son adresse se règlent ici."
+    },
     saved: 'Réglage enregistré',
     home: {
       routers: 'Ajouter, modifier et surveiller vos MikroTik',
+      tickets: 'Contact, réseau Wi-Fi et adresse écrits sur les tickets',
       appearance: "Effet Mica et nom de l'entreprise",
       account: 'Mot de passe du gérant'
     }
@@ -348,6 +366,52 @@ export const fr = {
       dataLimit: 'Nombre positif, ou vide.'
     }
   },
+  print: {
+    action: 'Imprimer',
+    title: 'Imprimer {n} × {profile}',
+    model: 'Modèle',
+    models: {
+      normal: 'Normal, 18 tickets par page',
+      small: 'Petit, 40 tickets par page'
+    },
+    preparing: "Préparation de l'aperçu…",
+    preview: 'Aperçu des planches',
+    summary: 'Tickets : {tickets}. Pages : {pages}.',
+    usedRemoved: 'Tickets déjà utilisés, retirés : {n}.',
+    lastPrinted: 'Déjà imprimé le {date}. Une réimpression donne les mêmes codes : ne vendez pas les deux copies.',
+    unchecked: "Le routeur ne répond pas : les tickets déjà utilisés n'ont pas pu être retirés.",
+    openSettings: 'Ouvrir les réglages',
+    print: 'Imprimer…',
+    printing: 'Impression…',
+    save: 'Enregistrer en PDF',
+    close: 'Fermer',
+    printed: "Planches envoyées à l'imprimante",
+    savedPdf: 'PDF enregistré',
+    none: 'Aucun lot à imprimer sur ce routeur.',
+    fields: {
+      contact: 'contact',
+      wifiName: 'réseau Wi-Fi',
+      loginAddress: 'adresse de connexion'
+    },
+    one: { s: '{n} seconde', m: '{n} minute', h: '{n} heure', d: '{n} jour' },
+    many: { s: '{n} secondes', m: '{n} minutes', h: '{n} heures', d: '{n} jours' },
+    sheet: {
+      code: 'Votre code',
+      user: 'Utilisateur',
+      password: 'Mot de passe',
+      userShort: 'Nom',
+      passwordShort: 'Passe',
+      max: '{time} max',
+      unlimited: 'Sans limite',
+      connect: 'Connectez-vous au WiFi',
+      open: 'ouvrez',
+      then: 'puis',
+      typeCode: 'puis tapez votre code.',
+      typePair: 'puis tapez ces identifiants.',
+      footer: 'Lot {comment}, {profile}, {date}',
+      page: 'Page {n} sur {total}'
+    }
+  },
   nav: {
     dashboard: 'Tableau de bord',
     tickets: 'Tickets',
@@ -402,6 +466,10 @@ export const fr = {
     PROFILE_NO_PRICE: "Ce profil n'a pas de prix. Ouvrez-le dans Profils et enregistrez son prix.",
     PROFILE_INACTIVE: "L'expiration de ce profil est inactive sur le routeur. Ouvrez-le dans Profils et enregistrez-le.",
     BATCH_RUNNING: 'Un lot est déjà en cours sur ce routeur. Attendez la fin.',
+    PRINT_NOTHING: 'Aucun ticket à imprimer dans ce lot : ils sont utilisés, annulés ou pas encore créés.',
+    PRINT_INFO_MISSING: 'À remplir dans Réglages › Tickets imprimés : {detail}.',
+    PRINT_FAILED: "L'impression a échoué. Vérifiez l'imprimante puis réessayez. ({detail})",
+    PRINT_SAVE_FAILED: "Le PDF n'a pas pu être enregistré. S'il est ouvert dans un autre logiciel, fermez-le. ({detail})",
     INTERNAL: 'Erreur interne. Consultez le journal.'
   } satisfies Record<ErrorCode, string>
 } as const

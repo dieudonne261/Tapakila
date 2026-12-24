@@ -18,6 +18,7 @@ export const INVOKE = {
   routersTest: 'routers:test',
   routersStatuses: 'routers:statuses',
   routersReconnect: 'routers:reconnect',
+  routersTicketInfo: 'routers:ticket-info',
   profilesList: 'profiles:list',
   profilesCreate: 'profiles:create',
   profilesUpdate: 'profiles:update',
@@ -27,7 +28,10 @@ export const INVOKE = {
   ticketsCodes: 'tickets:codes',
   ticketsCreate: 'tickets:create',
   ticketsResume: 'tickets:resume',
-  ticketsCancel: 'tickets:cancel'
+  ticketsCancel: 'tickets:cancel',
+  printPrepare: 'print:prepare',
+  printPrint: 'print:print',
+  printSave: 'print:save'
 } as const
 
 /** Messages sans réponse (`ipcRenderer.send`). */

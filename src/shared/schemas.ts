@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import { EXPIRE_MODES } from './api'
 import { durationSeconds } from './duration'
+import { SHEET_MODELS } from './print'
 import { CODE_KINDS, MAX_CODE_LENGTH, MIN_CODE_LENGTH, minLength } from './ticket-codes'
 
 const managerPassword = z.string().min(8).max(128)
@@ -63,8 +64,26 @@ export const IdSchema = z.strictObject({ id })
 export const SettingsPatchSchema = z.strictObject({
   mica: z.boolean().optional(),
   businessName: z.string().trim().min(1).max(60).optional(),
-  theme: z.enum(['system', 'light', 'dark']).optional()
+  theme: z.enum(['system', 'light', 'dark']).optional(),
+  ticketContact: z.string().trim().max(45).optional()
 })
+
+export const RouterTicketInfoSchema = z.strictObject({
+  id,
+  wifiName: z.string().trim().max(32),
+  loginAddress: z
+    .string()
+    .trim()
+    .transform((text) => text.replace(/^http:\/\//i, '').replace(/\/$/, ''))
+    .pipe(
+      z
+        .string()
+        .max(40)
+        .regex(/^(?:[A-Za-z0-9.-]+(?::\d{1,5})?(?:\/[A-Za-z0-9._/-]*)?)?$/)
+    )
+})
+
+export const PrintPrepareSchema = z.strictObject({ id, model: z.enum(SHEET_MODELS) })
 
 const MAX_VALIDITY_SECONDS = 3650 * 86400
 

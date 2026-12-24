@@ -1,4 +1,5 @@
 // Types échangés entre le processus principal et l'interface.
+import type { SheetModel } from './print'
 import type { ErrorCode, Result } from './result'
 import type { CodeKind } from './ticket-codes'
 
@@ -14,6 +15,8 @@ export const THEME_MODES: readonly ThemeMode[] = ['system', 'light', 'dark']
 export interface UiSettings {
   mica: boolean
   businessName: string
+  /** Ligne de contact des tickets imprimés ; vide = pas encore remplie. */
+  ticketContact: string
   theme: ThemeMode
 }
 
@@ -87,8 +90,15 @@ export interface RouterTestInput {
   password: string | null
 }
 
-export interface RouterView extends Omit<RouterInput, 'password'> {
+/** Ce que le ticket imprimé dit au client pour se connecter. */
+export interface RouterTicketInfo {
   id: number
+  wifiName: string
+  /** Sans `http://` : `dede.wifi`. */
+  loginAddress: string
+}
+
+export interface RouterView extends Omit<RouterInput, 'password'>, RouterTicketInfo {
   createdAt: string
   updatedAt: string
 }
@@ -173,6 +183,8 @@ export interface BatchView extends Omit<TicketBatchInput, 'routerId'> {
   comment: string
   createdAt: string
   cancelledAt: string | null
+  /** Dernière impression. */
+  printedAt: string | null
   /** Tickets confirmés par le routeur, refusés, annulés ; le reste est à envoyer. */
   created: number
   failed: number
@@ -188,6 +200,18 @@ export interface TicketView {
   state: TicketState
   /** Message du routeur pour un ticket refusé. */
   error: string | null
+}
+
+export interface PrintPreview {
+  /** À redonner pour imprimer ou enregistrer ce document. */
+  id: number
+  pdf: Uint8Array
+  pages: number
+  tickets: number
+  /** Tickets retirés : déjà utilisés ou disparus du routeur. */
+  used: number
+  /** `false` : routeur injoignable, les tickets utilisés n'ont pas pu être retirés. */
+  checked: boolean
 }
 
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
@@ -216,6 +240,7 @@ export interface MikroApi {
     test(input: RouterTestInput): Promise<Result<RouterProbe>>
     statuses(): Promise<Result<RouterStatus[]>>
     reconnect(input: { id: number }): Promise<Result<void>>
+    setTicketInfo(input: RouterTicketInfo): Promise<Result<RouterView>>
   }
   profiles: {
     list(input: { routerId: number }): Promise<Result<ProfileView[]>>
@@ -230,6 +255,12 @@ export interface MikroApi {
     create(input: TicketBatchInput): Promise<Result<BatchView>>
     resume(input: { id: number }): Promise<Result<BatchView>>
     cancel(input: { id: number }): Promise<Result<BatchView>>
+  }
+  print: {
+    prepare(input: { id: number; model: SheetModel }): Promise<Result<PrintPreview>>
+    /** `false` : annulée dans la fenêtre de Windows. */
+    print(input: { id: number }): Promise<Result<boolean>>
+    save(input: { id: number }): Promise<Result<boolean>>
   }
   on: {
     ticketProgress(cb: (batch: BatchView) => void): () => void

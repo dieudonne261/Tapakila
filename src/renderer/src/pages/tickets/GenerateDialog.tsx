@@ -24,7 +24,7 @@ import { errorMessage, t } from '../../../../shared/i18n'
 import { CODE_KINDS, type CodeKind } from '../../../../shared/ticket-codes'
 import { api } from '../../api'
 import { useProfiles } from '../../hooks/useProfiles'
-import { priceText, validityText } from '../../profiles/profile-form'
+import { priceText, validityText } from '../../../../shared/format'
 import { emptyTicketForm, validateTickets, type TicketField, type TicketFormValues } from '../../tickets/ticket-form'
 
 const useStyles = makeStyles({

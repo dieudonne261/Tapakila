@@ -35,6 +35,8 @@ export function createMainWindow(opts: MainWindowOptions): BrowserWindow {
       nodeIntegration: false,
       sandbox: true,
       webviewTag: false,
+      // Lecteur PDF de Chromium : aperçu avant impression.
+      plugins: true,
       spellcheck: false,
       devTools: !app.isPackaged
     }

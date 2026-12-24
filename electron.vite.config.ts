@@ -10,6 +10,7 @@ const PROD_CSP = [
   "font-src 'self' data:",
   "connect-src 'self'",
   "object-src 'none'",
+  'frame-src blob:', // aperçu avant impression (PDF en mémoire)
   "base-uri 'none'",
   "form-action 'none'"
 ].join('; ')

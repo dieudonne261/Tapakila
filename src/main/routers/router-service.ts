@@ -4,6 +4,7 @@ import type {
   RouterProbe,
   RouterStatus,
   RouterTestInput,
+  RouterTicketInfo,
   RouterUpdateInput,
   RouterView
 } from '../../shared/api'
@@ -31,6 +32,8 @@ function toView(row: RouterRow): RouterView {
     username: row.username,
     hotspotName: row.hotspotName,
     currency: row.currency,
+    wifiName: row.wifiName,
+    loginAddress: row.loginAddress,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt
   }
@@ -88,6 +91,13 @@ export class RouterService extends EventEmitter<{ status: [RouterStatus] }> {
     void this.stopConnection(row.id)
     this.startConnection(row)
     return toView(row)
+  }
+
+  /** Textes des tickets imprimés : la connexion au routeur n'est pas touchée. */
+  setTicketInfo(input: RouterTicketInfo): RouterView {
+    this.row(input.id)
+    this.deps.repo.setTicketInfo(input.id, input.wifiName, input.loginAddress)
+    return toView(this.row(input.id))
   }
 
   async remove(id: number): Promise<void> {

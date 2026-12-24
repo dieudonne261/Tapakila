@@ -277,6 +277,32 @@ test('la progression est annoncée par étapes, sans aucun code', async () => {
   expect(JSON.stringify(seen)).not.toContain(hotspot.users[0]!['name'])
 })
 
+test('à imprimer : tickets neufs seulement, numéros inchangés, tout si le routeur ne répond pas', async () => {
+  const { id } = await svc.create(input({ quantity: 5 }))
+  await expect(svc.printable(id)).rejects.toMatchObject({ code: 'BATCH_RUNNING' })
+  await svc.idle()
+  const codes = svc.tickets(id).map((t) => t.code)
+  const user = (i: number) => hotspot.users.find((u) => u['name'] === codes[i])!
+  user(0)['comment'] = 'dec/25/2026 10:00:00'
+  user(2)['uptime'] = '3m'
+  hotspot.active.push({ user: codes[3]! })
+  const list = await svc.printable(id)
+  expect(list).toMatchObject({ used: 3, checked: true })
+  expect(list.tickets.map((t) => [t.number, t.code])).toEqual([[2, codes[1]], [5, codes[4]]])
+
+  intercept = async () => {
+    throw new AppError('ROUTER_OFFLINE')
+  }
+  expect(await svc.printable(id)).toMatchObject({ used: 0, checked: false, tickets: { length: 5 } })
+  intercept = (_c, _p, next) => next()
+  svc.markPrinted(id)
+  expect(batchOf(id).printedAt).toBe(new Date(2026, 11, 24, 10).toISOString())
+  hotspot.users.length = 0
+  await expect(svc.printable(id)).rejects.toMatchObject({ code: 'PRINT_NOTHING' })
+  await svc.cancel(id)
+  await expect(svc.printable(id)).rejects.toMatchObject({ code: 'PRINT_NOTHING' })
+})
+
 test('supprimer un routeur garde ses lots', async () => {
   const { id } = await svc.create(input({ quantity: 1 }))
   await svc.idle()
@@ -289,7 +315,7 @@ test('une base du lot 1 est migrée sans perte', () => {
   const old = openDatabase(tempDir() + '/ancienne.db')
   migrate(old, MIGRATIONS.slice(0, 1))
   new RouterRepository(old).insert(router('Ancien'))
-  expect(migrate(old, MIGRATIONS)).toBe(2)
+  expect(migrate(old, MIGRATIONS)).toBe(3)
   expect(new RouterRepository(old).list()[0]!.name).toBe('Ancien')
   old.close()
 })

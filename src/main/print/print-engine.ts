@@ -1,0 +1,111 @@
+import { app, BrowserWindow, dialog, session } from 'electron'
+import { readFile, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
+import { AppError } from '../errors'
+import type { PrintEngine } from './print-service'
+
+const ORIGIN = 'tapakila-doc://doc'
+const READY_TIMEOUT_MS = 15_000
+
+const pageCount = (pdf: Uint8Array): number =>
+  (Buffer.from(pdf).toString('latin1').match(/\/Type\s*\/Page\b/g) ?? []).length
+
+/**
+ * PDF des planches par Chromium, dans des fenêtres cachées sans accès à l'application. Les documents passent par un
+ * protocole en mémoire, propre à une session à part : aucun code de ticket n'est écrit dans un fichier temporaire.
+ */
+export function createPrintEngine(opts: { logoPath: string; parent: () => BrowserWindow | null }): PrintEngine {
+  const docs = new Map<string, { body: Uint8Array | string; type: string }>()
+  const logo = readFile(opts.logoPath)
+  // Lue seulement à l'impression : ne pas laisser un échec sans gestionnaire d'ici là.
+  logo.catch(() => undefined)
+  const isolated = session.fromPartition('impression')
+  isolated.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
+  isolated.protocol.handle('tapakila-doc', async (request) => {
+    const { pathname } = new URL(request.url)
+    if (pathname === '/logo.png') {
+      return new Response(new Uint8Array(await logo), { headers: { 'content-type': 'image/png' } })
+    }
+    const doc = docs.get(pathname)
+    if (!doc) return new Response('', { status: 404 })
+    return new Response(typeof doc.body === 'string' ? doc.body : new Uint8Array(doc.body), { headers: { 'content-type': doc.type } })
+  })
+
+  let last = 0
+  /** Charge un document dans une fenêtre cachée, fermée à la fin quoi qu'il arrive. */
+  async function withDocument<T>(
+    doc: { body: Uint8Array | string; type: string; extension: string },
+    prefs: Electron.WebPreferences,
+    use: (win: BrowserWindow) => Promise<T>
+  ): Promise<T> {
+    const path = `/${++last}.${doc.extension}`
+    docs.set(path, doc)
+    const win = new BrowserWindow({
+      show: false,
+      webPreferences: { session: isolated, sandbox: true, contextIsolation: true, nodeIntegration: false, ...prefs }
+    })
+    try {
+      await win.loadURL(ORIGIN + path)
+      return await use(win)
+    } finally {
+      docs.delete(path)
+      if (!win.isDestroyed()) win.destroy()
+    }
+  }
+
+  /** Le lecteur PDF annonce la fin du chargement trop tôt : une impression immédiate sortirait une page blanche. */
+  async function waitForPages(win: BrowserWindow, pages: number): Promise<void> {
+    const end = Date.now() + READY_TIMEOUT_MS
+    while (Date.now() < end) {
+      const ready = await win.webContents
+        .printToPDF({ preferCSSPageSize: true })
+        .then((pdf) => pageCount(pdf) === pages && win.webContents.mainFrame.framesInSubtree.length >= 3)
+        .catch(() => false)
+      if (ready) return
+      await new Promise((resolve) => setTimeout(resolve, 100))
+    }
+    throw new AppError('PRINT_FAILED', 'document non prêt')
+  }
+
+  return {
+    logoUrl: `${ORIGIN}/logo.png`,
+
+    toPdf: (html, pages) =>
+      withDocument({ body: html, type: 'text/html', extension: 'html' }, { javascript: false }, async (win) => {
+        const pdf = await win.webContents.printToPDF({ preferCSSPageSize: true, printBackground: true })
+        if (pageCount(pdf) !== pages) throw new AppError('PRINT_FAILED', 'nombre de pages inattendu')
+        return new Uint8Array(pdf)
+      }),
+
+    print: (pdf, pages) =>
+      withDocument({ body: pdf, type: 'application/pdf', extension: 'pdf' }, { plugins: true }, async (win) => {
+        await waitForPages(win, pages)
+        return new Promise<boolean>((resolve, reject) => {
+          win.webContents.print({ silent: false, pageSize: 'A4' }, (success, reason) => {
+            if (success) resolve(true)
+            else if (/cancel/i.test(reason)) resolve(false)
+            else reject(new AppError('PRINT_FAILED', reason))
+          })
+        })
+      }),
+
+    async save(pdf, fileName) {
+      const options = {
+        defaultPath: join(app.getPath('documents'), fileName),
+        filters: [{ name: 'PDF', extensions: ['pdf'] }]
+      }
+      const parent = opts.parent()
+      const { canceled, filePath } = await (parent
+        ? dialog.showSaveDialog(parent, options)
+        : dialog.showSaveDialog(options))
+      if (canceled || !filePath) return false
+      try {
+        await writeFile(filePath, pdf)
+      } catch (err) {
+        // Fichier ouvert dans un autre logiciel, dossier protégé, disque plein.
+        throw new AppError('PRINT_SAVE_FAILED', err instanceof Error ? ((err as NodeJS.ErrnoException).code ?? '') : '')
+      }
+      return true
+    }
+  }
+}

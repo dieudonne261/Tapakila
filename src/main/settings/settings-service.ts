@@ -1,7 +1,7 @@
 import { THEME_MODES, type UiSettings } from '../../shared/api'
 import type { DB } from '../db/database'
 
-const DEFAULTS: UiSettings = { mica: true, businessName: 'Dede Services', theme: 'system' }
+const DEFAULTS: UiSettings = { mica: true, businessName: 'Dede Services', theme: 'system', ticketContact: '' }
 
 /** Valeur enregistrée acceptable pour cette clé (même type que la valeur par défaut, thème connu). */
 function isValid(key: keyof UiSettings, value: unknown): boolean {

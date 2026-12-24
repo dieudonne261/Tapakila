@@ -22,7 +22,7 @@ import { useEffect, useState } from 'react'
 import type { BatchView, TicketView } from '../../../../shared/api'
 import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
-import { priceText, validityText } from '../../profiles/profile-form'
+import { priceText, validityText } from '../../../../shared/format'
 import { batchState } from '../../tickets/ticket-form'
 
 const useStyles = makeStyles({

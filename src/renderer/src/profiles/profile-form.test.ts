@@ -1,11 +1,10 @@
+import { priceText, validityText } from '../../../shared/format'
 import { expect, test } from 'vitest'
 import type { ProfileView } from '../../../shared/api'
 import {
   emptyProfileForm,
-  priceText,
   profileFormFromView,
   validateProfile,
-  validityText,
   type ProfileFormValues
 } from './profile-form'
 

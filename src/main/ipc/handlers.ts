@@ -4,6 +4,7 @@ import {
   ChangePasswordSchema,
   IdSchema,
   LoginSchema,
+  PrintPrepareSchema,
   ProfileCopySchema,
   ProfileCreateSchema,
   ProfileRemoveSchema,
@@ -11,12 +12,14 @@ import {
   ProfileUpdateSchema,
   RouterInputSchema,
   RouterTestSchema,
+  RouterTicketInfoSchema,
   RouterUpdateSchema,
   SettingsPatchSchema,
   SetupSchema,
   TicketBatchSchema
 } from '../../shared/schemas'
 import type { AuthService } from '../auth/auth-service'
+import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
 import type { SettingsService } from '../settings/settings-service'
@@ -36,6 +39,7 @@ export interface IpcDeps {
   routers?: RouterService
   profiles?: ProfileService
   tickets?: TicketService
+  print?: PrintService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -72,6 +76,7 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.routersTest, RouterTestSchema, (input) => routers.test(input))
     reg.handle(INVOKE.routersStatuses, null, () => routers.statuses())
     reg.handle(INVOKE.routersReconnect, IdSchema, ({ id }) => routers.reconnect(id))
+    reg.handle(INVOKE.routersTicketInfo, RouterTicketInfoSchema, (input) => routers.setTicketInfo(input))
   }
 
   const profiles = deps.profiles
@@ -90,5 +95,12 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.ticketsCreate, TicketBatchSchema, (input) => tickets.create(input))
     reg.handle(INVOKE.ticketsResume, IdSchema, ({ id }) => tickets.resume(id))
     reg.handle(INVOKE.ticketsCancel, IdSchema, ({ id }) => tickets.cancel(id))
+  }
+
+  const print = deps.print
+  if (print) {
+    reg.handle(INVOKE.printPrepare, PrintPrepareSchema, (input) => print.prepare(input))
+    reg.handle(INVOKE.printPrint, IdSchema, (input) => print.print(input))
+    reg.handle(INVOKE.printSave, IdSchema, (input) => print.save(input))
   }
 }

@@ -1,11 +1,8 @@
 // Logique sans React de l'écran Profils : formulaire, textes des colonnes.
 import type { ExpireMode, ProfileInput, ProfileView } from '../../../shared/api'
-import { durationSeconds } from '../../../shared/duration'
+import { splitValidity, type ValidityUnit } from '../../../shared/format'
 import { t } from '../../../shared/i18n'
 import { ProfileInputSchema } from '../../../shared/schemas'
-
-export type ValidityUnit = 's' | 'm' | 'h' | 'd'
-const UNIT_SECONDS: Record<ValidityUnit, number> = { s: 1, m: 60, h: 3600, d: 86400 }
 
 export interface ProfileFormValues {
   name: string
@@ -36,14 +33,6 @@ export function emptyProfileForm(): ProfileFormValues {
     price: '',
     lockMac: false
   }
-}
-
-/** Plus grande unité qui tombe juste : 1w → 7 j, 90m → 90 min. */
-function splitValidity(text: string): { validity: string; unit: ValidityUnit } {
-  const seconds = durationSeconds(text)
-  if (seconds === null) return { validity: '', unit: 'd' }
-  const unit = (['d', 'h', 'm', 's'] as const).find((u) => seconds % UNIT_SECONDS[u] === 0) ?? 's'
-  return { validity: String(seconds / UNIT_SECONDS[unit]), unit }
 }
 
 export function profileFormFromView(view: ProfileView): ProfileFormValues {
@@ -109,15 +98,4 @@ export function validateProfile(values: ProfileFormValues): {
     if (typeof field === 'string' && field in RULES) errors[field as ProfileField] = RULES[field as ProfileField]()
   }
   return { errors, input: null }
-}
-
-export function validityText(text: string): string {
-  if (text === '') return t('profiles.none')
-  const { validity, unit } = splitValidity(text)
-  // Écriture inconnue : montrée telle quelle plutôt que cachée.
-  return validity === '' ? text : t(`profiles.short.${unit}`, { n: validity })
-}
-
-export function priceText(price: number | null, currency: string): string {
-  return price === null ? t('profiles.none') : `${price.toLocaleString('fr-FR')} ${currency}`
 }
