@@ -10,6 +10,7 @@ import { useAlerts } from '../hooks/useAlerts'
 import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
 import { ActivePage } from '../pages/active/ActivePage'
+import { CashPage } from '../pages/cash/CashPage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { ProfilesPage } from '../pages/profiles/ProfilesPage'
@@ -70,6 +71,7 @@ function renderPage(route: Route, navigate: Navigate): ReactNode {
   if (route.page === 'settings') return <SettingsPage section={route.section ?? 'home'} onNavigate={navigate} />
   if (route.page === 'active') return <ActivePage onNavigate={navigate} />
   if (route.page === 'sales') return <SalesPage onNavigate={navigate} />
+  if (route.page === 'cash') return <CashPage />
   if (route.page === 'traffic') return <TrafficPage onNavigate={navigate} />
   if (route.page === 'profiles') return <ProfilesPage onNavigate={navigate} />
   if (route.page === 'tickets') return <TicketsPage route={route} onNavigate={navigate} />

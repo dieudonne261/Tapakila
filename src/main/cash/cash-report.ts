@@ -36,7 +36,7 @@ export function renderClosing(
           .reverse()
           .map(
             (m) =>
-              `<tr><td>${clockText(m.at)}</td><td>${esc(t(`cash.kinds.${m.kind}`))}</td><td>${esc(m.reason)}</td>` +
+              `<tr><td class="d">${clockText(m.at)}</td><td>${esc(t(`cash.kinds.${m.kind}`))}</td><td>${esc(m.reason)}</td>` +
               `<td class="n">${money(m.amount)}</td></tr>`
           )
           .join('') +
@@ -62,7 +62,7 @@ export function renderHistory(history: CashHistory, header: CashHeader): { title
     .reverse()
     .map(
       (c) =>
-        `<tr><td>${clockText(c.closedAt)}</td><td class="n">${money(c.sales.amount)}</td><td class="n">${money(c.expected)}</td>` +
+        `<tr><td class="d">${clockText(c.closedAt)}</td><td class="n">${money(c.sales.amount)}</td><td class="n">${money(c.expected)}</td>` +
         `<td class="n">${money(c.counted)}</td><td class="n">${esc(gapText(c.gap, CASH_CURRENCY))}</td><td>${esc(c.comment)}</td></tr>`
     )
     .join('')

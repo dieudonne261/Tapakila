@@ -583,7 +583,7 @@ export const fr = {
     printed: "Document envoyé à l'imprimante",
     saved: 'PDF enregistré',
     columns: {
-      at: 'Heure',
+      at: 'Date et heure',
       kind: 'Type',
       reason: 'Motif',
       amount: 'Montant',

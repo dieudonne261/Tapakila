@@ -19,6 +19,7 @@ table { width: 100%; border-collapse: collapse }
 th, td { padding: 1.2mm 2mm; text-align: left; border-bottom: .2mm solid #bbb }
 th { border-bottom: .4mm solid #000 }
 .n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap }
+.d { white-space: nowrap }
 tr { break-inside: avoid }
 .sum td { font-weight: 600; border-top: .4mm solid #000 }
 .cancelled td { text-decoration: line-through; color: #555 }
