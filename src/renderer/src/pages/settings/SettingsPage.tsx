@@ -1,4 +1,11 @@
-import { Building24Regular, PaintBrush24Regular, Person24Regular, Print24Regular, Router24Regular } from '@fluentui/react-icons'
+import {
+  Building24Regular,
+  DocumentText24Regular,
+  PaintBrush24Regular,
+  Person24Regular,
+  Print24Regular,
+  Router24Regular
+} from '@fluentui/react-icons'
 import { t } from '../../../../shared/i18n'
 import { Page } from '../../components/Page'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
@@ -36,6 +43,7 @@ export function SettingsPage(props: { section: SettingsSection; onNavigate: Navi
             />
           ))}
           <UpdateCard />
+          <SettingsCard icon={<DocumentText24Regular />} title={t('settings.terms')} description={t('settings.termsText')} />
         </SettingsGroup>
       </Page>
     )

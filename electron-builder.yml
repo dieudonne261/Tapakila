@@ -7,7 +7,7 @@ directories:
 files:
   - out/**
   - package.json
-  # Icône de la fenêtre et logo des tickets, lus par le processus principal.
+  # Icône de la fenêtre, et logo gardé par les PC installés avant la version publique.
   - resources/*.{ico,png}
   - '!node_modules/node-addon-api/**'
   # Seul le module Windows 64 bits de SQLite est utile.
@@ -17,6 +17,8 @@ files:
 extraResources:
   - from: dist/licences.txt
     to: licences.txt
+  - from: LICENSE.txt
+    to: conditions-utilisation.txt
 # Electron déjà installé par npm : aucune connexion à Internet à chaque construction.
 electronDist: node_modules/electron/dist
 asar: true

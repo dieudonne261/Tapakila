@@ -58,8 +58,9 @@ body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #000; backg
 .left { border-left-width: .3mm }
 .head { display: flex; align-items: center; gap: 1.5mm; border-bottom: .4mm solid #000; font-weight: 700; line-height: 1.1 }
 .head img { display: block; object-fit: contain }
+/* La marge basse laisse voir la queue des lettres y, g et p, sans déplacer la ligne. */
 .name { flex: 1; min-width: 0; overflow-wrap: anywhere; display: -webkit-box; -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2; overflow: hidden }
+  -webkit-line-clamp: 2; overflow: hidden; padding-bottom: .14em; margin-bottom: -.14em }
 .number { font-weight: 400; white-space: nowrap }
 .code { border: .6mm solid #000; border-radius: 1mm; text-align: center }
 .value { font-family: Consolas, monospace; font-weight: 700; line-height: 1.1; white-space: nowrap }

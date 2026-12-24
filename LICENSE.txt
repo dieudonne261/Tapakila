@@ -1,0 +1,31 @@
+TAPAKILA : CONDITIONS D'UTILISATION
+
+Tapakila est un logiciel gratuit, édité par Dede Services.
+
+1. Ce que vous pouvez faire
+   - Installer et utiliser Tapakila gratuitement, sur autant de PC que vous voulez, y compris dans votre commerce
+     et pour vendre des tickets.
+   - Copier l'installateur et le donner à d'autres, sans le modifier et sans le faire payer.
+   - Lire le code source publié sur GitHub.
+
+2. Ce qui demande l'accord écrit de Dede Services
+   - Vendre ou louer Tapakila, seul ou avec un autre produit.
+   - Distribuer une version modifiée, ou reprendre son code dans un autre logiciel.
+   - Le présenter comme votre propre logiciel.
+
+3. Sans garantie
+   Tapakila est fourni en l'état, sans aucune garantie. Essayez-le avec votre routeur avant de vendre des tickets.
+   Dans les limites permises par la loi, Dede Services n'est pas responsable d'une perte de données, de ventes ou
+   d'argent, ni d'une panne du réseau.
+
+4. Votre part
+   Vous restez responsable de vos sauvegardes, de vos routeurs, et des règles de votre pays sur la vente d'accès à
+   Internet, la comptabilité et les données de vos clients.
+
+5. Vos données
+   Elles restent sur votre PC. Tapakila ne les envoie à personne. Il contacte seulement GitHub, pour chercher et
+   télécharger ses mises à jour.
+
+6. Autres logiciels et marques
+   Les bibliothèques livrées avec Tapakila gardent leurs propres licences, réunies dans « licences.txt ».
+   MikroTik et RouterOS sont des marques de Mikrotīkls SIA. Tapakila n'a aucun lien avec cette société.

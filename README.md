@@ -1,14 +1,29 @@
 # Tapakila
 
-**Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
+**Tickets Wi-Fi pour MikroTik.** Un logiciel Windows gratuit pour vendre du Wi-Fi par tickets avec un routeur MikroTik : cybers, hôtels, cafés, zones Wi-Fi. Il est en français, travaille sans Internet et garde vos données sur votre PC.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le lot 5 est codé : l'écran **Réseau** laisse passer un appareil sans ticket ou le bloque, garde une adresse IP fixe à un appareil et supprime les cookies du hotspot ; l'écran **PPPoE** gère les comptes des abonnés, leurs profils, leurs échéances et leurs paiements, reliés à la caisse. Le lot 6 a commencé avec l'installateur Windows ; les mesures sur le PC de caisse, la reprise de Mikhmon et le guide suivent (voir `docs/cahier-des-charges.md`).
+- **Tickets** : lots de 1 à 500 codes, imprimés sur A4 avec le nom et le logo de votre commerce.
+- **Profils** : débit, durée, prix et expiration. Ceux faits avec Mikhmon sont lus tels quels.
+- **Connectés**, **Tableau de bord** et **Trafic** : clients en ligne, état des routeurs et débit en direct.
+- **Ventes** : rapports par jour, semaine et mois, en Excel ou PDF.
+- **Caisse** : l'argent attendu dans le tiroir, l'écart à la clôture, l'historique. Dans votre devise.
+- **Réseau** et **PPPoE** : appareils sans ticket ou bloqués, adresses fixes, abonnés au mois et leurs paiements.
 
-## Prérequis
+**[Télécharger la dernière version](https://github.com/dieudonne261/Tapakila/releases/latest)** · **[Lire le guide (PDF)](docs/guide/Guide-Tapakila.pdf)**
+
+Au premier lancement, Tapakila demande votre mot de passe, puis le nom, la devise et le logo de votre commerce. Avant de vendre, faites les essais ci-dessous avec votre routeur : il a été mis au point avec un routeur simulé.
+
+Tapakila est écrit entièrement de zéro et ne contient aucun code de Mikhmon.
+
+## Conditions d'utilisation
+
+Gratuit, y compris pour un commerce, et à partager librement. Il ne se vend pas, ne se redistribue pas modifié, et il est fourni sans garantie. Texte complet : [LICENSE.txt](LICENSE.txt). Éditeur : Dede Services.
+
+## Prérequis, pour développer
 
 - Windows 10 ou 11 (l'effet Mica demande Windows 11).
 - Node.js 26 et npm 12.
-- Un MikroTik sous RouterOS v6 avec le service API activé. Pour essayer sans matériel, le projet fournit un faux routeur.
+- Un MikroTik sous RouterOS 6 ou 7 avec le service API activé. Pour essayer sans matériel, le projet fournit un faux routeur.
 
 ## Installation
 
@@ -33,12 +48,12 @@ node node_modules/electron/install.js
 | `npm run start` | Lance la version compilée |
 | `npm run dist` | Vérifie, teste et crée l'installateur dans `dist/` |
 | `npm run release` | Fait la même chose, puis publie la version sur GitHub |
-| `npm run fake-router` | Démarre un faux MikroTik sur 127.0.0.1:8728 (port au choix : `npm run fake-router -- 8730`) |
+| `npm run fake-router` | Démarre un faux MikroTik sur 127.0.0.1:8728 (port au choix : `npm run fake-router -- 8730` ; RouterOS 7 : `-- 8730 7` ; routeur neuf encore bloqué : `-- 8730 7 maison`) |
 | `npm run guide` | Refait le guide d'utilisation, `docs/guide/Guide-Tapakila.pdf` |
 
 ## Installer sur le PC de caisse
 
-`npm run dist` crée `dist/Tapakila-Installation-<version>.exe`. Copiez ce fichier sur le PC (clé USB) et ouvrez-le : Tapakila s'installe pour le compte Windows ouvert, sans droits d'administrateur ni Internet, puis se lance.
+Téléchargez `Tapakila-Installation-<version>.exe` depuis la [dernière version](https://github.com/dieudonne261/Tapakila/releases/latest), ou créez-le dans `dist/` avec `npm run dist`. Copiez ce fichier sur le PC et ouvrez-le : Tapakila s'installe pour le compte Windows ouvert, sans droits d'administrateur ni Internet, puis se lance.
 
 - **Avertissement de Windows** : l'installateur n'est pas signé, SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Seul un certificat de signature payant évite ce message.
 - **Mise à jour** : automatique avec Internet (voir plus bas). Sans Internet, ouvrez le nouvel installateur par-dessus l'ancien. Les données sont gardées.
@@ -51,7 +66,7 @@ Tapakila cherche une nouvelle version sur les [Releases GitHub](https://github.c
 
 Pour publier une version :
 
-1. Augmentez `version` : `npm version 0.2.1 --no-git-tag-version`.
+1. Augmentez `version` : `npm version 0.3.1 --no-git-tag-version`.
 2. Commitez et poussez sur `main`.
 3. `npm run release` : tests, installateur, puis publication. Une coupure d'Internet est attendue puis reprise ; en cas d'échec, relancez la même commande : la version reste invisible tant que tous les fichiers ne sont pas arrivés.
 
@@ -95,7 +110,7 @@ Le serveur PPPoE et son pool d'adresses se créent dans Winbox. À vérifier une
 
 ## Guide d'utilisation
 
-[docs/guide/Guide-Tapakila.pdf](docs/guide/Guide-Tapakila.pdf) : 38 pages A4 pour le gérant, à lire à l'écran ou à imprimer en noir et blanc.
+[docs/guide/Guide-Tapakila.pdf](docs/guide/Guide-Tapakila.pdf) : 40 pages A4 pour le gérant, à lire à l'écran ou à imprimer en noir et blanc.
 
 - Texte : `scripts/guide/contenu.mjs`. Mise en page : `scripts/guide/mise-en-page.mjs`. Puis `npm run guide`, qui s'arrête en erreur si une page déborde.
 - Captures : elles viennent de l'application installée (`npm run dist` d'abord) et de deux faux routeurs, avec des données inventées. Pour les refaire toutes, dans deux terminaux :
@@ -111,12 +126,12 @@ node scripts/guide/captures.mjs <nouveau-dossier> vues
 
 ## Où sont les données
 
-Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'appelait MikroDede : au premier lancement, le dossier `%APPDATA%\MikroDede` est renommé en `Tapakila` et la base `mikrodede.db` en `tapakila.db` (compte, routeurs et mots de passe compris). Si le renommage est impossible, l'ancien dossier reste utilisé.
+Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'est d'abord appelé MikroDede : au premier lancement, le dossier `%APPDATA%\MikroDede` est renommé en `Tapakila` et la base `mikrodede.db` en `tapakila.db` (compte, routeurs et mots de passe compris). Si le renommage est impossible, l'ancien dossier reste utilisé.
 
 
 | Dossier | Contenu |
 | --- | --- |
-| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, lots de tickets avec leurs codes lisibles, ventes, caisses, échéances et paiements des abonnés, journal des actions |
+| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, logo du commerce, lots de tickets avec leurs codes lisibles, ventes, caisses, échéances et paiements des abonnés, journal des actions |
 | `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
 | `logs\tapakila.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
 
@@ -124,15 +139,25 @@ Les mots de passe des routeurs sont chiffrés par Windows : seul ce compte Windo
 
 ## Préparer le MikroTik
 
-Créez un utilisateur réservé à Tapakila, dans un groupe limité aux droits nécessaires, plutôt que d'utiliser `admin` (commandes RouterOS v6, dans le terminal de Winbox) :
+Créez un utilisateur réservé à Tapakila, dans un groupe limité aux droits nécessaires, plutôt que d'utiliser `admin` (commandes valables sur RouterOS 6 et 7, dans le terminal de Winbox) :
 
 ```
-/user group add name=tapakila policy=api,read,write,!local,!telnet,!ssh,!ftp,!reboot,!policy,!test,!winbox,!password,!web,!sniff,!sensitive,!romon,!dude,!tikapp
+/user group add name=tapakila policy=api,read,write
 /user add name=tapakila group=tapakila password=UnMotDePasseLong
 /ip service set api address=192.168.88.0/24
 ```
 
-Adaptez l'adresse du réseau local : seuls les PC de ce réseau pourront alors joindre l'API.
+Les droits qui ne sont pas cités sont refusés. Adaptez l'adresse du réseau local : seuls les PC de ce réseau pourront alors joindre l'API.
+
+### Routeur neuf sous RouterOS 7
+
+MikroTik livre ses petits routeurs avec le hotspot et les tâches planifiées coupés ([documentation](https://manual.mikrotik.com/docs/system-information-and-utilities/device-mode/)). Une tâche ajoutée est alors créée désactivée, sans erreur : les tickets n'expireraient jamais. Tapakila le détecte au test de connexion et refuse d'enregistrer un profil. Pour débloquer le routeur, une seule fois :
+
+```
+/system/device-mode/update hotspot=yes scheduler=yes
+```
+
+Puis coupez et remettez son courant dans les 5 minutes. Un simple redémarrage annule la demande.
 
 Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl` sur le port 8729, puis cochez « Connexion chiffrée (SSL) » dans Tapakila :
 
@@ -152,4 +177,4 @@ Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl`
 | `src/shared` | Types, règles de validation et textes français communs |
 | `migrations` | Schéma de la base, appliqué au démarrage |
 | `scripts` | Outils de développement : faux routeur, contrôles de l'installateur |
-| `resources` | Icône de l'application (fenêtre et barre des tâches) |
+| `resources` | Icône de l'application, et logo gardé par les PC installés avant la version 0.3.0 |

@@ -31,7 +31,7 @@
 
 **Interfaces:** `UiSettings.currency: string` (`''` : à choisir) ; `wholeOnly(currency): boolean`, `CURRENCIES: readonly string[]`, `parseAmount(text, currency): number | null`, `amountRule(currency): string` ; `LogoService { png(): Buffer | null; url(): string | null; choose(): Promise<string | null>; remove(): null }` ; `api.business { logo, chooseLogo, removeLogo }` ; codes `CURRENCY_LOCKED`, `LOGO_INVALID`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 2: Caisse et impressions
 
@@ -39,13 +39,13 @@
 
 **Interfaces:** `CashFigures.currency`, `CashState.currency`, `CashHistory.totals: { currency, missing, extra }[]` ; `PrintEngine.logoUrl: string | null` ; `checkClose(form, session)`, `checkMove(kind, form, currency)`, `checkPay(sub, form, today, currency)`, `checkSubscriber(form, mode, currency)`.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 3: Premier lancement et Réglages
 
 **Files:** Create `auth/{BusinessGate,BusinessScreen}.tsx`, `components/LogoPicker.tsx`, `pages/settings/BusinessTab.tsx` ; Modify `App.tsx`, `SettingsPage.tsx`, `routes.ts`, `AppearanceTab.tsx`, `TicketsTab.tsx`, `RouterDialog.tsx`, `router-form.ts` + test, `AboutDialog.tsx`, `fr.ts`.
 
-- [ ] Tests, écrans, essai dans l'application, commit.
+- [x] Tests, écrans, essai dans l'application, commit.
 
 ### Task 4: RouterOS 7
 
@@ -53,10 +53,10 @@
 
 **Interfaces:** `blockedFeatures(run): Promise<string[]>` (`hotspot`, `scheduler`) ; `RouterProbe.blocked: string[]` ; code `ROUTER_DEVICE_MODE`, détail = commande.
 
-- [ ] Tests, échec, code, succès, commit.
+- [x] Tests, échec, code, succès, commit.
 
 ### Task 5: Conditions, documentation, version
 
 **Files:** Create `LICENSE.txt` ; Modify `electron-builder.yml`, `check-package.cjs`, `package.json`, `README.md`, `docs/cahier-des-charges.md`, `scripts/guide/{captures,contenu}.mjs`, guide PDF.
 
-- [ ] Installateur construit, guide refait, commit.
+- [x] Installateur construit, guide refait, commit.

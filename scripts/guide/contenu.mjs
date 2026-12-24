@@ -30,7 +30,7 @@ export const pages = (version) => [
         <div class="boite"><p>Guide d'utilisation</p><h1>tapakila</h1></div>
         <div class="prix"><span><span data-total></span> pages</span><span>Version ${version}</span></div>
         <div class="mode">Ouvrez <b>Tapakila</b>, choisissez votre routeur, puis suivez les étapes de chaque chapitre.</div>
-        <div class="contact">Dede Services, Fénérive-Est, Madagascar</div>
+        <div class="contact">Logiciel gratuit, édité par Dede Services</div>
       </div>`
   },
 
@@ -91,9 +91,28 @@ export const pages = (version) => [
     section('Créer votre compte', figure('creation', [
       'Le nom affiché dans Tapakila.',
       'Au moins 8 caractères, à taper deux fois.',
-      'Vous entrez aussitôt dans le logiciel.'
-    ], { forme: 'cote', largeur: 66 })),
+      'Tapakila vous demande ensuite le nom de votre commerce.'
+    ], { forme: 'cote', largeur: 61 })),
     note('Gardez ce mot de passe en lieu sûr', 'Il n\'existe pas de bouton « mot de passe oublié » : personne ne peut le retrouver à votre place. Écrivez-le sur un papier rangé hors du cyber.')
+  ),
+  page('demarrer',
+    section('Présenter votre commerce', '<p>Juste après la création du compte, Tapakila demande qui vous êtes. Vous ne le verrez qu\'une fois.</p>' + figure('commerce', [
+      'Le nom imprimé sur chaque ticket et chaque rapport.',
+      'La monnaie de votre caisse. Choisissez-la dans la liste, ou écrivez la vôtre.',
+      'Facultatif. Sans logo, le nom prend sa place.',
+      'Tapakila s\'ouvre.'
+    ], { forme: 'cote', largeur: 84 }), 'commerce'),
+    section('Changer d\'avis', '<p>Tout se modifie dans <b>Réglages › Commerce</b>.</p>' + liste([
+      '<b>Nom et logo</b> : les tickets imprimés ensuite les portent. Un logo noir sur fond blanc sort mieux qu\'un logo en couleurs.',
+      '<b>Devise</b> : clôturez d\'abord la caisse. Vos routeurs suivent. Les ventes et les clôtures déjà faites gardent l\'ancienne.'
+    ])),
+    section('Les centimes', '<p>Écrivez <b>12,50</b> pour douze et demi. En ariary ou en FCFA, qui n\'ont pas de centimes, Tapakila n\'accepte que des nombres entiers.</p>'),
+    section('Conditions d\'utilisation', liste([
+      'Tapakila est <b>gratuit</b>, même pour gagner de l\'argent avec vos tickets.',
+      'Vous pouvez donner l\'installateur à d\'autres. Vous ne pouvez pas le vendre, ni diffuser une version modifiée.',
+      'Il est fourni <b>sans garantie</b> : faites les essais conseillés et gardez des sauvegardes.',
+      'Vos données restent sur votre PC.'
+    ]) + '<p>Réglages en donne le résumé. Le texte complet s\'appelle <code>conditions-utilisation.txt</code>, dans le dossier <code>resources</code> de Tapakila.</p>', 'conditions')
   ),
   page('demarrer',
     section('La fenêtre', '<p>Tout part du menu de gauche. Le routeur choisi en haut est celui sur lequel vous travaillez dans Tickets, Profils, Connectés, Trafic, Réseau et PPPoE.</p>', 'fenetre'),
@@ -162,7 +181,7 @@ export const pages = (version) => [
       'Le nom que vous verrez partout : le lieu, par exemple.',
       'Son adresse sur votre réseau. Le port 8728 convient presque toujours.',
       'L\'utilisateur et le mot de passe créés à l\'étape précédente.',
-      'Laissez <b>Ar</b> : la caisse ne compte que l\'ariary.',
+      'Celle de votre commerce. Dans une autre devise, ses ventes n\'entrent pas dans la caisse.',
       'À faire avant d\'enregistrer. « Connecté à… » doit s\'afficher.',
       'Le routeur apparaît aussitôt dans le haut de la fenêtre.'
     ], { forme: 'cote', largeur: 114 }),
@@ -174,6 +193,17 @@ export const pages = (version) => [
       ])}
       <p>Cochez ensuite <b>Connexion chiffrée (SSL)</b> dans Tapakila. Le port passe à 8729.</p>`, 'ssl'),
     section('Le mot de passe du routeur', '<p>Windows le chiffre sur ce PC. Tapakila ne le montre jamais et ne peut pas le relire ailleurs.</p>')
+  ),
+  page('routeurs',
+    section('Routeur neuf : le débloquer', `<p>MikroTik livre ses petits routeurs récents, sous RouterOS 7, avec le hotspot et les tâches planifiées coupés. Sans eux, les tickets n'expirent jamais. Le test de connexion vous prévient, et Tapakila refuse d'enregistrer un profil. À faire une seule fois :</p>
+      ${etapes([
+        'Dans Winbox, ouvrez <b>New Terminal</b> et collez la ligne ci-dessous.',
+        'Dans les 5 minutes, débranchez le courant du routeur, puis rebranchez-le. Un simple redémarrage annule la demande.',
+        'Dans Tapakila, testez de nouveau la connexion.'
+      ])}
+      ${code(['/system/device-mode/update hotspot=yes scheduler=yes'])}
+      <p>Si le hotspot existait déjà, vérifiez dans <b>IP › Hotspot</b> qu'il est de nouveau actif.</p>`, 'debloquer'),
+    note('RouterOS 6 ou 7 ?', 'La version s\'affiche au test de connexion. Tapakila travaille avec les deux. La version 7 a été essayée avec un routeur simulé : faites bien les essais des annexes avant de vendre.')
   ),
   page('routeurs',
     section('Suivre l\'état de vos routeurs', '<p>Tapakila garde une connexion ouverte avec chacun d\'eux. Un routeur en panne n\'empêche jamais de travailler avec les autres.</p>'),
@@ -226,12 +256,11 @@ export const pages = (version) => [
   // ---------------------------------------------------------------- 4. tickets
   page('tickets',
     tete('tickets', 'Vous générez un lot, vous l\'imprimez sur du papier A4, vous le découpez, vous le vendez.'),
-    section('Écrire vos informations', '<p>À faire une seule fois, dans <b>Réglages › Tickets imprimés</b>. Chaque case s\'enregistre quand vous la quittez.</p>', 'infos-tickets'),
+    section('Écrire vos informations', `<p>À faire une seule fois, dans <b>Réglages › Tickets imprimés</b>. Chaque case s'enregistre quand vous la quittez. Le nom et le logo se règlent à part : ${ref('commerce')}.</p>`, 'infos-tickets'),
     figure('reglages-tickets', [
-      'Le nom en haut de chaque ticket, et dans le menu.',
       'En bas du ticket normal : votre adresse, votre téléphone. 45 caractères au plus.',
       'Le nom du Wi-Fi, tel que le client le voit sur son téléphone.',
-      'La page où il tape son code, par exemple <b>dede.wifi</b>.'
+      'La page où il tape son code, par exemple <b>soa.net</b>.'
     ]),
     note('Réseau Wi-Fi et adresse, routeur par routeur', 'Remplissez-les pour chacun. S\'il en manque une, l\'impression est bloquée et Tapakila vous dit laquelle.')
   ),
@@ -363,7 +392,7 @@ export const pages = (version) => [
         <tr><td>Entrées : photocopies, abonnements…</td><td>+ 3 000 Ar</td></tr>
         <tr><td>Sorties : achats, retraits…</td><td>− 5 000 Ar</td></tr>
         <tr><td>Attendu dans le tiroir</td><td>64 500 Ar</td></tr></tbody></table>
-      <p>Il n'y a qu'une caisse ouverte à la fois, en ariary.</p>`),
+      <p>Il n'y a qu'une caisse ouverte à la fois, dans la devise de votre commerce.</p>`),
     section('Le matin : ouvrir', '<p>Comptez les pièces et les billets, puis tapez le total.</p>', 'ouvrir-caisse'),
     figure('caisse-fermee', [
       'Le montant de la dernière clôture est proposé. Corrigez-le si vous avez retiré de l\'argent.',
@@ -382,7 +411,7 @@ export const pages = (version) => [
       'Le soir.'
     ], { largeur: 156 }),
     figure('caisse-entree', [
-      'Le montant, en ariary. « 2 000 » ou « 2000 ».',
+      'Le montant : « 2 000 », « 2000 » ou « 12,50 ».',
       'Quelques mots pour vous en souvenir.'
     ], { forme: 'cote', largeur: 92 }),
     section('Vous vous êtes trompé ?', '<p>Supprimez la ligne avec la corbeille, tant que la caisse est ouverte. La suppression est notée dans le journal de Tapakila.</p>')
@@ -518,9 +547,10 @@ export const pages = (version) => [
   page('reglages',
     tete('reglages', 'Gardez Tapakila à jour et vos données à l\'abri.'),
     figure('reglages', [
+      `Nom, logo et devise, ${ref('commerce')}.`,
       'Ajouter, modifier, supprimer.',
       'Ce qui est écrit sur les tickets.',
-      'Thème et nom de l\'entreprise.',
+      'Thème clair ou sombre.',
       'Changer votre mot de passe.',
       'Version installée et mises à jour.'
     ]),
@@ -570,6 +600,7 @@ export const pages = (version) => [
       ['<b>Le routeur ne répond pas</b>', 'Il est peut-être surchargé. Attendez une minute, puis cliquez sur <b>Reconnecter</b>.'],
       ['<b>Utilisateur ou mot de passe du routeur refusé</b>', 'Retapez-les dans <b>Réglages › Routeurs › Modifier</b>. C\'est normal après un changement de PC.'],
       ['<b>L\'utilisateur RouterOS n\'a pas les droits nécessaires</b>', `Le groupe <b>tapakila</b> n'a pas été créé comme prévu : ${ref('preparer')}.`],
+      ['<b>Ce routeur bloque le hotspot</b>', `Routeur neuf sous RouterOS 7, à débloquer une fois : ${ref('debloquer')}.`],
       ['<b>Connexion SSL impossible</b>', `Le routeur n'a pas de certificat pour <b>api-ssl</b>. Décochez la connexion chiffrée, ou créez le certificat : ${ref('ssl')}.`]
     ], ['44mm'])),
     section('Les tickets', tableau(['Message', 'Que faire'], [
@@ -590,6 +621,7 @@ export const pages = (version) => [
     section('Les ventes et la caisse', tableau(['Situation', 'Que faire'], [
       ['<b>Il manque des ventes</b>', 'Le routeur est-il en ligne ? Le tarif enregistre-t-il les ventes ? Le client a-t-il déjà tapé son code ?'],
       ['<b>Le montant attendu vient de changer</b>', 'Une vente est arrivée pendant votre saisie. Relisez l\'écart, puis clôturez.'],
+      ['<b>La devise ne change pas</b>', 'La caisse est ouverte : clôturez-la d\'abord.'],
       ['<b>Une vente compte double</b>', `Ticket réinitialisé, le plus souvent. Annulez l'une des deux : ${ref('annuler-vente')}.`],
       ['<b>Un abonnement n\'est pas dans la caisse</b>', 'La caisse était fermée, ou ce routeur n\'en fait pas partie. Ouvrez-la et notez une <b>Entrée</b>.']
     ], ['44mm'])),

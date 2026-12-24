@@ -37,8 +37,6 @@ export function AboutDialog(props: { open: boolean; version: string; onClose: ()
             </span>
             <Body1 className={styles.version}>{t('shell.about.version', { version: props.version })}</Body1>
             <Body1>{t('shell.about.owner')}</Body1>
-            <Body1>{t('shell.about.terms')}</Body1>
-            <Body1 className={styles.version}>{t('shell.about.trademark')}</Body1>
           </DialogContent>
           <DialogActions>
             <Button appearance="primary" onClick={props.onClose}>

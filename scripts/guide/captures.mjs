@@ -171,14 +171,19 @@ await ui.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-
 await size(1280, 800)
 await ready()
 await shot('creation', { clip: `$has('Créer le compte gérant', 'form') ?? $btn('Créer le compte').closest('form')`, marks: [[`$field('Nom du gérant')`], [`$field('Mot de passe')`], [`$btn('Créer le compte')`]] })
-await api('auth.setup', { managerName: 'Dede', password: PASSWORD })
-await api('settings.set', { theme: 'light', mica: false, ticketContact: 'Dede Services, Fénérive-Est, 034 00 000 00' })
+await api('auth.setup', { managerName: 'Soa', password: PASSWORD })
+await ui.js('location.reload()')
+await sleep(2500)
+await fill('Nom du commerce', 'Cyber Soa'); await fill('Devise', 'Ar')
+await click(`$has('Votre commerce', 'h1')`, 300)
+await shot('commerce', { clip: `$btn('Commencer').closest('form')`, marks: [[`$field('Nom du commerce')`], [`$field('Devise')`], [`$btn('Choisir une image')`], [`$btn('Commencer')`]] })
+await api('settings.set', { businessName: 'Cyber Soa', currency: 'Ar', theme: 'light', mica: false, ticketContact: 'Rue du Port, 034 00 000 00' })
 const router = { host: '127.0.0.1', useTls: false, username: 'tapakila', password: '', hotspotName: '', currency: 'Ar' }
 await api('routers.create', { ...router, name: 'Cyber centre', port: 8731 })
 await api('routers.create', { ...router, name: 'Zone plage', port: 8732 })
 await sleep(2500)
 for (const routerId of [1, 2]) {
-  await api('routers.setTicketInfo', { id: routerId, wifiName: 'Dede WiFi', loginAddress: 'dede.wifi' })
+  await api('routers.setTicketInfo', { id: routerId, wifiName: 'Soa WiFi', loginAddress: 'soa.net' })
   for (const [name, rateLimit, price, validity] of [['1-Heure', '1M/2M', 500, '1h'], ['3-Heures', '1M/2M', 1000, '3h'], ['1-Jour', '1M/3M', 2000, '1d'], ['7-Jours', '2M/4M', 10000, '7d']])
     await api('profiles.create', { routerId, profile: { name, rateLimit, sharedUsers: 1, expire: 'remove-record', validity, price, lockMac: false } })
 }
@@ -272,7 +277,7 @@ await shot('tableau-de-bord', { marks: [[`$has('Clients connectés')`], [`$has('
 }
 if (want('reglages')) {
 await go('Réglages')
-await shot('reglages', { marks: [[`$has('Routeurs', 'main button')`], [`$has('Tickets imprimés', 'main button')`], [`$has('Apparence', 'main button')`], [`$has('Compte', 'main button')`], [`$has('Tapakila 0', 'main section')`]] })
+await shot('reglages', { marks: [[`$has('Commerce', 'main button')`], [`$has('Routeurs', 'main button')`], [`$has('Tickets imprimés', 'main button')`], [`$has('Apparence', 'main button')`], [`$has('Compte', 'main button')`], [`$has('Tapakila 0', 'main section')`]] })
 await click(`$has('Routeurs', 'main button')`)
 await shot('routeurs', { marks: [[`$btn('Ajouter un routeur')`], [`$row('Cyber centre')`]] })
 await click('Ajouter un routeur')
@@ -283,7 +288,7 @@ await ui.js(`(() => { const i = $field('Mot de passe'); (i.querySelector?.('inpu
 await shot('routeur-ajout', { clip: 'dialogue', marks: [[`$field('Nom')`], [`$field('Adresse IP')`], [`$field('Utilisateur')`], [`$field('Devise')`, 'd'], [`$btn('Tester la connexion')`], [`$btn('Enregistrer')`, 'd']] })
 await escape()
 await click(`document.querySelector('main nav button')`); await click(`$has('Tickets imprimés', 'main button')`)
-await shot('reglages-tickets', { height: 900, marks: [[`$has('Nom affiché').closest('section')`], [`$has('Contact').closest('section')`], [`$has('Réseau Wi-Fi').closest('section')`], [`$has('Adresse de connexion').closest('section')`]] })
+await shot('reglages-tickets', { height: 900, marks: [[`$has('Contact').closest('section')`], [`$has('Réseau Wi-Fi').closest('section')`], [`$has('Adresse de connexion').closest('section')`]] })
 await click(`document.querySelector('main nav button')`); await click(`$has('Apparence', 'main button')`)
 await shot('apparence')
 

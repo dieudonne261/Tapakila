@@ -66,8 +66,6 @@ export const fr = {
       title: 'À propos de Tapakila',
       version: 'Version {version}',
       owner: 'Logiciel gratuit, édité par Dede Services.',
-      terms: "Vous pouvez l'utiliser dans votre commerce et le partager, pas le vendre. Il est fourni sans garantie. Texte complet : conditions-utilisation.txt, dans le dossier d'installation.",
-      trademark: "MikroTik est une marque de Mikrotīkls SIA, sans lien avec Tapakila.",
       close: 'Fermer'
     },
     status: {
@@ -147,6 +145,8 @@ export const fr = {
       noRouter: "Ajoutez d'abord un routeur : son réseau et son adresse se règlent ici."
     },
     saved: 'Réglage enregistré',
+    terms: "Conditions d'utilisation",
+    termsText: "Logiciel gratuit, édité par Dede Services. Vous pouvez l'utiliser dans votre commerce et le partager, pas le vendre. Il est fourni sans garantie.",
     home: {
       business: 'Nom, logo et devise, sur les tickets et dans la caisse',
       routers: 'Ajouter, modifier et surveiller vos MikroTik',

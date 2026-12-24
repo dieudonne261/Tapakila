@@ -2,7 +2,7 @@
 
 Dec 13, 2026 · @Dede Randria
 
-Ce document décrit un logiciel Windows (Electron + Node.js, design Fluent) qui remplace Mikhmon v3 pour gérer les hotspots MikroTik de Dede Services, puis pourra être vendu à d'autres cybers.
+Ce document décrit un logiciel Windows (Electron + Node.js, design Fluent) qui remplace Mikhmon v3 pour gérer les hotspots MikroTik de Dede Services, puis est devenu un logiciel gratuit, pour tout le monde (décision du 24 décembre 2026, `docs/superpowers/specs/2026-12-24-version-publique-design.md`). Les passages sur la vente du logiciel et la clé de licence restent ici pour mémoire.
 
 ## Contexte et objectifs
 
@@ -248,7 +248,7 @@ Durées estimées pour un développeur à temps plein ; chaque lot se termine pa
 - [ ] Échéance : la date donnée (13 décembre 2026) est aujourd'hui ; fixer une date réaliste pour la V1 en caisse, environ 10 semaines après le démarrage.
 - [ ] Qui développe : seul, avec Claude, ou un prestataire ? Les durées du planning en dépendent.
 - [x] Moment où une vente est comptée : à la première connexion du ticket, comme Mikhmon (validé le 24 décembre 2026).
-- [ ] Mise à jour de RouterOS v6 vers v7 sur certains routeurs : à décider routeur par routeur ; le logiciel reste compatible v6.
+- [ ] RouterOS v7 : pris en charge depuis la version 0.3.0, essayé avec un faux routeur ; à confirmer sur un vrai.
 - [x] Modèles de tickets A4 : les deux modèles Dede Services de Mikhmon, 18 tickets par page (normal) et 40 (petit).
-- [ ] Nom commercial du produit pour la future vente.
+- [x] Gratuit ou payant : gratuit, pour tout le monde (24 décembre 2026). Nom gardé : Tapakila.
 - [ ] Effet Mica : prévu dès la V1, à désactiver si le PC de caisse est trop lent.

@@ -1,9 +1,10 @@
 {
   "name": "tapakila",
   "productName": "Tapakila",
-  "version": "0.2.0",
-  "description": "Gestion des hotspots MikroTik de Dede Services",
+  "version": "0.3.0",
+  "description": "Tickets Wi-Fi pour MikroTik, logiciel gratuit",
   "author": "Dede Services",
+  "license": "SEE LICENSE IN LICENSE.txt",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {

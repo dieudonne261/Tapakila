@@ -24,7 +24,7 @@ Un gérant inconnu, avec son commerce, sa devise et son MikroTik, installe Tapak
 - Changer de devise change aussi celle des routeurs qui avaient l'ancienne. Les ventes déjà lues ne changent pas.
 - Tickets payés non utilisés et fond proposé ne passent pas d'une devise à l'autre.
 - **PC déjà installé** (un compte gérant existe) : il garde son nom, le logo Dede Services et l'ariary.
-- **Conditions d'utilisation** : gratuit, sans garantie, non revendable. Livrées avec le logiciel et résumées dans « À propos ».
+- **Conditions d'utilisation** : gratuit, sans garantie, non revendable. Livrées avec le logiciel et résumées dans Réglages (« À propos » n'est plus accessible depuis que le menu ⋯ est masqué).
 
 ## RouterOS 7
 
