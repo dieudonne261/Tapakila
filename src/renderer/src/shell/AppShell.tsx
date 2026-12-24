@@ -13,7 +13,7 @@ import { ActivePage } from '../pages/active/ActivePage'
 import { CashPage } from '../pages/cash/CashPage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { NetworkPage } from '../pages/network/NetworkPage'
-import { PlaceholderPage } from '../pages/PlaceholderPage'
+import { PppoePage } from '../pages/pppoe/PppoePage'
 import { ProfilesPage } from '../pages/profiles/ProfilesPage'
 import { SalesPage } from '../pages/sales/SalesPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
@@ -22,7 +22,7 @@ import { TrafficPage } from '../pages/traffic/TrafficPage'
 import { TOASTER_ID } from '../toaster'
 import { win } from '../win11'
 import { newAlerts } from './alerts'
-import { COMING_IN_LOT, NavMenu } from './NavMenu'
+import { NavMenu } from './NavMenu'
 import { RouterPicker } from './RouterPicker'
 import type { Navigate, Route } from './routes'
 import { readFlag, shortcutAction } from './shell-logic'
@@ -74,11 +74,10 @@ function renderPage(route: Route, navigate: Navigate): ReactNode {
   if (route.page === 'sales') return <SalesPage onNavigate={navigate} />
   if (route.page === 'cash') return <CashPage />
   if (route.page === 'network') return <NetworkPage onNavigate={navigate} />
+  if (route.page === 'pppoe') return <PppoePage onNavigate={navigate} />
   if (route.page === 'traffic') return <TrafficPage onNavigate={navigate} />
   if (route.page === 'profiles') return <ProfilesPage onNavigate={navigate} />
-  if (route.page === 'tickets') return <TicketsPage route={route} onNavigate={navigate} />
-  const lot = COMING_IN_LOT[route.page]
-  return <PlaceholderPage titleKey={`nav.${route.page}`} lot={lot ?? 0} />
+  return <TicketsPage route={route} onNavigate={navigate} />
 }
 
 export function AppShell(props: { route: Route; onNavigate: Navigate }) {

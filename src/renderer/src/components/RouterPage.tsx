@@ -83,13 +83,21 @@ export function RefreshActions(props: { at: string | null; online: boolean; onRe
 }
 
 /** Routeur hors ligne ou en cours de connexion, sinon dernière erreur de lecture. */
-export function RouterMessages(props: { router: RouterView; status: RouterStatus | undefined; error: string | null }) {
+export function RouterMessages(props: {
+  router: RouterView
+  status: RouterStatus | undefined
+  error: string | null
+  /** Remplace « voici la dernière liste reçue ». */
+  offline?: string
+}) {
   const { router, status, error } = props
   if (status && status.state !== 'online') {
     return (
       <MessageBar intent="warning">
         <MessageBarBody>
-          {t(status.state === 'connecting' ? 'profiles.connecting' : 'active.offline', { router: router.name })}
+          {status.state === 'connecting'
+            ? t('profiles.connecting', { router: router.name })
+            : (props.offline ?? t('active.offline', { router: router.name }))}
         </MessageBarBody>
         {status.state === 'offline' ? (
           <MessageBarActions>

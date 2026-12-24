@@ -16,6 +16,7 @@ import {
   Add20Regular,
   ArrowSync20Regular,
   Alert20Regular,
+  CalendarClock20Regular,
   DataTrending20Regular,
   People20Regular,
   PlugConnected20Regular,
@@ -30,6 +31,7 @@ import { Page } from '../components/Page'
 import { StatusText } from '../components/StatusText'
 import { useAlerts } from '../hooks/useAlerts'
 import { useClientCounts } from '../hooks/useClientCounts'
+import { useLateSubscribers } from '../hooks/useLateSubscribers'
 import { useIdentity } from '../hooks/useIdentity'
 import { useNow } from '../hooks/useNow'
 import { useRouters } from '../hooks/useRouters'
@@ -274,6 +276,7 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
     routers.filter((r) => statuses.get(r.id)?.state === 'online').map((r) => r.id),
     REFRESH_MS
   )
+  const subscribers = useLateSubscribers()
   const clients = [...counts.values()].reduce((sum, n) => sum + n, 0)
   const alertsDetail =
     alerts.length > 1
@@ -323,6 +326,14 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
               value={String(alerts.length)}
               detail={alertsDetail}
             />
+            {subscribers && subscribers.total > 0 ? (
+              <Kpi
+                icon={CalendarClock20Regular}
+                label={t('dashboard.lateLabel')}
+                value={String(subscribers.late)}
+                detail={t('dashboard.lateDetail', { total: subscribers.total })}
+              />
+            ) : null}
           </KpiRow>
           <section aria-labelledby="dashboard-routers">
             <div className={styles.sectionHead}>

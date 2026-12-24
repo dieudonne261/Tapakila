@@ -35,13 +35,21 @@ export function emptyProfileForm(): ProfileFormValues {
   }
 }
 
-export function profileFormFromView(view: ProfileView): ProfileFormValues {
-  const simple = /^(\d+[kKMG]?)\/(\d+[kKMG]?)$/.exec(view.rateLimit)
+export type RateFields = Pick<ProfileFormValues, 'up' | 'down' | 'advancedRate'>
+
+export function splitRate(rateLimit: string): RateFields {
+  const simple = /^(\d+[kKMG]?)\/(\d+[kKMG]?)$/.exec(rateLimit)
   return {
-    name: view.name,
     up: simple?.[1] ?? '',
     down: simple?.[2] ?? '',
-    advancedRate: simple || view.rateLimit === '' ? null : view.rateLimit,
+    advancedRate: simple || rateLimit === '' ? null : rateLimit
+  }
+}
+
+export function profileFormFromView(view: ProfileView): ProfileFormValues {
+  return {
+    name: view.name,
+    ...splitRate(view.rateLimit),
     sharedUsers: view.sharedUsers === null ? '' : String(view.sharedUsers),
     expire: view.expire,
     ...splitValidity(view.validity),
@@ -55,7 +63,7 @@ function rate(text: string): string {
   return text.replace(/\s/g, '').replace(/m$/, 'M').replace(/K$/, 'k').replace(/g$/, 'G')
 }
 
-function rateLimit(values: ProfileFormValues): string {
+export function joinRate(values: RateFields): string {
   if (values.advancedRate !== null) return values.advancedRate
   const up = rate(values.up)
   const down = rate(values.down)
@@ -84,7 +92,7 @@ export function validateProfile(values: ProfileFormValues): {
   const amount = values.validity.trim()
   const parsed = ProfileInputSchema.safeParse({
     name: values.name,
-    rateLimit: rateLimit(values),
+    rateLimit: joinRate(values),
     sharedUsers: shared === '' ? null : /^\d+$/.test(shared) ? Number(shared) : Number.NaN,
     expire: values.expire,
     validity: values.expire === 'none' ? '' : /^\d+$/.test(amount) ? `${Number(amount)}${values.unit}` : amount || '?',

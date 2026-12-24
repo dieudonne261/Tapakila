@@ -58,10 +58,6 @@ export const fr = {
     light: 'Clair',
     dark: 'Sombre'
   },
-  placeholder: {
-    comingInLot: 'Ce module arrive au lot {lot}.',
-    comingSoon: 'À venir.'
-  },
   auth: {
     setupTitle: 'Créer le compte gérant',
     setupIntro: "Ce compte protège l'accès au logiciel. Gardez son mot de passe en lieu sûr.",
@@ -520,7 +516,7 @@ export const fr = {
     inDays: 'Dans {n} jours',
     filter: 'Filtrer par état',
     allStates: 'Tous les états',
-    received: 'Reçu en {month} : {amount} ({n} paiements).',
+    received: 'Reçu en {month} : {amount} ({n} paiement(s)).',
     offline: '{router} est hors ligne : échéances et paiements restent disponibles.',
     noServer: 'Aucun serveur PPPoE actif sur ce routeur : les abonnés ne peuvent pas se connecter. Activez-le dans Winbox, PPP › PPPoE Servers.',
     connected: 'En ligne',
@@ -584,8 +580,6 @@ export const fr = {
       createdTitle: '{name} est créé',
       changedTitle: 'Mot de passe de {name} changé',
       once: 'Notez le mot de passe maintenant : il ne sera plus montré.',
-      copy: 'Copier',
-      copied: 'Copié',
       close: "J'ai noté"
     },
     profile: {
@@ -612,8 +606,8 @@ export const fr = {
       restart: "Abonné suspendu : le mois part d'aujourd'hui.",
       resume: 'Réactiver sa connexion',
       resumeOffline: "Routeur hors ligne : réactivez l'abonné quand il sera revenu.",
-      inCash: 'Ajouté à la caisse ouverte.',
-      notInCash: "Pas ajouté à la caisse : elle est fermée, ou ce routeur n'en fait pas partie.",
+      inCash: 'Sera ajouté à la caisse ouverte.',
+      notInCash: "Ne sera pas ajouté à la caisse : elle est fermée, ou ce routeur n'en fait pas partie.",
       cashReason: 'Abonnement {name}, {n} mois',
       confirm: 'Encaisser'
     },

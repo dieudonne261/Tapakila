@@ -2,7 +2,7 @@
 
 **Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le lot 5 a commencé : l'écran **Réseau** laisse passer un appareil sans ticket ou le bloque, garde une adresse IP fixe à un appareil et supprime les cookies du hotspot. Le PPPoE suit (voir `docs/cahier-des-charges.md`).
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le lot 5 est codé : l'écran **Réseau** laisse passer un appareil sans ticket ou le bloque, garde une adresse IP fixe à un appareil et supprime les cookies du hotspot ; l'écran **PPPoE** gère les comptes des abonnés, leurs profils, leurs échéances et leurs paiements, reliés à la caisse. Les mesures, l'installateur et la reprise de Mikhmon arrivent dans le lot 6 (voir `docs/cahier-des-charges.md`).
 
 ## Prérequis
 
@@ -58,6 +58,15 @@ La documentation de MikroTik ne dit pas ce qui arrive à un appareil déjà conn
 2. **Réseau › Adresses** : « Garder cette adresse » doit afficher « Fixe ». Débranchez et rebranchez l'appareil : l'adresse doit être la même.
 3. « Rendre automatique », puis rebranchez l'appareil : il doit retrouver une adresse.
 
+## Essayer le PPPoE sur un vrai routeur
+
+Le serveur PPPoE et son pool d'adresses se créent dans Winbox. À vérifier une fois :
+
+1. **PPPoE › Nouvel abonné** doit créer le compte, et l'abonné doit se connecter. Si le routeur refuse le mot de passe pour manque de droits, notez le message : le groupe `tapakila` devra peut-être recevoir le droit `sensitive`.
+2. Modifiez l'abonné en vidant son adresse IP fixe : elle doit disparaître dans Winbox.
+3. **Suspendre** un abonné connecté : il doit être coupé et ne pas revenir.
+4. **Encaisser** avec la caisse ouverte : l'entrée « Abonnement » doit apparaître dans **Caisse**.
+
 ## Où sont les données
 
 Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'appelait MikroDede : au premier lancement, le dossier `%APPDATA%\MikroDede` est renommé en `Tapakila` et la base `mikrodede.db` en `tapakila.db` (compte, routeurs et mots de passe compris). Si le renommage est impossible, l'ancien dossier reste utilisé.
@@ -65,7 +74,7 @@ Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'appelait MikroDede : au premie
 
 | Dossier | Contenu |
 | --- | --- |
-| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, lots de tickets avec leurs codes lisibles, ventes, caisses, journal des actions |
+| `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, lots de tickets avec leurs codes lisibles, ventes, caisses, échéances et paiements des abonnés, journal des actions |
 | `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
 | `logs\tapakila.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
 

@@ -58,11 +58,6 @@ export const NAV_GROUPS: { key: 'activity' | 'management' | 'setup'; pages: Menu
 export const PAGES: MenuPage[] = NAV_GROUPS.flatMap((g) => g.pages)
 export const SETTINGS_ICON = Settings20Regular
 
-/** Modules livrés par un lot ultérieur. */
-export const COMING_IN_LOT: Partial<Record<PageId, number>> = {
-  pppoe: 5
-}
-
 // Menu posé sur le fond de la fenêtre, sans cadre : titres de groupe, trait à gauche de la page ouverte.
 const useStyles = makeStyles({
   root: {
