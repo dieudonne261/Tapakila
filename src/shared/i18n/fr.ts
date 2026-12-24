@@ -219,6 +219,9 @@ export const fr = {
     ROUTER_TLS_FAILED: "Connexion SSL impossible : vérifiez qu'un certificat est installé pour api-ssl sur le routeur.",
     ROUTER_TRAP: 'Le routeur a refusé la commande : {detail}',
     ROUTER_OFFLINE: 'Routeur hors ligne.',
+    ROUTER_FORBIDDEN: "L'utilisateur RouterOS n'a pas les droits nécessaires. Voir « Préparer le MikroTik » dans le README.",
+    PROFILE_EXISTS: 'Un profil porte déjà ce nom sur ce routeur.',
+    PROFILE_IN_USE: 'Suppression impossible : tickets qui utilisent encore ce profil : {detail}.',
     INTERNAL: 'Erreur interne. Consultez le journal.'
   } satisfies Record<ErrorCode, string>
 } as const

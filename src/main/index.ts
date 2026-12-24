@@ -14,6 +14,7 @@ import { MIGRATIONS } from './db/migrations'
 import { registerIpc } from './ipc/handlers'
 import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
+import { ProfileService } from './profiles/profile-service'
 import { supportsMica } from './platform'
 import { openSession } from './routeros/client'
 import { RouterRepository } from './routers/router-repository'
@@ -119,6 +120,7 @@ function start(): void {
     audit,
     open: (t) => openSession({ host: t.host, port: t.port, tls: t.useTls, username: t.username, password: t.password })
   })
+  const profiles = new ProfileService({ routers, audit })
 
   // Fermeture : arrêter les connexions aux routeurs, puis fermer la base.
   let quitting = false
@@ -154,7 +156,8 @@ function start(): void {
     },
     quit: () => app.quit(),
     auth,
-    routers
+    routers,
+    profiles
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.

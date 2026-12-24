@@ -17,7 +17,12 @@ export const INVOKE = {
   routersRemove: 'routers:remove',
   routersTest: 'routers:test',
   routersStatuses: 'routers:statuses',
-  routersReconnect: 'routers:reconnect'
+  routersReconnect: 'routers:reconnect',
+  profilesList: 'profiles:list',
+  profilesCreate: 'profiles:create',
+  profilesUpdate: 'profiles:update',
+  profilesRemove: 'profiles:remove',
+  profilesCopy: 'profiles:copy'
 } as const
 
 /** Messages sans réponse (`ipcRenderer.send`). */

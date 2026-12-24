@@ -1,5 +1,7 @@
 // Schémas zod partagés : le processus principal valide chaque appel, l'interface s'en sert pour ses formulaires.
 import { z } from 'zod'
+import { EXPIRE_MODES } from './api'
+import { durationSeconds } from './duration'
 
 const managerPassword = z.string().min(8).max(128)
 
@@ -62,3 +64,41 @@ export const SettingsPatchSchema = z.strictObject({
   businessName: z.string().trim().min(1).max(60).optional(),
   theme: z.enum(['system', 'light', 'dark']).optional()
 })
+
+const MAX_VALIDITY_SECONDS = 3650 * 86400
+
+/** Le nom et la validité entrent dans des scripts du routeur : aucun caractère spécial. */
+export const ProfileInputSchema = z
+  .strictObject({
+    name: z
+      .string()
+      .trim()
+      .min(1)
+      .max(40)
+      .regex(/^[A-Za-z0-9 ._-]+$/),
+    rateLimit: z
+      .string()
+      .trim()
+      .max(120)
+      .regex(/^(?:\d{1,10}[kKMG]?\/\d{1,10}[kKMG]?(?: [0-9kKMGsm:/ ]+)?)?$/),
+    sharedUsers: z.number().int().min(1).max(10000).nullable(),
+    expire: z.enum(EXPIRE_MODES),
+    validity: z.string().trim().max(20),
+    price: z.number().min(0).max(1_000_000_000),
+    lockMac: z.boolean()
+  })
+  .superRefine((profile, ctx) => {
+    if (profile.expire === 'none') return
+    const seconds = durationSeconds(profile.validity)
+    if (seconds === null || seconds > MAX_VALIDITY_SECONDS) {
+      ctx.addIssue({ code: 'custom', path: ['validity'], message: 'validity' })
+    }
+  })
+
+const rosId = z.string().regex(/^\*[0-9A-Fa-f]{1,8}$/)
+
+export const ProfilesListSchema = z.strictObject({ routerId: id })
+export const ProfileCreateSchema = z.strictObject({ routerId: id, profile: ProfileInputSchema })
+export const ProfileUpdateSchema = z.strictObject({ routerId: id, id: rosId, profile: ProfileInputSchema })
+export const ProfileRemoveSchema = z.strictObject({ routerId: id, id: rosId })
+export const ProfileCopySchema = z.strictObject({ routerId: id, id: rosId, targets: z.array(id).min(1).max(100) })

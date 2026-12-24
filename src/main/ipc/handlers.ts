@@ -4,6 +4,11 @@ import {
   ChangePasswordSchema,
   IdSchema,
   LoginSchema,
+  ProfileCopySchema,
+  ProfileCreateSchema,
+  ProfileRemoveSchema,
+  ProfilesListSchema,
+  ProfileUpdateSchema,
   RouterInputSchema,
   RouterTestSchema,
   RouterUpdateSchema,
@@ -11,6 +16,7 @@ import {
   SetupSchema
 } from '../../shared/schemas'
 import type { AuthService } from '../auth/auth-service'
+import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
 import type { SettingsService } from '../settings/settings-service'
 import type { IpcRegistry } from './registry'
@@ -26,6 +32,7 @@ export interface IpcDeps {
   quit: () => void
   auth?: AuthService
   routers?: RouterService
+  profiles?: ProfileService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -62,5 +69,14 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.routersTest, RouterTestSchema, (input) => routers.test(input))
     reg.handle(INVOKE.routersStatuses, null, () => routers.statuses())
     reg.handle(INVOKE.routersReconnect, IdSchema, ({ id }) => routers.reconnect(id))
+  }
+
+  const profiles = deps.profiles
+  if (profiles) {
+    reg.handle(INVOKE.profilesList, ProfilesListSchema, ({ routerId }) => profiles.list(routerId))
+    reg.handle(INVOKE.profilesCreate, ProfileCreateSchema, (i) => profiles.create(i.routerId, i.profile))
+    reg.handle(INVOKE.profilesUpdate, ProfileUpdateSchema, (i) => profiles.update(i.routerId, i.id, i.profile))
+    reg.handle(INVOKE.profilesRemove, ProfileRemoveSchema, (i) => profiles.remove(i.routerId, i.id))
+    reg.handle(INVOKE.profilesCopy, ProfileCopySchema, (i) => profiles.copy(i.routerId, i.id, i.targets))
   }
 }

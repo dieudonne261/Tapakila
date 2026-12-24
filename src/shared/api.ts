@@ -92,6 +92,46 @@ export interface RouterView extends Omit<RouterInput, 'password'> {
   updatedAt: string
 }
 
+// Profils hotspot (lot 2)
+
+/** À l'expiration : supprimer ou bloquer le ticket, avec ou sans enregistrement de la vente sur le routeur. */
+export type ExpireMode = 'none' | 'remove' | 'remove-record' | 'block' | 'block-record'
+export const EXPIRE_MODES: readonly ExpireMode[] = ['remove-record', 'remove', 'block-record', 'block', 'none']
+
+/** Auteur du script de connexion du profil. */
+export type ScriptOrigin = 'tapakila' | 'mikhmon' | 'other' | 'none'
+
+export interface ProfileInput {
+  name: string
+  /** Écriture RouterOS, montant puis descendant (`1M/2M`) ; vide = sans limite. */
+  rateLimit: string
+  /** `null` = illimité. */
+  sharedUsers: number | null
+  expire: ExpireMode
+  /** Durée RouterOS (`1d`) ; sans effet quand `expire` vaut `none`. */
+  validity: string
+  price: number
+  lockMac: boolean
+}
+
+export interface ProfileView extends Omit<ProfileInput, 'price'> {
+  /** Identifiant RouterOS (`*1`). */
+  id: string
+  /** `null` : le profil ne porte aucun prix. */
+  price: number | null
+  isDefault: boolean
+  script: ScriptOrigin
+  /** La tâche qui fait expirer les tickets est active sur le routeur. */
+  monitored: boolean
+}
+
+export interface ProfileCopyResult {
+  routerId: number
+  ok: boolean
+  code?: ErrorCode
+  detail?: string
+}
+
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
 export interface MikroApi {
   app: {
@@ -118,6 +158,13 @@ export interface MikroApi {
     test(input: RouterTestInput): Promise<Result<RouterProbe>>
     statuses(): Promise<Result<RouterStatus[]>>
     reconnect(input: { id: number }): Promise<Result<void>>
+  }
+  profiles: {
+    list(input: { routerId: number }): Promise<Result<ProfileView[]>>
+    create(input: { routerId: number; profile: ProfileInput }): Promise<Result<ProfileView>>
+    update(input: { routerId: number; id: string; profile: ProfileInput }): Promise<Result<ProfileView>>
+    remove(input: { routerId: number; id: string }): Promise<Result<void>>
+    copy(input: { routerId: number; id: string; targets: number[] }): Promise<Result<ProfileCopyResult[]>>
   }
   on: {
     routerStatus(cb: (status: RouterStatus) => void): () => void

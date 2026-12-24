@@ -4,6 +4,8 @@ import { INVOKE, SEND } from '../../shared/channels'
 import { AuditService } from '../audit/audit-service'
 import { AuthService } from '../auth/auth-service'
 import { nullLogger } from '../logger'
+import { ProfileService } from '../profiles/profile-service'
+import { createFakeHotspot } from '../routeros/testing/fake-hotspot'
 import { RouterRepository } from '../routers/router-repository'
 import { RouterService } from '../routers/router-service'
 import { FakeSession, okRun } from '../routers/testing/fake-session'
@@ -213,4 +215,37 @@ test('canaux des routeurs : privés, validés, sans mot de passe en sortie', asy
   } finally {
     await routers.stopAll()
   }
+})
+
+test('profiles:* : session exigée, entrées vérifiées, routeur inconnu signalé', async () => {
+  const hotspot = createFakeHotspot()
+  const reg = createIpcRegistry({
+    ipcMain: ipc.ipcMain,
+    isUnlocked: () => unlocked,
+    isTrustedSender: (url) => url === TRUSTED,
+    logger: nullLogger
+  })
+  const db = migratedDb()
+  registerIpc(reg, {
+    appInfo: { version: '0.1.0', micaSupported: true },
+    settings: new SettingsService(db),
+    applyMica,
+    applyTheme,
+    quit,
+    profiles: new ProfileService({
+      audit: new AuditService(db),
+      routers: { list: () => [{ id: 1, name: 'Cyber 1' }], connection: () => hotspot }
+    })
+  })
+  const profile = {
+    name: '1-Jour', rateLimit: '1M/2M', sharedUsers: 1, expire: 'remove', validity: '1d', price: 1500, lockMac: false
+  }
+  expect(await ipc.call(INVOKE.profilesCreate, { routerId: 1, profile })).toMatchObject({ ok: true, value: { name: '1-Jour' } })
+  expect(await ipc.call(INVOKE.profilesList, { routerId: 1 })).toMatchObject({ ok: true })
+  expect(
+    await ipc.call(INVOKE.profilesCreate, { routerId: 1, profile: { ...profile, name: 'a"; /system reset' } })
+  ).toEqual({ ok: false, code: 'INVALID_INPUT', detail: 'profile.name' })
+  expect(await ipc.call(INVOKE.profilesRemove, { routerId: 1, id: 'default' })).toMatchObject({ code: 'INVALID_INPUT' })
+  unlocked = false
+  expect(await ipc.call(INVOKE.profilesList, { routerId: 1 })).toEqual({ ok: false, code: 'LOCKED' })
 })

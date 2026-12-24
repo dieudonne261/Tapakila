@@ -46,6 +46,13 @@ const api: MikroApi = {
     statuses: invoke(INVOKE.routersStatuses),
     reconnect: invoke(INVOKE.routersReconnect)
   },
+  profiles: {
+    list: invoke(INVOKE.profilesList),
+    create: invoke(INVOKE.profilesCreate),
+    update: invoke(INVOKE.profilesUpdate),
+    remove: invoke(INVOKE.profilesRemove),
+    copy: invoke(INVOKE.profilesCopy)
+  },
   on: {
     routerStatus: subscribe(EVENTS.routerStatus),
     authLocked: subscribe(EVENTS.authLocked)
