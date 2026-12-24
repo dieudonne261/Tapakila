@@ -17,7 +17,7 @@ Voir qui est en ligne sur le routeur choisi et agir sur un client ou son ticket,
 ## Écran
 
 - Trois onglets : **Connectés**, **Désactivés** (tickets bloqués), **Appareils** (vus par le hotspot, avec ou sans ticket).
-- Connectés : code, profil, appareil (IP et MAC), durée, données reçues et envoyées, temps restant. Tri, recherche, filtre par profil.
+- Connectés : code, profil, appareil (IP et MAC), durée, données (reçues et envoyées), temps restant. Tri, recherche, filtre par profil.
 - Temps restant : le plus court entre la limite de connexion et la date d'expiration écrite dans le commentaire du ticket, comparée à l'horloge **du routeur**.
 - Lecture toutes les 10 s et avec F5 ; arrêtée fenêtre réduite, session verrouillée ou autre page. Hors ligne : dernière liste grisée, actions bloquées.
 

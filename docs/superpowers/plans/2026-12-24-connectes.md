@@ -28,10 +28,10 @@
 
 **Interfaces:** `ActiveService { list(routerId): Promise<ActiveClient[]>; disabled(routerId): Promise<DisabledTicket[]>; hosts(routerId): Promise<HotspotHost[]>; act({ routerId, user, action }): Promise<void>; removeHost({ routerId, id, mac }): Promise<void> }`.
 
-- [ ] Tests du Review Focus, échec, code, succès, commit.
+- [x] Tests du Review Focus, échec, code, succès, commit.
 
 ### Task 2: Écran
 
 **Files:** Create `hooks/usePolling.ts`, `active/active-list.ts` + test, `pages/active/ActivePage.tsx` ; Modify `AppShell.tsx`, `NavMenu.tsx`, `fr.ts`, `README.md`.
 
-- [ ] Tests, écran, essai dans l'application, commit.
+- [x] Tests, écran, essai dans l'application, commit.

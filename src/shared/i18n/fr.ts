@@ -326,7 +326,7 @@ export const fr = {
       code: 'Un seul code, qui sert aussi de mot de passe',
       pair: 'Utilisateur et mot de passe différents'
     },
-    units: { mb: 'Mo', gb: 'Go' },
+    units: { kb: 'Ko', mb: 'Mo', gb: 'Go' },
     dialog: {
       title: 'Générer des tickets sur {router}',
       profile: 'Profil',
@@ -365,6 +365,66 @@ export const fr = {
       timeLimit: 'Nombre entier, ou vide.',
       dataLimit: 'Nombre positif, ou vide.'
     }
+  },
+  active: {
+    title: 'Connectés',
+    refresh: 'Actualiser',
+    refreshShortcut: 'Actualiser (F5)',
+    updated: 'Actualisé {when}',
+    offline: '{router} est hors ligne : voici la dernière liste reçue.',
+    tabs: {
+      clients: 'Connectés',
+      disabled: 'Désactivés',
+      hosts: 'Appareils'
+    },
+    tabCount: '{tab} ({n})',
+    search: 'Rechercher',
+    filter: 'Filtrer par profil',
+    allProfiles: 'Tous les profils',
+    noMatch: 'Aucun résultat pour cette recherche.',
+    empty: {
+      clients: 'Aucun client connecté sur ce routeur.',
+      disabled: 'Aucun ticket désactivé.',
+      hosts: 'Aucun appareil vu par le hotspot.'
+    },
+    columns: {
+      user: 'Code',
+      profile: 'Profil',
+      device: 'Appareil',
+      uptime: 'Durée',
+      data: 'Données',
+      timeLeft: 'Temps restant',
+      mac: 'Adresse MAC',
+      address: 'Adresse IP',
+      state: 'État',
+      actions: 'Actions'
+    },
+    hostState: {
+      connected: 'Connecté',
+      waiting: 'Sans ticket',
+      bypassed: 'Autorisé sans ticket'
+    },
+    received: 'Reçu : {data}',
+    sent: 'Envoyé : {data}',
+    noTicket: 'Sans ticket',
+    noEnd: 'Sans fin',
+    ended: 'Terminé',
+    disconnect: 'Déconnecter',
+    disconnected: '{user} est déconnecté',
+    disable: 'Désactiver',
+    disableTitle: 'Désactiver le ticket',
+    disableMessage: 'Couper {user} et bloquer son code ? Le temps du ticket continue de passer. Vous pourrez le réactiver dans « Désactivés ».',
+    disabledDone: 'Ticket {user} désactivé',
+    enable: 'Réactiver',
+    enabled: 'Ticket {user} réactivé',
+    reset: 'Réinitialiser',
+    resetTitle: 'Réinitialiser le ticket',
+    resetMessage: 'Remettre le ticket {user} à neuf ? Le client est coupé et retrouve toute sa durée. Attention : si le profil enregistre les ventes, une deuxième vente sera comptée à sa prochaine connexion.',
+    resetDone: 'Ticket {user} remis à neuf',
+    removeHost: 'Supprimer',
+    removeHostMessage: "Supprimer l'appareil {mac} de la liste ? Il réapparaît s'il se reconnecte au Wi-Fi.",
+    removeHostConnected: "L'appareil {mac} est connecté : le supprimer coupe le client. Continuer ?",
+    hostRemoved: 'Appareil {mac} supprimé'
   },
   print: {
     action: 'Imprimer',

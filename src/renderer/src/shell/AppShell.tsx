@@ -8,6 +8,7 @@ import { api } from '../api'
 import { useActivityPing } from '../hooks/useActivityPing'
 import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
+import { ActivePage } from '../pages/active/ActivePage'
 import { DashboardPage } from '../pages/DashboardPage'
 import { PlaceholderPage } from '../pages/PlaceholderPage'
 import { ProfilesPage } from '../pages/profiles/ProfilesPage'
@@ -61,6 +62,7 @@ const useStyles = makeStyles({
 function renderPage(route: Route, navigate: Navigate): ReactNode {
   if (route.page === 'dashboard') return <DashboardPage onNavigate={navigate} />
   if (route.page === 'settings') return <SettingsPage section={route.section ?? 'home'} onNavigate={navigate} />
+  if (route.page === 'active') return <ActivePage onNavigate={navigate} />
   if (route.page === 'profiles') return <ProfilesPage onNavigate={navigate} />
   if (route.page === 'tickets') return <TicketsPage route={route} onNavigate={navigate} />
   const lot = COMING_IN_LOT[route.page]

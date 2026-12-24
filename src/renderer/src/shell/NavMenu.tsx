@@ -60,7 +60,6 @@ export const SETTINGS_ICON = Settings20Regular
 
 /** Modules livrés par un lot ultérieur. */
 export const COMING_IN_LOT: Partial<Record<PageId, number>> = {
-  active: 3,
   traffic: 3,
   sales: 4,
   cash: 4,

@@ -32,6 +32,7 @@ export function priceText(price: number | null, currency: string): string {
 }
 
 export function dataText(bytes: number): string {
+  if (bytes < 1024 ** 2) return `${Math.round(bytes / 1024).toLocaleString('fr-FR')} ${t('tickets.units.kb')}`
   const gb = bytes / 1024 ** 3
   const [value, unit] = gb >= 1 ? [gb, t('tickets.units.gb')] : [bytes / 1024 ** 2, t('tickets.units.mb')]
   return `${value.toLocaleString('fr-FR', { maximumFractionDigits: 2 })} ${unit}`
