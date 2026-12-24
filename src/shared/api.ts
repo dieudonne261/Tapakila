@@ -47,6 +47,17 @@ export interface ChangePasswordInput {
 
 export type ConnState = 'connecting' | 'online' | 'offline'
 
+/** Charge du routeur, lue à chaque contrôle de santé. */
+export interface RouterHealth {
+  /** Processeur et mémoire utilisés, en pourcentage. */
+  cpu: number
+  memory: number
+  /** Secondes depuis l'allumage. */
+  uptime: number
+  /** Processeur au-dessus de 90 % à deux contrôles de suite, jusqu'à son retour sous 80 %. */
+  highCpu: boolean
+}
+
 export interface RouterStatus {
   id: number
   state: ConnState
@@ -55,6 +66,8 @@ export interface RouterStatus {
   nextRetryAt: string | null
   identity: string | null
   version: string | null
+  /** `null` : hors ligne ou pas encore lu. */
+  health: RouterHealth | null
 }
 
 export interface RouterProbe {
@@ -251,6 +264,24 @@ export interface HotspotHost {
 export type TicketAction = 'disable' | 'enable' | 'reset'
 export const TICKET_ACTIONS: readonly TicketAction[] = ['disable', 'enable', 'reset']
 
+// Trafic (lot 3)
+
+export interface InterfaceCounters {
+  name: string
+  running: boolean
+  /** Interface du hotspot ou port de son pont : le routeur y émet ce que les clients téléchargent. */
+  clientSide: boolean
+  /** Octets reçus et émis par le routeur depuis son allumage. */
+  rx: number
+  tx: number
+}
+
+export interface TrafficSample {
+  /** Instant de la lecture (ms) : seul l'écart entre deux lectures a un sens. */
+  at: number
+  interfaces: InterfaceCounters[]
+}
+
 /** API exposée par le preload sous `window.mikro` : une seule entrée objet par appel. */
 export interface MikroApi {
   app: {
@@ -300,6 +331,10 @@ export interface MikroApi {
     disconnect(input: { routerId: number; id: string; user: string }): Promise<Result<void>>
     ticket(input: { routerId: number; user: string; action: TicketAction }): Promise<Result<void>>
     removeHost(input: { routerId: number; id: string; mac: string }): Promise<Result<void>>
+  }
+  monitor: {
+    clients(input: { routerId: number }): Promise<Result<number>>
+    traffic(input: { routerId: number }): Promise<Result<TrafficSample>>
   }
   print: {
     prepare(input: { id: number; model: SheetModel }): Promise<Result<PrintPreview>>

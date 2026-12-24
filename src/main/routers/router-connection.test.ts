@@ -52,7 +52,8 @@ test('passe en ligne et retient identité et version', async () => {
     lastError: null,
     nextRetryAt: null,
     identity: 'R1',
-    version: '6.49.18'
+    version: '6.49.18',
+    health: null
   })
   expect(statuses.map((s) => s.state)).toEqual(['connecting', 'online'])
 })
@@ -222,11 +223,83 @@ test('contrôle de santé toutes les 30 s', async () => {
   c.on('status', (s: RouterStatus) => statuses.push(s))
   c.start()
   await vi.advanceTimersByTimeAsync(0)
-  const before = spy.mock.calls.filter(([cmd]) => cmd === '/system/identity/print').length
+  const before = spy.mock.calls.filter(([cmd]) => cmd === '/system/resource/print').length
   await vi.advanceTimersByTimeAsync(30_000)
-  expect(spy.mock.calls.filter(([cmd]) => cmd === '/system/identity/print').length).toBe(before + 1)
+  expect(spy.mock.calls.filter(([cmd]) => cmd === '/system/resource/print').length).toBe(before + 1)
   expect(c.status().lastSeenAt).toBe('2026-12-13T08:00:30.000Z')
   expect(statuses.at(-1)?.lastSeenAt).toBe('2026-12-13T08:00:30.000Z')
+})
+
+/** Session dont la charge du processeur suit `cpu.value`. */
+function loaded(cpu: { value: number }): FakeSession {
+  return new FakeSession(async (command: string, params?: Params) => {
+    if (command !== '/system/resource/print') return okRun(command, params)
+    return [{ 'cpu-load': String(cpu.value), 'total-memory': '1000', 'free-memory': '420', uptime: '1w2d4h' }]
+  })
+}
+
+test('charge du routeur : lue à la connexion, puis à chaque contrôle ; effacée hors ligne', async () => {
+  const cpu = { value: 34 }
+  const session = loaded(cpu)
+  const c = connect(vi.fn<OpenSession>().mockResolvedValueOnce(session).mockRejectedValue(new AppError('ROUTER_UNREACHABLE')))
+  c.start()
+  await vi.advanceTimersByTimeAsync(0)
+  expect(c.status().health).toEqual({ cpu: 34, memory: 58, uptime: 9 * 86400 + 4 * 3600, highCpu: false })
+  cpu.value = 50
+  await vi.advanceTimersByTimeAsync(30_000)
+  expect(c.status().health?.cpu).toBe(50)
+  session.drop()
+  expect(c.status().health).toBeNull()
+})
+
+test('alerte processeur : deux contrôles de suite, puis jusqu’au retour sous 80 %', async () => {
+  const cpu = { value: 95 }
+  const c = connect(async () => loaded(cpu))
+  const high = (): boolean | undefined => c.status().health?.highCpu
+  const check = (value: number) => {
+    cpu.value = value
+    return vi.advanceTimersByTimeAsync(30_000)
+  }
+  c.start()
+  await vi.advanceTimersByTimeAsync(0)
+  await check(95)
+  // Le tableau de bord relit la charge plus souvent : cela ne doit pas hâter l'alerte.
+  await c.refreshHealth()
+  await c.refreshHealth()
+  expect(high()).toBe(false)
+  await check(40)
+  await check(95)
+  expect(high()).toBe(false)
+  await check(91)
+  expect(high()).toBe(true)
+  await check(85)
+  expect(high()).toBe(true)
+  await check(79)
+  expect(high()).toBe(false)
+})
+
+test('routeur occupé : le contrôle attend son tour, un seul à la fois', async () => {
+  const slow = deferred<Row[]>()
+  const cpu = { value: 10 }
+  const base = loaded(cpu)
+  const resources = vi.fn()
+  const session = new FakeSession(async (command: string, params?: Params) => {
+    if (command === '/long') return slow.promise
+    if (command === '/system/resource/print') resources()
+    return base.run(command, params)
+  })
+  const c = connect(async () => session)
+  c.start()
+  await vi.advanceTimersByTimeAsync(0)
+  const long = c.run('/long')
+  cpu.value = 77
+  await vi.advanceTimersByTimeAsync(90_000)
+  expect(resources).toHaveBeenCalledTimes(1)
+  slow.resolve([])
+  await long
+  await vi.advanceTimersByTimeAsync(0)
+  expect(resources).toHaveBeenCalledTimes(2)
+  expect(c.status().health?.cpu).toBe(77)
 })
 
 test('contrôle de santé sans réponse : hors ligne', async () => {

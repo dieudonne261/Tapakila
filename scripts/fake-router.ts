@@ -45,8 +45,51 @@ const hotspot = createFakeHotspot({
   ]
 })
 
+const reply = (rows: Record<string, string>[]) => [
+  ...rows.map((row) => ['!re', ...Object.entries(row).map(([k, v]) => `=${k}=${v}`)]),
+  ['!done']
+]
+const started = Date.now()
+/** Octets passés depuis le lancement, autour de `mbits` Mbit/s, avec des vagues. */
+function bytes(mbits: number, offset: number): string {
+  const s = (Date.now() - started) / 1000
+  return String(Math.round(1e9 + (mbits * 1e6 * (s + 4 * Math.sin(s / 6 + offset) + 1.5 * Math.sin(s / 1.7))) / 8))
+}
+// Le routeur émet vers les clients (pont, Wi-Fi) ce qu'il reçoit d'Internet (ether1).
+const flow = (name: string, down: number, up: number, clientSide: boolean) => ({
+  name,
+  running: 'true',
+  disabled: 'false',
+  'rx-byte': clientSide ? bytes(up, 2) : bytes(down, 0),
+  'tx-byte': clientSide ? bytes(down, 0) : bytes(up, 2)
+})
+/** Charge du processeur imposée (essai de l'alerte) : FAKE_CPU=95 npm run fake-router */
+const cpuLoad = (): string => process.env['FAKE_CPU'] ?? String(Math.round(34 + 12 * Math.sin(Date.now() / 20_000)))
+const system = {
+  '/system/resource/print': () =>
+    reply([
+      {
+        version: '6.49.18 (stable)',
+        'board-name': 'hAP',
+        'cpu-load': cpuLoad(),
+        'total-memory': '134217728',
+        'free-memory': '56000000',
+        uptime: '1w5d4h12m'
+      }
+    ]),
+  '/interface/print': () =>
+    reply([
+      flow('ether1', 8.4, 1.2, false),
+      { name: 'ether2', running: 'false', disabled: 'false', 'rx-byte': '0', 'tx-byte': '0' },
+      flow('wlan1', 5.1, 0.7, true),
+      flow('bridge-wifi', 8.1, 1.1, true)
+    ]),
+  '/ip/hotspot/print': () => reply([{ interface: 'bridge-wifi', disabled: 'false' }]),
+  '/interface/bridge/port/print': () => reply([{ interface: 'wlan1', bridge: 'bridge-wifi' }])
+}
+
 async function main(): Promise<void> {
-  const router = await startFakeRouter({ port: Number(process.argv[2] ?? 8728), handlers: hotspot.handlers })
+  const router = await startFakeRouter({ port: Number(process.argv[2] ?? 8728), handlers: { ...hotspot.handlers, ...system } })
   console.log(`Faux routeur MikroTik sur 127.0.0.1:${router.port} (utilisateur admin, mot de passe vide)`)
   console.log('Ctrl+C pour arrêter.')
   process.on('SIGINT', () => {

@@ -16,6 +16,7 @@ import { MIGRATIONS } from './db/migrations'
 import { registerIpc } from './ipc/handlers'
 import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
+import { MonitorService } from './monitor/monitor-service'
 import { createPrintEngine } from './print/print-engine'
 import { PrintService } from './print/print-service'
 import { ProfileService } from './profiles/profile-service'
@@ -175,7 +176,8 @@ function start(): void {
     profiles,
     tickets,
     print,
-    active
+    active,
+    monitor: new MonitorService({ routers })
   })
 
   // Verrouillage : prévenir l'interface ; verrouiller aussi avec la session Windows et la mise en veille.

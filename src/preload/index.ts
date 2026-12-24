@@ -69,6 +69,10 @@ const api: MikroApi = {
     ticket: invoke(INVOKE.activeTicket),
     removeHost: invoke(INVOKE.activeRemoveHost)
   },
+  monitor: {
+    clients: invoke(INVOKE.monitorClients),
+    traffic: invoke(INVOKE.monitorTraffic)
+  },
   print: {
     prepare: invoke(INVOKE.printPrepare),
     print: invoke(INVOKE.printPrint),

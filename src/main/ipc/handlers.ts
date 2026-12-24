@@ -23,6 +23,7 @@ import {
 } from '../../shared/schemas'
 import type { ActiveService } from '../active/active-service'
 import type { AuthService } from '../auth/auth-service'
+import type { MonitorService } from '../monitor/monitor-service'
 import type { PrintService } from '../print/print-service'
 import type { ProfileService } from '../profiles/profile-service'
 import type { RouterService } from '../routers/router-service'
@@ -45,6 +46,7 @@ export interface IpcDeps {
   tickets?: TicketService
   print?: PrintService
   active?: ActiveService
+  monitor?: MonitorService
 }
 
 /** Branche les gestionnaires de la liste fermée `INVOKE` / `SEND`. */
@@ -110,6 +112,12 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.activeDisconnect, ClientDisconnectSchema, (input) => active.disconnect(input))
     reg.handle(INVOKE.activeTicket, TicketActionSchema, (input) => active.ticket(input))
     reg.handle(INVOKE.activeRemoveHost, HostRemoveSchema, (input) => active.removeHost(input))
+  }
+
+  const monitor = deps.monitor
+  if (monitor) {
+    reg.handle(INVOKE.monitorClients, ProfilesListSchema, ({ routerId }) => monitor.clients(routerId))
+    reg.handle(INVOKE.monitorTraffic, ProfilesListSchema, ({ routerId }) => monitor.traffic(routerId))
   }
 
   const print = deps.print

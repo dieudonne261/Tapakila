@@ -35,6 +35,8 @@ export const INVOKE = {
   activeDisconnect: 'active:disconnect',
   activeTicket: 'active:ticket',
   activeRemoveHost: 'active:remove-host',
+  monitorClients: 'monitor:clients',
+  monitorTraffic: 'monitor:traffic',
   printPrepare: 'print:prepare',
   printPrint: 'print:print',
   printSave: 'print:save'

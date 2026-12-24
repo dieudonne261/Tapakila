@@ -1,5 +1,6 @@
 import { EventEmitter } from 'node:events'
-import type { ConnState, RouterProbe, RouterStatus } from '../../shared/api'
+import type { ConnState, RouterHealth, RouterProbe, RouterStatus } from '../../shared/api'
+import { durationSeconds } from '../../shared/duration'
 import type { ErrorCode } from '../../shared/result'
 import { AppError } from '../errors'
 import type { Params, Row, RouterOsSession, RunOptions } from '../routeros/client'
@@ -24,14 +25,38 @@ export interface ConnectionOptions {
   timeoutMs?: number
 }
 
-/** Identité, version et carte du routeur. */
-export async function probe(session: RouterOsSession): Promise<RouterProbe> {
+const RESOURCE = '/system/resource/print'
+/** Seuils de l'alerte processeur (%) : l'écart évite une alerte qui clignote. */
+const HIGH_CPU = 90
+const NORMAL_CPU = 80
+const HIGH_CPU_CHECKS = 2
+
+async function readRouter(session: RouterOsSession): Promise<{ info: RouterProbe; resource: Row | undefined }> {
   const [identity] = await session.run('/system/identity/print')
-  const [resource] = await session.run('/system/resource/print')
-  return {
+  const [resource] = await session.run(RESOURCE)
+  const info = {
     identity: identity?.['name'] ?? '',
     version: resource?.['version'] ?? '',
     board: resource?.['board-name'] ?? ''
+  }
+  return { info, resource }
+}
+
+/** Identité, version et carte du routeur. */
+export async function probe(session: RouterOsSession): Promise<RouterProbe> {
+  return (await readRouter(session)).info
+}
+
+/** Charge du routeur ; `null` si une valeur manque. */
+function parseHealth(row: Row | undefined): Omit<RouterHealth, 'highCpu'> | null {
+  const cpu = Number(row?.['cpu-load'] ?? Number.NaN)
+  const total = Number(row?.['total-memory'] ?? Number.NaN)
+  const free = Number(row?.['free-memory'] ?? Number.NaN)
+  if (!Number.isFinite(cpu) || !(total > 0) || !Number.isFinite(free)) return null
+  return {
+    cpu: Math.min(100, Math.max(0, cpu)),
+    memory: Math.min(100, Math.max(0, Math.round(((total - free) / total) * 100))),
+    uptime: durationSeconds(row?.['uptime'] ?? '') ?? 0
   }
 }
 
@@ -56,6 +81,10 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
   private nextRetryAt: string | null = null
   private identity: string | null = null
   private version: string | null = null
+  private health: Omit<RouterHealth, 'highCpu'> | null = null
+  private highCpu = false
+  private highCpuChecks = 0
+  private checking = false
 
   private session: RouterOsSession | null = null
   private running = false
@@ -65,7 +94,6 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
   private retryTimer: ReturnType<typeof setTimeout> | null = null
   private healthTimer: ReturnType<typeof setInterval> | null = null
   private queue: Promise<unknown> = Promise.resolve()
-  private queued = 0
 
   constructor(
     private readonly target: ConnectionTarget,
@@ -86,7 +114,8 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
       lastError: this.lastError,
       nextRetryAt: this.nextRetryAt,
       identity: this.identity,
-      version: this.version
+      version: this.version,
+      health: this.state === 'online' && this.health ? { ...this.health, highCpu: this.highCpu } : null
     }
   }
 
@@ -116,13 +145,9 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
 
   run(command: string, params: Params = {}, opts: RunOptions = {}): Promise<Row[]> {
     if (this.state !== 'online' || !this.session) return Promise.reject(new AppError('ROUTER_OFFLINE'))
-    this.queued += 1
     const task = this.queue.then(() => this.execute(command, params, opts))
-    const settled = task.finally(() => {
-      this.queued -= 1
-    })
-    this.queue = settled.catch(() => undefined)
-    return settled
+    this.queue = task.catch(() => undefined)
+    return task
   }
 
   private async execute(command: string, params: Params, opts: RunOptions): Promise<Row[]> {
@@ -158,9 +183,9 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
       return
     }
 
-    let info: RouterProbe
+    let router: Awaited<ReturnType<typeof readRouter>>
     try {
-      info = await probe(session)
+      router = await readRouter(session)
     } catch (err) {
       session.close()
       if (attempt === this.attempt) this.fail(codeOf(err, 'ROUTER_UNREACHABLE'))
@@ -174,20 +199,47 @@ export class RouterConnection extends EventEmitter<{ status: [RouterStatus] }> {
     this.session = session
     session.on('close', (err?: AppError) => this.loseSession(session, err?.code ?? 'ROUTER_OFFLINE'))
     this.failures = 0
-    this.identity = info.identity
-    this.version = info.version
+    this.identity = router.info.identity
+    this.version = router.info.version
+    this.health = parseHealth(router.resource)
+    this.highCpu = false
+    this.highCpuChecks = 0
     this.lastSeenAt = iso(Date.now())
     this.lastError = null
     this.setState('online')
     this.healthTimer = setInterval(() => this.healthCheck(), this.healthMs)
   }
 
+  /** Relit la charge du routeur et la publie (tableau de bord). Ne compte pas pour l'alerte processeur. */
+  async refreshHealth(): Promise<void> {
+    const [resource] = await this.run(RESOURCE)
+    this.health = parseHealth(resource)
+    this.emit('status', this.status())
+  }
+
+  /** Attend son tour derrière les commandes en cours : un routeur occupé reste surveillé. */
   private healthCheck(): void {
-    if (this.queued > 0 || this.state !== 'online') return
-    this.run('/system/identity/print').then(
-      () => this.emit('status', this.status()),
-      () => undefined
-    )
+    if (this.checking || this.state !== 'online') return
+    this.checking = true
+    this.run(RESOURCE)
+      .then(
+        ([resource]) => {
+          this.health = parseHealth(resource)
+          this.watchCpu(this.health?.cpu ?? 0)
+          this.emit('status', this.status())
+        },
+        () => undefined
+      )
+      .finally(() => {
+        this.checking = false
+      })
+  }
+
+  /** Une pointe d'un seul contrôle est normale ; deux de suite font une alerte. */
+  private watchCpu(cpu: number): void {
+    this.highCpuChecks = cpu > HIGH_CPU ? this.highCpuChecks + 1 : 0
+    if (this.highCpuChecks >= HIGH_CPU_CHECKS) this.highCpu = true
+    else if (cpu < NORMAL_CPU) this.highCpu = false
   }
 
   /** Session perdue (coupure, délai dépassé) : hors ligne puis nouvelle tentative. */
