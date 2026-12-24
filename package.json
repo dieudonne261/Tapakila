@@ -3,12 +3,14 @@
   "productName": "Tapakila",
   "version": "0.1.0",
   "description": "Gestion des hotspots MikroTik de Dede Services",
+  "author": "Dede Services",
   "private": true,
   "main": "out/main/index.js",
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
     "start": "electron-vite preview",
+    "dist": "npm run typecheck && npm test && electron-vite build --mode distribution && electron-builder --win --x64",
     "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p tsconfig.web.json",
     "test": "vitest run",
     "fake-router": "tsx scripts/fake-router.ts"
@@ -27,6 +29,7 @@
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "electron": "45.7.0",
+    "electron-builder": "26.18.1",
     "electron-vite": "6.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

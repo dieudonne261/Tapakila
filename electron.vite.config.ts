@@ -36,12 +36,26 @@ function cspPlugin(): Plugin {
   }
 }
 
+/** Version distribuée : Aptos, police de Microsoft, n'y entre pas même si elle est présente sur ce poste. */
+function withoutAptos(): Plugin {
+  return {
+    name: 'tapakila-sans-aptos',
+    enforce: 'pre',
+    transform(code, id) {
+      if (!/[\\/]src[\\/]aptos\.ts$/.test(id)) return undefined
+      const without = code.replace(/import\.meta\.glob<string>\([^)]*\)/, '{}')
+      if (without === code) throw new Error("aptos.ts a changé : l'exclusion d'Aptos est à revoir")
+      return { code: without, map: null }
+    }
+  }
+}
+
 // Sans champ "type" dans package.json, electron-vite produit main et preload en CommonJS :
 // le preload doit l'être, car la sandbox est active.
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   main: {},
   preload: {},
   renderer: {
-    plugins: [react(), cspPlugin()]
+    plugins: [react(), cspPlugin(), ...(mode === 'distribution' ? [withoutAptos()] : [])]
   }
-})
+}))

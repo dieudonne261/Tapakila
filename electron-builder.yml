@@ -1,0 +1,53 @@
+# Installateur Windows : npm run dist → dist/Tapakila-Installation-<version>.exe
+appId: mg.dedeservices.tapakila
+productName: Tapakila
+copyright: Dede Services
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+  # Icône de la fenêtre et logo des tickets, lus par le processus principal.
+  - resources/*.{ico,png}
+  - '!node_modules/node-addon-api/**'
+  # Seul le module Windows 64 bits de SQLite est utile.
+  - '!node_modules/better-sqlite3/{deps,src}/**'
+  - '!node_modules/better-sqlite3/prebuilds/!(win32-x64.node)'
+  - '!**/*.{map,md,ts,mts,cts}'
+extraResources:
+  - from: dist/licences.txt
+    to: licences.txt
+# Electron déjà installé par npm : aucune connexion à Internet à chaque construction.
+electronDist: node_modules/electron/dist
+asar: true
+# SQLite est livré déjà compilé, pour Node comme pour Electron.
+npmRebuild: false
+electronLanguages: [fr, en-US]
+beforePack: scripts/package-hooks.cjs
+afterPack: scripts/check-package.cjs
+electronFuses:
+  # Tapakila.exe ne peut pas servir à lancer un autre programme ni un code modifié.
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+win:
+  icon: resources/icon.ico
+  target:
+    - target: nsis
+      arch: [x64]
+nsis:
+  artifactName: Tapakila-Installation-${version}.${ext}
+  # Pour le compte Windows ouvert, sans droits d'administrateur.
+  oneClick: true
+  perMachine: false
+  runAfterFinish: true
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: Tapakila
+  language: '1036'
+  installerLanguages: [fr_FR]
+  # Ventes, caisses et abonnés restent après une désinstallation ou une mise à jour.
+  deleteAppDataOnUninstall: false
+publish: null

@@ -2,7 +2,7 @@
 
 **Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le lot 5 est codé : l'écran **Réseau** laisse passer un appareil sans ticket ou le bloque, garde une adresse IP fixe à un appareil et supprime les cookies du hotspot ; l'écran **PPPoE** gère les comptes des abonnés, leurs profils, leurs échéances et leurs paiements, reliés à la caisse. Les mesures, l'installateur et la reprise de Mikhmon arrivent dans le lot 6 (voir `docs/cahier-des-charges.md`).
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le lot 5 est codé : l'écran **Réseau** laisse passer un appareil sans ticket ou le bloque, garde une adresse IP fixe à un appareil et supprime les cookies du hotspot ; l'écran **PPPoE** gère les comptes des abonnés, leurs profils, leurs échéances et leurs paiements, reliés à la caisse. Le lot 6 a commencé avec l'installateur Windows ; les mesures sur le PC de caisse, la reprise de Mikhmon et le guide suivent (voir `docs/cahier-des-charges.md`).
 
 ## Prérequis
 
@@ -31,7 +31,17 @@ node node_modules/electron/install.js
 | `npm run typecheck` | Vérifie les types |
 | `npm run build` | Compile l'application dans `out/` |
 | `npm run start` | Lance la version compilée |
+| `npm run dist` | Vérifie, teste et crée l'installateur dans `dist/` |
 | `npm run fake-router` | Démarre un faux MikroTik sur 127.0.0.1:8728 (port au choix : `npm run fake-router -- 8730`) |
+
+## Installer sur le PC de caisse
+
+`npm run dist` crée `dist/Tapakila-Installation-<version>.exe`. Copiez ce fichier sur le PC (clé USB) et ouvrez-le : Tapakila s'installe pour le compte Windows ouvert, sans droits d'administrateur ni Internet, puis se lance.
+
+- **Avertissement de Windows** : l'installateur n'est pas signé, SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Seul un certificat de signature payant évite ce message.
+- **Mise à jour** : augmentez `version` dans `package.json`, recréez l'installateur et ouvrez-le par-dessus l'ancien. Les données sont gardées.
+- **Désinstallation** : par les Paramètres de Windows. Les données restent dans `%APPDATA%\Tapakila`.
+- La police Aptos n'entre jamais dans l'installateur. La construction s'arrête si un fichier à ne pas distribuer s'y trouve, ou si une bibliothèque a une licence à vérifier. Les licences sont livrées dans `resources\licences.txt`.
 
 ## Essayer sans routeur
 
@@ -109,5 +119,5 @@ Pour une connexion chiffrée (SSL), installez un certificat et activez `api-ssl`
 | `src/renderer` | Interface React + Fluent UI ; style décrit dans `docs/design/interface-windows11.md` |
 | `src/shared` | Types, règles de validation et textes français communs |
 | `migrations` | Schéma de la base, appliqué au démarrage |
-| `scripts` | Outils de développement (faux routeur) |
+| `scripts` | Outils de développement : faux routeur, contrôles de l'installateur |
 | `resources` | Icône de l'application (fenêtre et barre des tâches) |
