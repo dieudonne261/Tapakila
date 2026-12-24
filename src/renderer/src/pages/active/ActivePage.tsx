@@ -1,12 +1,8 @@
 import {
-  Body1,
   Button,
   createTableColumn,
   Dropdown,
   makeStyles,
-  MessageBar,
-  MessageBarActions,
-  MessageBarBody,
   Option,
   SearchBox,
   Tab,
@@ -20,15 +16,13 @@ import {
   type TableColumnDefinition
 } from '@fluentui/react-components'
 import {
-  Add20Regular,
-  ArrowClockwise20Regular,
   ArrowReset20Regular,
   Delete20Regular,
   LockOpen20Regular,
   PlugDisconnected20Regular,
   Prohibited20Regular
 } from '@fluentui/react-icons'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { ActiveClient, DisabledTicket, HotspotHost, RouterView } from '../../../../shared/api'
 import { dataText } from '../../../../shared/format'
 import { errorMessage, t } from '../../../../shared/i18n'
@@ -38,14 +32,12 @@ import { api } from '../../api'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ListGrid } from '../../components/ListGrid'
 import { Page } from '../../components/Page'
-import { useNow } from '../../hooks/useNow'
+import { EmptyList, NoRouterPage, RefreshActions, RouterMessages } from '../../components/RouterPage'
 import { usePolling } from '../../hooks/usePolling'
 import { useRouterStatuses } from '../../hooks/useRouterStatuses'
 import { useSelectedRouter } from '../../hooks/useSelectedRouter'
-import { lastSeenText } from '../../routers/router-form'
 import type { Navigate } from '../../shell/routes'
 import { TOASTER_ID } from '../../toaster'
-import { win } from '../../win11'
 
 const REFRESH_MS = 10_000
 const WIDE = ['device', 'data']
@@ -55,15 +47,6 @@ const useStyles = makeStyles({
   tabs: { marginLeft: '-10px', marginRight: 'auto' },
   search: { width: '240px' },
   profile: { minWidth: '180px' },
-  empty: {
-    backgroundColor: win.card,
-    border: `1px solid ${win.cardStroke}`,
-    borderRadius: win.radiusCard,
-    padding: `${tokens.spacingVerticalXXL} ${tokens.spacingHorizontalL}`,
-    color: win.textSecondary,
-    textAlign: 'center'
-  },
-  refresh: { display: 'flex', alignItems: 'center', gap: tokens.spacingHorizontalM, color: win.textSecondary },
   actions: { display: 'flex', gap: tokens.spacingHorizontalXS }
 })
 
@@ -73,31 +56,9 @@ type Pending =
   | { kind: 'host'; host: HotspotHost }
 
 export function ActivePage(props: { onNavigate: Navigate }) {
-  const styles = useStyles()
   const { router } = useSelectedRouter()
-  if (router) return <RouterClients key={router.id} router={router} />
-  return (
-    <Page
-      title={t('active.title')}
-      actions={
-        <Button
-          appearance="primary"
-          icon={<Add20Regular />}
-          onClick={() => props.onNavigate({ page: 'settings', section: 'routers' })}
-        >
-          {t('routers.add')}
-        </Button>
-      }
-    >
-      <Body1 className={styles.empty}>{t('routers.empty')}</Body1>
-    </Page>
-  )
-}
-
-/** À part : seul ce texte change chaque seconde, pas les tableaux. */
-function UpdatedAt({ at }: { at: string | null }) {
-  const now = useNow(1000)
-  return at ? <Body1>{t('active.updated', { when: lastSeenText(at, now) })}</Body1> : null
+  if (!router) return <NoRouterPage title={t('active.title')} onNavigate={props.onNavigate} />
+  return <RouterClients key={router.id} router={router} />
 }
 
 const text = (a: string, b: string): number => a.localeCompare(b, 'fr', { numeric: true })
@@ -125,16 +86,6 @@ function RouterClients({ router }: { router: RouterView }) {
     () => Promise.all([refreshClients(), refreshDisabled(), refreshHosts()]),
     [refreshClients, refreshDisabled, refreshHosts]
   )
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent): void => {
-      if (e.key !== 'F5' || e.ctrlKey || e.altKey || e.shiftKey) return
-      e.preventDefault()
-      void refreshAll()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [refreshAll])
 
   /** Résultat d'une action, puis listes relues : après une erreur aussi, l'écran montre l'état réel. */
   const finish = useCallback(
@@ -377,39 +328,9 @@ function RouterClients({ router }: { router: RouterView }) {
     <Page
       title={t('active.title')}
       subtitle={t('profiles.subtitle', { router: router.name })}
-      actions={
-        <div className={styles.refresh}>
-          <UpdatedAt at={shown.updatedAt} />
-          <Button
-            icon={<ArrowClockwise20Regular />}
-            title={t('active.refreshShortcut')}
-            disabled={!online}
-            onClick={() => void refreshAll()}
-          >
-            {t('active.refresh')}
-          </Button>
-        </div>
-      }
+      actions={<RefreshActions at={shown.updatedAt} online={online} onRefresh={refreshAll} />}
     >
-      {status && !online ? (
-        <MessageBar intent="warning">
-          <MessageBarBody>
-            {t(status.state === 'connecting' ? 'profiles.connecting' : 'active.offline', { router: router.name })}
-          </MessageBarBody>
-          {status.state === 'offline' ? (
-            <MessageBarActions>
-              <Button size="medium" onClick={() => void api.routers.reconnect({ id: routerId })}>
-                {t('routers.reconnect')}
-              </Button>
-            </MessageBarActions>
-          ) : null}
-        </MessageBar>
-      ) : null}
-      {online && shown.error ? (
-        <MessageBar intent="error" layout="multiline">
-          <MessageBarBody>{shown.error}</MessageBarBody>
-        </MessageBar>
-      ) : null}
+      <RouterMessages router={router} status={status} error={shown.error} />
       <div className={styles.bar}>
         <TabList className={styles.tabs} selectedValue={tab} onTabSelect={(_e, d) => setTab(d.value as TabId)}>
           <Tab value="clients">{label('clients', clients.data)}</Tab>
@@ -442,9 +363,7 @@ function RouterClients({ router }: { router: RouterView }) {
         ) : null}
       </div>
       {rows?.length === 0 ? (
-        <Body1 className={styles.empty}>
-          {t(shown.data?.length === 0 ? `active.empty.${tab}` : 'active.noMatch')}
-        </Body1>
+        <EmptyList text={t(shown.data?.length === 0 ? `active.empty.${tab}` : 'active.noMatch')} />
       ) : null}
       {tab === 'clients' && clientRows && clientRows.length > 0 ? (
         <ListGrid

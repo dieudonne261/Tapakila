@@ -2,7 +2,7 @@
 
 **Tickets Wi-Fi pour MikroTik.** Logiciel Windows de Dede Services pour gérer les hotspots MikroTik, en remplacement de Mikhmon. Il est écrit entièrement de zéro : il ne contient aucun code de Mikhmon.
 
-Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le réseau avancé et le PPPoE arrivent dans le lot 5 (voir `docs/cahier-des-charges.md`).
+Le lot 1 pose les fondations : fenêtre Windows 11 (Mica, thème clair ou sombre), compte gérant avec verrouillage automatique, routeurs enregistrés avec leur mot de passe chiffré, connexion suivie et reconnexion automatique. Le lot 2 est codé : l'écran **Profils** gère le débit, la validité, le prix et l'expiration sur chaque routeur, et lit les profils faits avec Mikhmon ; l'écran **Tickets** génère des lots de 1 à 500 tickets, repris après une coupure et annulables, et les imprime en planches A4 (Ctrl+P, textes dans **Réglages › Tickets imprimés**). Le lot 3 est codé : le **Tableau de bord** montre les connectés, le processeur, la mémoire et les alertes de chaque routeur, **Trafic** le débit en direct de ses interfaces, et l'écran **Connectés** les clients en ligne, les tickets désactivés et les appareils, et permet de déconnecter, désactiver ou réinitialiser un ticket. Le lot 4 est codé : l'écran **Ventes** copie les ventes des routeurs sur le PC et donne les rapports par jour, semaine et mois, avec export Excel et PDF ; l'écran **Caisse** calcule l'argent attendu dans le tiroir (fond, ventes, entrées, sorties), montre l'écart à la clôture et garde l'historique, imprimable. Le lot 5 a commencé : l'écran **Réseau** laisse passer un appareil sans ticket ou le bloque, garde une adresse IP fixe à un appareil et supprime les cookies du hotspot. Le PPPoE suit (voir `docs/cahier-des-charges.md`).
 
 ## Prérequis
 
@@ -49,6 +49,14 @@ Le faux routeur contient des profils d'exemple, visibles dans **Profils**. Il n'
 1. Dans **Profils**, créez `Essai` avec une validité de 5 minutes.
 2. Dans Winbox, créez un utilisateur hotspot avec ce profil, sans commentaire, et connectez un appareil avec lui.
 3. Son commentaire doit devenir une date, 5 minutes plus tard. Après cette heure, il doit disparaître en 2 minutes environ. En cas de problème, l'erreur est dans **Log** de Winbox.
+
+## Essayer l'écran Réseau sur un vrai routeur
+
+La documentation de MikroTik ne dit pas ce qui arrive à un appareil déjà connecté. À vérifier une fois, avec un téléphone d'essai :
+
+1. **Réseau › Accès** : bloquez le téléphone connecté. Il doit perdre Internet tout de suite, puis revoir la page de connexion quand vous supprimez l'accès.
+2. **Réseau › Adresses** : « Garder cette adresse » doit afficher « Fixe ». Débranchez et rebranchez l'appareil : l'adresse doit être la même.
+3. « Rendre automatique », puis rebranchez l'appareil : il doit retrouver une adresse.
 
 ## Où sont les données
 

@@ -426,6 +426,82 @@ export const fr = {
     removeHostConnected: "L'appareil {mac} est connecté : le supprimer coupe le client. Continuer ?",
     hostRemoved: 'Appareil {mac} supprimé'
   },
+  network: {
+    title: 'Réseau',
+    tabs: { access: 'Accès', leases: 'Adresses', cookies: 'Cookies' },
+    about: {
+      access: 'Appareils qui passent sans ticket, ou qui sont bloqués.',
+      leases: 'Adresses IP données par le routeur. Une adresse fixe reste toujours au même appareil.',
+      cookies: 'Appareils reconnectés sans retaper leur code. Une session ouverte continue après la suppression.'
+    },
+    empty: {
+      access: 'Aucun accès particulier sur ce routeur.',
+      leases: 'Aucune adresse donnée par ce routeur.',
+      cookies: 'Aucun appareil mémorisé.'
+    },
+    limited: 'Les {shown} premières lignes sur {total}. La recherche porte sur toutes.',
+    types: { bypassed: 'Sans ticket', blocked: 'Bloqué', regular: 'Normal' },
+    unnamed: 'Sans nom',
+    disabled: 'Désactivé',
+    fixed: 'Fixe',
+    automatic: 'Automatique',
+    never: 'Jamais',
+    ago: 'il y a {time}',
+    enable: 'Activer',
+    disable: 'Désactiver',
+    remove: 'Supprimer',
+    removeMessage: {
+      bypassed: "Supprimer l'accès de « {name} » ? L'appareil devra utiliser un ticket.",
+      blocked: "Supprimer le blocage de « {name} » ? L'appareil pourra de nouveau se connecter avec un ticket.",
+      regular: 'Supprimer « {name} », fait dans Winbox ? Tapakila ne pourra pas le recréer.'
+    },
+    block: 'Bloquer',
+    blockMessage: 'Bloquer « {name} » ? Les appareils concernés sont coupés tout de suite.',
+    keep: 'Garder cette adresse',
+    release: 'Rendre automatique',
+    releaseMessage: "« {name} » n'aura plus toujours l'adresse {address}. Il en redemande une à son prochain renouvellement, ou quand vous le rebranchez.",
+    removeCookie: 'Supprimer le cookie',
+    cookieMessage: "L'appareil du ticket {user} devra retaper son code à sa prochaine connexion. Pour le couper maintenant, utilisez Déconnecter dans Connectés.",
+    added: { bypassed: '{name} passe sans ticket', blocked: '{name} est bloqué' },
+    done: {
+      enable: 'Accès de {name} activé',
+      disable: 'Accès de {name} désactivé',
+      remove: 'Accès de {name} supprimé',
+      keep: "{name} garde l'adresse {address}",
+      release: 'Adresse de {name} redevenue automatique',
+      cookie: 'Cookie de {user} supprimé'
+    },
+    add: {
+      action: 'Ajouter un accès',
+      title: 'Ajouter un accès',
+      device: 'Appareil',
+      deviceHint: 'Choisissez un appareil vu par le routeur, ou tapez son adresse MAC.',
+      macRule: 'Choisissez un appareil dans la liste, ou tapez une adresse MAC comme A4:5E:60:0C:1B:00.',
+      type: 'Accès',
+      note: {
+        bypassed: "L'appareil navigue gratuitement, sans limite de temps. Aucune vente n'est comptée.",
+        blocked: "L'appareil est coupé tout de suite. Un téléphone qui change d'adresse MAC peut échapper au blocage."
+      },
+      name: 'Nom',
+      namePlaceholder: 'Imprimante, PC du cyber…',
+      nameRule: 'Entre 1 et 40 caractères.',
+      allow: 'Autoriser sans ticket',
+      block: 'Bloquer'
+    },
+    columns: {
+      name: 'Nom',
+      device: 'Appareil',
+      type: 'Accès',
+      deviceName: 'Appareil',
+      address: 'Adresse IP',
+      mac: 'Adresse MAC',
+      kind: 'Attribution',
+      lastSeen: 'Dernière activité',
+      user: 'Code',
+      expiresIn: 'Expire dans',
+      actions: 'Actions'
+    }
+  },
   sales: {
     title: 'Ventes',
     lastRead: 'Dernière lecture des routeurs : {when}',
