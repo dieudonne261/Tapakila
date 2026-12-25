@@ -36,6 +36,7 @@ export function SettingsPage(props: { section: SettingsSection; onNavigate: Navi
           {SECTIONS.map(({ id, Icon }) => (
             <SettingsCard
               key={id}
+              guide={`settings.${id}`}
               icon={<Icon />}
               title={t(`settings.tabs.${id}`)}
               description={t(`settings.home.${id}`)}

@@ -198,6 +198,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
             <Tooltip content={t(a.enabled ? 'network.disable' : 'network.enable')} relationship="label">
               <Button
                 appearance="subtle"
+                data-guide="network.toggle"
                 icon={a.enabled ? <Prohibited20Regular /> : <LockOpen20Regular />}
                 disabled={blocked}
                 onClick={() => changeAccess(a, a.enabled ? 'disable' : 'enable')}
@@ -206,6 +207,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
             <Tooltip content={t('network.remove')} relationship="label">
               <Button
                 appearance="subtle"
+                data-guide="network.toggle"
                 icon={<Delete20Regular />}
                 disabled={blocked}
                 onClick={() => changeAccess(a, 'remove')}
@@ -258,6 +260,7 @@ function RouterNetwork({ router }: { router: RouterView }) {
           <Tooltip content={t(l.fixed ? 'network.release' : 'network.keep')} relationship="label">
             <Button
               appearance="subtle"
+              data-guide="network.keep"
               icon={l.fixed ? <PinOff20Regular /> : <Pin20Regular />}
               disabled={blocked}
               onClick={() => changeLease(l)}
@@ -319,9 +322,9 @@ function RouterNetwork({ router }: { router: RouterView }) {
       <RouterMessages router={router} status={status} error={shown.error} />
       <div className={styles.bar}>
         <TabList className={styles.tabs} selectedValue={tab} onTabSelect={(_e, d) => setTab(d.value as TabId)}>
-          <Tab value="access">{label('access', access.data)}</Tab>
-          <Tab value="leases">{label('leases', leases.data)}</Tab>
-          <Tab value="cookies">{label('cookies', cookies.data)}</Tab>
+          <Tab value="access" data-guide="network.access" data-guide-go="network.access">{label('access', access.data)}</Tab>
+          <Tab value="leases" data-guide="network.leases" data-guide-go="network.leases">{label('leases', leases.data)}</Tab>
+          <Tab value="cookies" data-guide="network.cookies" data-guide-go="network.cookies">{label('cookies', cookies.data)}</Tab>
         </TabList>
         <SearchBox
           className={styles.search}
@@ -333,7 +336,14 @@ function RouterNetwork({ router }: { router: RouterView }) {
           onChange={(_e, d) => setSearch(d.value)}
         />
         {tab === 'access' ? (
-          <Button appearance="primary" icon={<Add20Regular />} disabled={blocked || !access.data} onClick={() => setAdding(true)}>
+          <Button
+            data-guide="network.add"
+            data-guide-go="network.add"
+            appearance="primary"
+            icon={<Add20Regular />}
+            disabled={blocked || !access.data}
+            onClick={() => setAdding(true)}
+          >
             {t('network.add.action')}
           </Button>
         ) : null}

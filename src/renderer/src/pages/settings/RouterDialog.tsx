@@ -214,7 +214,12 @@ export function RouterDialog(props: { router: RouterView | null; onClose: () => 
             ) : null}
           </DialogContent>
           <DialogActions position="start">
-            <Button appearance="secondary" disabled={testing} onClick={() => void runTest()}>
+            <Button
+              data-guide="settings.test"
+              appearance="secondary"
+              disabled={testing}
+              onClick={() => void runTest()}
+            >
               {testing ? t('routers.dialog.testing') : t('routers.dialog.test')}
             </Button>
           </DialogActions>

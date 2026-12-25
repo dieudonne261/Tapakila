@@ -60,7 +60,7 @@ export function CashRoutersDialog(props: {
       <DialogSurface>
         <DialogBody>
           <DialogTitle>{t('cash.routers.title')}</DialogTitle>
-          <DialogContent className={styles.content}>
+          <DialogContent className={styles.content} data-guide="cash.routers">
             <Body1>{t(props.routers.length === 0 ? 'cash.routers.none' : 'cash.routers.message')}</Body1>
             <div className={styles.list}>
               {props.routers.map((r) => (

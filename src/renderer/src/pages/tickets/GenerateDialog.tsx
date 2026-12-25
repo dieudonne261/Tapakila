@@ -115,7 +115,7 @@ export function GenerateDialog(props: {
         <DialogBody>
           <DialogTitle>{t('tickets.dialog.title', { router: router.name })}</DialogTitle>
           <DialogContent className={styles.grid}>
-            <Field label={t('tickets.dialog.profile')} required validationMessage={shown('profile')}>
+            <Field data-guide="tickets.profile" label={t('tickets.dialog.profile')} required validationMessage={shown('profile')}>
               <Dropdown
                 className={styles.input}
                 placeholder={t(profiles ? 'tickets.dialog.choose' : 'tickets.dialog.loading')}
@@ -135,7 +135,7 @@ export function GenerateDialog(props: {
                 ))}
               </Dropdown>
             </Field>
-            <Field label={t('tickets.dialog.quantity')} required validationMessage={shown('quantity')}>
+            <Field data-guide="tickets.quantity" label={t('tickets.dialog.quantity')} required validationMessage={shown('quantity')}>
               <Input {...text('quantity', 'quantity', 3)} inputMode="numeric" />
             </Field>
             {problem ? (
@@ -148,7 +148,7 @@ export function GenerateDialog(props: {
                 </MessageBarActions>
               </MessageBar>
             ) : null}
-            <Field label={t('tickets.dialog.kind')}>
+            <Field data-guide="tickets.kind" label={t('tickets.dialog.kind')}>
               <Dropdown
                 className={styles.input}
                 value={t(`tickets.kinds.${values.kind}`)}
@@ -162,10 +162,10 @@ export function GenerateDialog(props: {
                 ))}
               </Dropdown>
             </Field>
-            <Field label={t('tickets.dialog.length')} required validationMessage={shown('length')}>
+            <Field data-guide="tickets.kind" label={t('tickets.dialog.length')} required validationMessage={shown('length')}>
               <Input {...text('length', 'length', 2)} inputMode="numeric" />
             </Field>
-            <Field className={styles.wide} label={t('tickets.dialog.mode')}>
+            <Field data-guide="tickets.mode" className={styles.wide} label={t('tickets.dialog.mode')}>
               <Dropdown
                 value={t(`tickets.modes.${values.mode}`)}
                 selectedOptions={[values.mode]}
@@ -181,7 +181,7 @@ export function GenerateDialog(props: {
             <Field label={t('tickets.dialog.prefix')} validationMessage={shown('prefix')}>
               <Input {...text('prefix', 'prefix', 6)} />
             </Field>
-            <Field label={t('tickets.dialog.note')} validationMessage={shown('note')}>
+            <Field data-guide="tickets.note" label={t('tickets.dialog.note')} validationMessage={shown('note')}>
               <Input {...text('note', 'note', 30)} />
             </Field>
             <Field
@@ -229,7 +229,7 @@ export function GenerateDialog(props: {
               </div>
             </Field>
             {input && profile && profile.price !== null ? (
-              <Body1Strong className={styles.wide}>
+              <Body1Strong className={styles.wide} data-guide="tickets.total">
                 {t('tickets.dialog.total', {
                   n: input.quantity,
                   price: priceText(profile.price, router.currency),
@@ -247,7 +247,12 @@ export function GenerateDialog(props: {
             <Button appearance="secondary" onClick={props.onClose}>
               {t('common.cancel')}
             </Button>
-            <Button appearance="primary" disabled={saving || problem !== null} onClick={() => void generate()}>
+            <Button
+              data-guide="tickets.total"
+              appearance="primary"
+              disabled={saving || problem !== null}
+              onClick={() => void generate()}
+            >
               {t('tickets.dialog.generate')}
             </Button>
           </DialogActions>

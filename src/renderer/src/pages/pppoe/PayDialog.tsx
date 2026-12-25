@@ -89,7 +89,7 @@ export function PayDialog(props: {
         <DialogBody>
           <DialogTitle>{t('pppoe.pay.title', { name: subscriber.name })}</DialogTitle>
           <DialogContent className={styles.content}>
-            <Field label={t('pppoe.pay.months')} required validationMessage={errors.months}>
+            <Field data-guide="pppoe.months" label={t('pppoe.pay.months')} required validationMessage={errors.months}>
               <Input
                 autoFocus
                 type="number"
@@ -100,13 +100,14 @@ export function PayDialog(props: {
               />
             </Field>
             <Field
+              data-guide="pppoe.months"
               label={t('pppoe.pay.amount', { currency: router.currency })}
               required
               validationMessage={checked || form.amount !== null ? errors.amount : undefined}
             >
               <Input inputMode="decimal" value={amount} maxLength={20} onChange={(_e, d) => set({ amount: d.value })} />
             </Field>
-            <div className={styles.sums} aria-live="polite">
+            <div className={styles.sums} aria-live="polite" data-guide="pppoe.due">
               <Body1 className={styles.secondary}>
                 {t('pppoe.pay.dueBefore', { date: dateText(subscriber.tracking?.dueOn ?? '') })}
               </Body1>
@@ -120,7 +121,7 @@ export function PayDialog(props: {
                 <Switch label={t('pppoe.pay.resume')} checked={resume} onChange={(_e, d) => setResume(d.checked)} />
               )
             ) : null}
-            <MessageBar intent={inCash ? 'success' : 'warning'} layout="multiline">
+            <MessageBar data-guide="pppoe.cash" intent={inCash ? 'success' : 'warning'} layout="multiline">
               <MessageBarBody>{t(inCash ? 'pppoe.pay.inCash' : 'pppoe.pay.notInCash')}</MessageBarBody>
             </MessageBar>
             {failure ? (

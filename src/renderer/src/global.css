@@ -78,3 +78,23 @@ input[type='date'],
 input[type='number'] {
   color-scheme: light dark;
 }
+
+/* Guide vocal ouvert : un clic explique le composant au lieu de l'actionner. Le menu, le casque et le panneau du guide
+   répondent comme d'habitude. */
+[data-guide-on] body * {
+  cursor: help !important;
+}
+
+[data-guide-on] [data-guide-pass] button,
+[data-guide-on] [data-guide-pass] button *,
+[data-guide-on] button[data-guide-pass],
+[data-guide-on] button[data-guide-pass] *,
+[data-guide-on] [data-guide-panel] button:not(:disabled),
+[data-guide-on] [data-guide-panel] button:not(:disabled) * {
+  cursor: pointer !important;
+}
+
+[data-guide-on] [data-guide-panel],
+[data-guide-on] [data-guide-panel] :not(button, button *) {
+  cursor: default !important;
+}

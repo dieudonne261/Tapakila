@@ -52,7 +52,7 @@ export function AppearanceTab() {
   if (!info || !settings) return null
 
   return (
-    <SettingsGroup>
+    <SettingsGroup guide="settings.appearance">
       <SettingsCard
         icon={<DarkTheme24Regular />}
         title={t('settings.appearance.theme')}

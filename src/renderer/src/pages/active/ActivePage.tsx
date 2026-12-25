@@ -41,6 +41,7 @@ import { TOASTER_ID } from '../../toaster'
 
 const REFRESH_MS = 10_000
 const WIDE = ['device', 'data']
+const CLIENT_GUIDE = { timeLeft: 'active.timeLeft' } as const
 
 const useStyles = makeStyles({
   bar: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -189,6 +190,7 @@ function RouterClients({ router }: { router: RouterView }) {
           <div className={styles.actions}>
             <Tooltip content={t('active.disconnect')} relationship="label">
               <Button
+                data-guide="active.disconnect"
                 appearance="subtle"
                 icon={<PlugDisconnected20Regular />}
                 disabled={!online || cutting !== null}
@@ -199,6 +201,7 @@ function RouterClients({ router }: { router: RouterView }) {
               <>
                 <Tooltip content={t('active.disable')} relationship="label">
                   <Button
+                    data-guide="active.disable"
                     appearance="subtle"
                     icon={<Prohibited20Regular />}
                     disabled={!online}
@@ -207,6 +210,7 @@ function RouterClients({ router }: { router: RouterView }) {
                 </Tooltip>
                 <Tooltip content={t('active.reset')} relationship="label">
                   <Button
+                    data-guide="active.reset"
                     appearance="subtle"
                     icon={<ArrowReset20Regular />}
                     disabled={!online}
@@ -333,12 +337,13 @@ function RouterClients({ router }: { router: RouterView }) {
       <RouterMessages router={router} status={status} error={shown.error} />
       <div className={styles.bar}>
         <TabList className={styles.tabs} selectedValue={tab} onTabSelect={(_e, d) => setTab(d.value as TabId)}>
-          <Tab value="clients">{label('clients', clients.data)}</Tab>
-          <Tab value="disabled">{label('disabled', disabled.data)}</Tab>
-          <Tab value="hosts">{label('hosts', hosts.data)}</Tab>
+          <Tab value="clients" data-guide-go="active.clients">{label('clients', clients.data)}</Tab>
+          <Tab value="disabled" data-guide="active.disabled" data-guide-go="active.disabled">{label('disabled', disabled.data)}</Tab>
+          <Tab value="hosts" data-guide="active.hosts" data-guide-go="active.hosts">{label('hosts', hosts.data)}</Tab>
         </TabList>
         <SearchBox
           className={styles.search}
+          data-guide="active.search"
           aria-label={t('active.search')}
           placeholder={t('active.search')}
           dismiss={{ 'aria-label': t('active.clearSearch') }}
@@ -349,6 +354,7 @@ function RouterClients({ router }: { router: RouterView }) {
         {tab === 'clients' ? (
           <Dropdown
             className={styles.profile}
+            data-guide="active.filter"
             aria-label={t('active.filter')}
             value={profile === '' ? t('active.allProfiles') : profile}
             selectedOptions={[profile]}
@@ -377,6 +383,7 @@ function RouterClients({ router }: { router: RouterView }) {
           wide={WIDE}
           minWidth={860}
           stale={!online}
+          guide={CLIENT_GUIDE}
         />
       ) : null}
       {tab === 'disabled' && disabledRows && disabledRows.length > 0 ? (

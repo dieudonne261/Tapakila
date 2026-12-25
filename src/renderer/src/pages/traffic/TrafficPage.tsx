@@ -165,7 +165,11 @@ function RouterTraffic({ router }: { router: RouterView }) {
       {history.last && shown === null ? <Body1 className={styles.empty}>{t('traffic.empty')}</Body1> : null}
       {history.last && shown !== null ? (
         <>
-          <section className={mergeClasses(styles.card, !online && styles.stale)} aria-label={shown}>
+          <section
+            className={mergeClasses(styles.card, !online && styles.stale)}
+            aria-label={shown}
+            data-guide="traffic.chart"
+          >
             <div className={styles.head}>
               <Subtitle2 as="h2" className={styles.name}>
                 {shown}
@@ -188,12 +192,15 @@ function RouterTraffic({ router }: { router: RouterView }) {
               now={history.last.at}
             />
           </section>
-          <section className={mergeClasses(styles.card, styles.table, !online && styles.stale)}>
+          <section
+            className={mergeClasses(styles.card, styles.table, !online && styles.stale)}
+            data-guide="traffic.interfaces"
+          >
             <Table aria-label={t('traffic.interfaces')}>
               <TableHeader>
                 <TableRow>
                   <TableHeaderCell>{t('traffic.columns.name')}</TableHeaderCell>
-                  <TableHeaderCell>{t('traffic.columns.side')}</TableHeaderCell>
+                  <TableHeaderCell data-guide="traffic.side">{t('traffic.columns.side')}</TableHeaderCell>
                   <TableHeaderCell>{t('traffic.down')}</TableHeaderCell>
                   <TableHeaderCell>{t('traffic.up')}</TableHeaderCell>
                 </TableRow>
@@ -217,7 +224,7 @@ function RouterTraffic({ router }: { router: RouterView }) {
                           {i.name}
                         </button>
                       </TableCell>
-                      <TableCell>
+                      <TableCell data-guide="traffic.side">
                         {t(!i.running ? 'traffic.side.down' : i.clientSide ? 'traffic.side.clients' : 'traffic.side.other')}
                       </TableCell>
                       <TableCell className={styles.number}>{rateText(last?.down ?? null)}</TableCell>

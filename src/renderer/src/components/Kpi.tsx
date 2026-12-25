@@ -1,6 +1,7 @@
 import { Body1, makeStyles, tokens } from '@fluentui/react-components'
 import type { FluentIcon } from '@fluentui/react-icons'
 import type { ReactNode } from 'react'
+import type { StepId } from '../guide/steps'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
@@ -36,11 +37,11 @@ export function KpiRow(props: { children: ReactNode }) {
 }
 
 /** Indicateur : icône et libellé, grand chiffre, détail. */
-export function Kpi(props: { icon: FluentIcon; label: string; value: string; detail: string; children?: ReactNode }) {
+export function Kpi(props: { icon: FluentIcon; label: string; value: string; detail: string; guide?: StepId; children?: ReactNode }) {
   const styles = useStyles()
   const Icon = props.icon
   return (
-    <section className={styles.kpi} aria-label={props.label}>
+    <section className={styles.kpi} aria-label={props.label} data-guide={props.guide}>
       <Body1 className={styles.kpiLabel}>
         <span className={styles.kpiIcon} aria-hidden>
           <Icon />

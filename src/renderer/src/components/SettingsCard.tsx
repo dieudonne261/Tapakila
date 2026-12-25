@@ -1,6 +1,7 @@
 import { Body1, Body1Strong, makeStyles, mergeClasses, tokens } from '@fluentui/react-components'
 import { ChevronRight20Regular } from '@fluentui/react-icons'
 import type { ReactElement, ReactNode } from 'react'
+import type { StepId } from '../guide/steps'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
@@ -62,6 +63,8 @@ export interface SettingsCardProps {
   /** Carte qui mène à une sous-page : toute la carte devient un bouton avec un chevron. */
   onClick?: () => void
   className?: string
+  /** Étape du guide vocal qui explique cette carte. */
+  guide?: StepId
 }
 
 /** Carte de réglage de Windows 11 : icône, titre, description, contrôle à droite. */
@@ -93,12 +96,12 @@ export function SettingsCard(props: SettingsCardProps) {
   )
   if (props.onClick) {
     return (
-      <button type="button" className={className} onClick={props.onClick}>
+      <button type="button" className={className} data-guide={props.guide} onClick={props.onClick}>
         {content}
       </button>
     )
   }
-  return <section className={className}>{content}</section>
+  return <section className={className} data-guide={props.guide}>{content}</section>
 }
 
 const useGroupStyles = makeStyles({
@@ -107,10 +110,15 @@ const useGroupStyles = makeStyles({
 })
 
 /** Groupe de cartes : 6 px entre les cartes, titre facultatif au-dessus. */
-export function SettingsGroup(props: { title?: string; children: ReactNode }) {
+export function SettingsGroup(props: { title?: string; guide?: StepId; children: ReactNode }) {
   const styles = useGroupStyles()
   return (
-    <div className={styles.group} role={props.title ? 'group' : undefined} aria-label={props.title}>
+    <div
+      className={styles.group}
+      role={props.title ? 'group' : undefined}
+      aria-label={props.title}
+      data-guide={props.guide}
+    >
       {props.title ? <Body1Strong className={styles.title}>{props.title}</Body1Strong> : null}
       {props.children}
     </div>

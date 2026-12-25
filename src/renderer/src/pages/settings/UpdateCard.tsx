@@ -20,6 +20,7 @@ export function UpdateCard() {
   const busy = status === 'checking' || status === 'downloading'
   return (
     <SettingsCard
+      guide="settings.updates"
       icon={<ArrowDownload24Regular />}
       title={t('update.title', { version })}
       description={t(`update.${status}`, { version: update.version ?? '', percent })}

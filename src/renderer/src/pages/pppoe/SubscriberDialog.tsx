@@ -127,7 +127,7 @@ export function SubscriberDialog(props: {
           </DialogTitle>
           <DialogContent className={styles.grid}>
             {mode === 'new' ? (
-              <Field className={styles.wide} label={t('pppoe.dialog.name')} required validationMessage={shown('name')}>
+              <Field data-guide="pppoe.name" className={styles.wide} label={t('pppoe.dialog.name')} required validationMessage={shown('name')}>
                 <Input
                   className={styles.input}
                   autoFocus
@@ -139,6 +139,7 @@ export function SubscriberDialog(props: {
             ) : null}
             <Field
               className={styles.wide}
+              data-guide="pppoe.password"
               label={t(mode === 'new' ? 'pppoe.dialog.password' : 'pppoe.dialog.newPassword')}
               required={mode === 'new'}
               hint={mode === 'edit' ? t('pppoe.dialog.newPasswordHint') : undefined}
@@ -185,15 +186,17 @@ export function SubscriberDialog(props: {
                 onChange={(_e, d) => set({ address: d.value })}
               />
             </Field>
-            <Switch
-              className={styles.wide}
-              label={t('pppoe.dialog.tracking')}
-              checked={form.tracked}
-              onChange={(_e, d) => set({ tracked: d.checked })}
-            />
+            <div className={styles.wide} data-guide="pppoe.tracking">
+              <Switch
+                label={t('pppoe.dialog.tracking')}
+                checked={form.tracked}
+                onChange={(_e, d) => set({ tracked: d.checked })}
+              />
+            </div>
             {form.tracked ? (
               <>
                 <Field
+                  data-guide="pppoe.tracking"
                   label={t('pppoe.dialog.monthly', { currency: router.currency })}
                   required
                   validationMessage={shown('monthly')}
@@ -206,7 +209,7 @@ export function SubscriberDialog(props: {
                     onChange={(_e, d) => set({ monthly: d.value })}
                   />
                 </Field>
-                <Field label={t('pppoe.dialog.dueOn')} required validationMessage={shown('dueOn')}>
+                <Field data-guide="pppoe.tracking" label={t('pppoe.dialog.dueOn')} required validationMessage={shown('dueOn')}>
                   <Input
                     className={styles.input}
                     type="date"

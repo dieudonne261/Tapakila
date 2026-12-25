@@ -10,6 +10,7 @@ import {
   tokens,
   type TableColumnDefinition
 } from '@fluentui/react-components'
+import type { StepId } from '../guide/steps'
 import { win } from '../win11'
 
 const useStyles = makeStyles({
@@ -39,6 +40,8 @@ export function ListGrid<T>(props: {
   /** Petite fenêtre : le tableau défile en largeur plutôt que d'abréger les codes. */
   minWidth?: number
   stale: boolean
+  /** Colonnes expliquées par le guide vocal. */
+  guide?: Readonly<Record<string, StepId>>
 }) {
   const styles = useStyles()
   const cellClass = (id: unknown) => 
@@ -58,7 +61,9 @@ export function ListGrid<T>(props: {
         <DataGridHeader>
           <DataGridRow>
             {({ renderHeaderCell, columnId }) => (
-              <DataGridHeaderCell className={cellClass(columnId)}>{renderHeaderCell()}</DataGridHeaderCell>
+              <DataGridHeaderCell className={cellClass(columnId)} data-guide={props.guide?.[columnId]}>
+                {renderHeaderCell()}
+              </DataGridHeaderCell>
             )}
           </DataGridRow>
         </DataGridHeader>
@@ -66,7 +71,9 @@ export function ListGrid<T>(props: {
           {({ item, rowId }) => (
             <DataGridRow<T> key={rowId}>
               {({ renderCell, columnId }) => (
-                <DataGridCell className={cellClass(columnId)}>{renderCell(item)}</DataGridCell>
+                <DataGridCell className={cellClass(columnId)} data-guide={props.guide?.[columnId]}>
+                  {renderCell(item)}
+                </DataGridCell>
               )}
             </DataGridRow>
           )}

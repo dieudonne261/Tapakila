@@ -52,7 +52,7 @@ export function TicketsTab() {
 
   if (!settings) return null
   return (
-    <div className={styles.root}>
+    <div className={styles.root} data-guide="settings.tickets">
       <SettingsGroup title={t('settings.tickets.common')}>
         <SettingsCard
           icon={<Phone24Regular />}

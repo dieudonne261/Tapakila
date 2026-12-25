@@ -120,8 +120,8 @@ export const pages = (version) => [
       '<b>Le menu.</b> Une page par activité. <b>Ctrl+B</b> le replie pour gagner de la place.',
       '<b>Le routeur choisi.</b> Cliquez pour en changer.',
       '<b>Son état</b> et le temps écoulé depuis sa dernière réponse.',
-      '<b>Thème</b> clair ou sombre.',
-      '<b>Verrouiller</b> Tapakila sans le fermer.',
+      '<b>Le guide vocal</b> de la page ouverte, à écouter.',
+      '<b>Thème</b> clair ou sombre, puis <b>Verrouiller</b> sans fermer.',
       '<b>La page ouverte.</b> Ses boutons principaux sont en haut à droite.',
       '<b>Réglages</b> du logiciel, avec les mises à jour.'
     ]),

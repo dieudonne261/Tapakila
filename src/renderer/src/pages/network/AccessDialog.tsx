@@ -86,6 +86,7 @@ export function AccessDialog(props: {
           <DialogTitle>{t('network.add.title')}</DialogTitle>
           <DialogContent className={styles.content}>
             <Field
+              data-guide="network.add"
               label={t('network.add.device')}
               required
               hint={t('network.add.deviceHint')}
@@ -112,12 +113,16 @@ export function AccessDialog(props: {
             </Field>
             <Field label={t('network.add.type')}>
               <RadioGroup value={type} onChange={(_e, d) => setType(d.value as AccessAddInput['type'])}>
-                <Radio value="bypassed" label={t('network.types.bypassed')} />
-                <Radio value="blocked" label={t('network.types.blocked')} />
+                <div data-guide="network.bypass">
+                  <Radio value="bypassed" label={t('network.types.bypassed')} />
+                </div>
+                <div data-guide="network.block">
+                  <Radio value="blocked" label={t('network.types.blocked')} />
+                </div>
               </RadioGroup>
             </Field>
             <Body1>{t(`network.add.note.${type}`)}</Body1>
-            <Field label={t('network.add.name')} required validationMessage={checked ? errors.name : undefined}>
+            <Field data-guide="network.add" label={t('network.add.name')} required validationMessage={checked ? errors.name : undefined}>
               <Input
                 value={name}
                 maxLength={40}

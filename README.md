@@ -108,6 +108,13 @@ Le serveur PPPoE et son pool d'adresses se créent dans Winbox. À vérifier une
 3. **Suspendre** un abonné connecté : il doit être coupé et ne pas revenir.
 4. **Encaisser** avec la caisse ouverte : l'entrée « Abonnement » doit apparaître dans **Caisse**.
 
+## Guide vocal
+
+Le casque, en haut à droite, lance une visite à voix haute de la page ouverte : 112 explications en français, une par composant, toujours affichées à l'écran. Pendant la visite, un clic sur une partie de l'écran donne son explication sans l'actionner. Les voix sont dans le logiciel : aucune connexion à Internet.
+
+- Textes : `src/shared/i18n/fr-guide.ts`. Voix : `src/renderer/src/guide/voix`. Pour en changer une : [docs/guide/vocal/LISEZMOI.md](docs/guide/vocal/LISEZMOI.md).
+- Voix de synthèse : [ElevenLabs](https://elevenlabs.io).
+
 ## Guide d'utilisation
 
 [docs/guide/Guide-Tapakila.pdf](docs/guide/Guide-Tapakila.pdf) : 40 pages A4 pour le gérant, à lire à l'écran ou à imprimer en noir et blanc.

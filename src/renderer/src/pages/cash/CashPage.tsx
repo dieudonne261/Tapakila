@@ -128,6 +128,7 @@ function OpenForm(props: { currency: string; previous: CashClosing | null; onOpe
       <Body1Strong>{t('cash.closed')}</Body1Strong>
       <div className={styles.form}>
         <Field
+          data-guide="cash.float"
           label={`${t('cash.float')} (${currency})`}
           required
           hint={previous ? t('cash.floatHint', { amount: priceText(previous.counted, currency) }) : undefined}
@@ -157,12 +158,12 @@ function OpenCash(props: { session: CashSession; onMove: (kind: CashMoveKind) =>
     <section className={styles.card}>
       <dl className={styles.lines}>
         {cashLines(props.session).map((line) => (
-          <div key={line.key} className={styles.line}>
+          <div key={line.key} className={styles.line} data-guide={line.key === 'sales' ? 'cash.sales' : undefined}>
             <dt>{line.label}</dt>
             <dd className={styles.amount}>{line.amount}</dd>
           </div>
         ))}
-        <div className={mergeClasses(styles.line, styles.total)}>
+        <div className={mergeClasses(styles.line, styles.total)} data-guide="cash.expected">
           <dt>
             <Body1Strong>{t('cash.expected')}</Body1Strong>
           </dt>
@@ -170,13 +171,24 @@ function OpenCash(props: { session: CashSession; onMove: (kind: CashMoveKind) =>
         </div>
       </dl>
       <div className={styles.buttons}>
-        <Button icon={<Add20Regular />} onClick={() => props.onMove('in')}>
+        <Button data-guide="cash.in" icon={<Add20Regular />} onClick={() => props.onMove('in')}>
           {t('cash.kinds.in')}
         </Button>
-        <Button className={styles.grow} icon={<Subtract20Regular />} onClick={() => props.onMove('out')}>
+        <Button
+          data-guide="cash.out"
+          className={styles.grow}
+          icon={<Subtract20Regular />}
+          onClick={() => props.onMove('out')}
+        >
           {t('cash.kinds.out')}
         </Button>
-        <Button appearance="primary" icon={<LockClosed20Regular />} onClick={props.onClose}>
+        <Button
+          data-guide="cash.close"
+          data-guide-go="cash.close"
+          appearance="primary"
+          icon={<LockClosed20Regular />}
+          onClick={props.onClose}
+        >
           {t('cash.close.action')}
         </Button>
       </div>
@@ -378,7 +390,12 @@ export function CashPage() {
       subtitle={subtitle}
       actions={
         state ? (
-          <Button icon={<Router20Regular />} onClick={() => setChoosing(true)}>
+          <Button
+            data-guide="cash.routers"
+            data-guide-go="cash.routers"
+            icon={<Router20Regular />}
+            onClick={() => setChoosing(true)}
+          >
             {t('cash.routers.action')}
           </Button>
         ) : undefined
@@ -408,7 +425,7 @@ export function CashPage() {
       {session ? (
         <>
           <OpenCash session={session} onMove={setMoving} onClose={() => setClosing(true)} />
-          <section className={styles.section}>
+          <section className={styles.section} data-guide="cash.movements">
             <Subtitle2 as="h2" className={styles.heading}>
               {t('cash.movements')}
             </Subtitle2>
@@ -439,7 +456,7 @@ export function CashPage() {
       ) : null}
 
       {history ? (
-        <section className={styles.section}>
+        <section className={styles.section} data-guide="cash.closings">
           <div className={styles.head}>
             <Subtitle2 as="h2" className={styles.heading}>
               {t('cash.closings')}

@@ -1,4 +1,5 @@
 import type { ErrorCode } from '../result'
+import { guideSteps } from './fr-guide'
 
 export const fr = {
   app: {
@@ -73,6 +74,35 @@ export const fr = {
       durationText: 'Tapakila signale ceux qui sont bloqués',
       action: 'Choisir mon logo'
     }
+  },
+  guide: {
+    title: 'Guide vocal',
+    open: 'Guide vocal de cette page',
+    close: 'Arrêter le guide',
+    position: '{n} sur {total}',
+    previous: 'Précédent',
+    next: 'Suivant',
+    nextPage: 'Page suivante : {page}',
+    finish: 'Terminer',
+    pause: 'Pause',
+    play: 'Écouter',
+    replay: 'Réécouter',
+    missing: "Cette partie n'est pas affichée en ce moment.",
+    when: {
+      router: 'Elle apparaît quand le routeur répond.',
+      client: 'Elle apparaît quand un client est connecté.',
+      batch: 'Elle apparaît quand vous avez un lot de tickets.',
+      cut: "Elle apparaît quand l'envoi d'un lot a été coupé.",
+      inactive: "Elle apparaît sur un profil dont l'expiration est à réparer.",
+      sale: 'Elle apparaît quand vous avez des ventes.',
+      closedCash: 'Elle apparaît quand la caisse est fermée.',
+      openCash: 'Elle apparaît quand la caisse est ouverte.',
+      access: 'Elle apparaît quand vous avez ajouté un accès.',
+      device: 'Elle apparaît quand le routeur a donné une adresse.',
+      subscriber: 'Elle apparaît quand vous suivez un abonné.'
+    },
+    hint: "Cliquez sur une partie de l'écran pour l'écouter.",
+    steps: guideSteps
   },
   shell: {
     more: "Plus d'options",

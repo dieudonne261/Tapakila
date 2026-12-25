@@ -115,7 +115,7 @@ export function ProfileDialog(props: {
                 <MessageBarBody>{t(`profiles.dialog.replaces.${profile.script}`)}</MessageBarBody>
               </MessageBar>
             ) : null}
-            <Field className={styles.wide} label={t('profiles.dialog.name')} required validationMessage={shown('name')}>
+            <Field data-guide="profiles.name" className={styles.wide} label={t('profiles.dialog.name')} required validationMessage={shown('name')}>
               <Input
                 className={styles.input}
                 value={values.name}
@@ -126,12 +126,13 @@ export function ProfileDialog(props: {
               />
             </Field>
             {values.advancedRate !== null ? (
-              <Field className={styles.wide} label={t('profiles.dialog.rate')} hint={t('profiles.dialog.rateAdvanced')}>
+              <Field data-guide="profiles.rate" className={styles.wide} label={t('profiles.dialog.rate')} hint={t('profiles.dialog.rateAdvanced')}>
                 <Input className={styles.input} value={values.advancedRate} readOnly />
               </Field>
             ) : (
               <>
                 <Field
+                  data-guide="profiles.rate"
                   label={t('profiles.dialog.up')}
                   hint={t('profiles.dialog.rateHint')}
                   validationMessage={shown('rateLimit')}
@@ -144,7 +145,7 @@ export function ProfileDialog(props: {
                     onChange={(_e, d) => update({ up: d.value })}
                   />
                 </Field>
-                <Field label={t('profiles.dialog.down')}>
+                <Field data-guide="profiles.rate" label={t('profiles.dialog.down')}>
                   <Input
                     className={styles.input}
                     value={values.down}
@@ -157,6 +158,7 @@ export function ProfileDialog(props: {
               </>
             )}
             <Field
+              data-guide="profiles.price"
               label={t('profiles.dialog.price', { currency: router.currency })}
               required
               validationMessage={shown('price')}
@@ -171,6 +173,7 @@ export function ProfileDialog(props: {
               />
             </Field>
             <Field
+              data-guide="profiles.shared"
               label={t('profiles.dialog.sharedUsers')}
               hint={t('profiles.dialog.sharedUsersHint')}
               validationMessage={shown('sharedUsers')}
@@ -184,7 +187,7 @@ export function ProfileDialog(props: {
                 onBlur={touch('sharedUsers')}
               />
             </Field>
-            <Field className={styles.wide} label={t('profiles.dialog.expire')}>
+            <Field data-guide="profiles.expire" className={styles.wide} label={t('profiles.dialog.expire')}>
               <Dropdown
                 value={t(`profiles.expire.${values.expire}`)}
                 selectedOptions={[values.expire]}
@@ -200,6 +203,7 @@ export function ProfileDialog(props: {
             {values.expire !== 'none' ? (
               <Field
                 className={styles.wide}
+                data-guide="profiles.validity"
                 label={t('profiles.dialog.validity')}
                 hint={t('profiles.dialog.validityHint')}
                 required
@@ -231,12 +235,13 @@ export function ProfileDialog(props: {
                 </div>
               </Field>
             ) : null}
-            <Switch
-              className={styles.wide}
-              label={t('profiles.dialog.lockMac')}
-              checked={values.lockMac}
-              onChange={(_e, d) => update({ lockMac: d.checked })}
-            />
+            <div className={styles.wide} data-guide="profiles.lock">
+              <Switch
+                label={t('profiles.dialog.lockMac')}
+                checked={values.lockMac}
+                onChange={(_e, d) => update({ lockMac: d.checked })}
+              />
+            </div>
             {failure ? (
               <MessageBar className={styles.wide} intent="error" layout="multiline">
                 <MessageBarBody>{failure}</MessageBarBody>

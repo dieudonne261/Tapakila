@@ -218,16 +218,28 @@ function RouterTickets({
           return (
             <div className={styles.actions}>
               <Tooltip content={t('tickets.view')} relationship="label">
-                <Button appearance="subtle" icon={<Eye20Regular />} onClick={() => setViewing(b.id)} />
+                <Button
+                  data-guide="tickets.view"
+                  appearance="subtle"
+                  icon={<Eye20Regular />}
+                  onClick={() => setViewing(b.id)}
+                />
               </Tooltip>
               {isPrintable(b) ? (
                 <Tooltip content={t('print.action')} relationship="label">
-                  <Button appearance="subtle" icon={<Print20Regular />} onClick={() => setPrinting(b.id)} />
+                  <Button
+                    data-guide="tickets.print"
+                    data-guide-go="tickets.print"
+                    appearance="subtle"
+                    icon={<Print20Regular />}
+                    onClick={() => setPrinting(b.id)}
+                  />
                 </Tooltip>
               ) : null}
               {state === 'cancelled' || state === 'cancelling' ? null : (
                 <Tooltip content={t('tickets.cancel')} relationship="label">
                   <Button
+                    data-guide="tickets.cancel"
                     appearance="subtle"
                     icon={<Delete20Regular />}
                     disabled={!online}
@@ -238,6 +250,7 @@ function RouterTickets({
               {state === 'incomplete' ? (
                 <Tooltip content={t('tickets.resume')} relationship="label">
                   <Button
+                    data-guide="tickets.resume"
                     appearance="subtle"
                     icon={<ArrowSync20Regular />}
                     disabled={!online || busy}
@@ -272,6 +285,7 @@ function RouterTickets({
     )
   }
 
+  const guideFor = (id: unknown) => (id === 'state' ? 'tickets.state' : undefined)
   const wideClass = (id: unknown) => (id === 'state' ? styles.wide : id === 'actions' ? styles.actionsCell : undefined)
   const printed = batches?.find((b) => b.id === printing)
   const viewed = batches?.find((b) => b.id === viewing)
@@ -283,6 +297,8 @@ function RouterTickets({
         <Button
           appearance="primary"
           icon={<Add20Regular />}
+          data-guide="tickets.generate"
+          data-guide-go="tickets.generate"
           title={t('tickets.generateShortcut')}
           disabled={!online || busy}
           onClick={() => setGenerating(true)}
@@ -324,7 +340,7 @@ function RouterTickets({
             <DataGridHeader>
               <DataGridRow>
                 {({ renderHeaderCell, columnId }) => (
-                  <DataGridHeaderCell className={wideClass(columnId)}>
+                  <DataGridHeaderCell className={wideClass(columnId)} data-guide={guideFor(columnId)}>
                     {renderHeaderCell()}
                   </DataGridHeaderCell>
                 )}
@@ -334,7 +350,7 @@ function RouterTickets({
               {({ item, rowId }) => (
                 <DataGridRow<BatchView> key={rowId}>
                   {({ renderCell, columnId }) => (
-                    <DataGridCell className={wideClass(columnId)}>
+                    <DataGridCell className={wideClass(columnId)} data-guide={guideFor(columnId)}>
                       {renderCell(item)}
                     </DataGridCell>
                   )}

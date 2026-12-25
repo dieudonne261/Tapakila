@@ -266,7 +266,12 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
         renderCell: (s) =>
           s.cancelReason === null ? (
             <Tooltip content={t('sales.cancel.title')} relationship="label">
-              <Button appearance="subtle" icon={<DismissCircle20Regular />} onClick={() => setCancelling(s)} />
+              <Button
+                data-guide="sales.cancel"
+                appearance="subtle"
+                icon={<DismissCircle20Regular />}
+                onClick={() => setCancelling(s)}
+              />
             </Tooltip>
           ) : null
       })
@@ -286,17 +291,18 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
       <div className={styles.bar}>
         <TabList
           className={styles.tabs}
+          data-guide="sales.period"
           selectedValue={kind}
           onTabSelect={(_e, d) => setKind(d.value as PeriodKind)}
           aria-label={t('sales.period')}
         >
           {PERIOD_KINDS.map((k) => (
-            <Tab key={k} value={k}>
+            <Tab key={k} value={k} data-guide-go={k === 'month' ? 'sales.month' : undefined}>
               {t(`sales.kinds.${k}`)}
             </Tab>
           ))}
         </TabList>
-        <div className={styles.period}>
+        <div className={styles.period} data-guide="sales.arrows">
           <Tooltip content={t('sales.before')} relationship="label">
             <Button
               appearance="subtle"
@@ -336,6 +342,7 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
         ) : null}
         <Dropdown
           className={styles.choice}
+          data-guide="sales.routers"
           aria-label={t('sales.columns.router')}
           value={routers.find((r) => r.id === routerId)?.name ?? t('sales.allRouters')}
           selectedOptions={[String(routerId ?? '')]}
@@ -395,6 +402,7 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
               detail={`${compareLabel(shownKind, data.period.current)} : ${data.previous.count}`}
             />
             <Kpi
+              guide="sales.change"
               icon={ArrowTrending20Regular}
               label={t('sales.change')}
               value={change ?? '—'}
@@ -405,7 +413,7 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
             <Body1 className={styles.empty}>{t('sales.empty')}</Body1>
           ) : (
             <>
-              <section className={styles.card}>
+              <section className={styles.card} data-guide="sales.chart">
                 <Subtitle2 as="h2" className={styles.heading}>
                   {t(shownKind === 'day' ? 'sales.byHour' : 'sales.byDay')}
                 </Subtitle2>
@@ -421,7 +429,7 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
                   }))}
                 />
               </section>
-              <div className={styles.two}>
+              <div className={styles.two} data-guide="sales.totals">
                 <Totals title={t('sales.byProfile')} column={t('sales.columns.profile')} rows={data.byProfile} currency={data.currency} />
                 <Totals title={t('sales.byRouter')} column={t('sales.columns.router')} rows={data.byRouter} currency={data.currency} />
               </div>
@@ -430,10 +438,20 @@ export function SalesPage({ onNavigate }: { onNavigate: Navigate }) {
                   <Subtitle2 as="h2" className={mergeClasses(styles.heading, styles.grow)}>
                     {t('sales.detail')}
                   </Subtitle2>
-                  <Button icon={<DocumentTable20Regular />} disabled={exporting} onClick={() => void exportAs('xlsx')}>
+                  <Button
+                    data-guide="sales.export"
+                    icon={<DocumentTable20Regular />}
+                    disabled={exporting}
+                    onClick={() => void exportAs('xlsx')}
+                  >
                     {t('sales.exportXlsx')}
                   </Button>
-                  <Button icon={<DocumentPdf20Regular />} disabled={exporting} onClick={() => void exportAs('pdf')}>
+                  <Button
+                    data-guide="sales.export"
+                    icon={<DocumentPdf20Regular />}
+                    disabled={exporting}
+                    onClick={() => void exportAs('pdf')}
+                  >
                     {t('sales.exportPdf')}
                   </Button>
                 </div>

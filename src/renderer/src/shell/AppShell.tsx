@@ -1,10 +1,17 @@
 import { Button, makeStyles, Toast, ToastTitle, tokens, Tooltip, useToastController } from '@fluentui/react-components'
-import { LockClosed20Regular, WeatherMoon20Regular, WeatherSunny20Regular } from '@fluentui/react-icons'
-import { useEffect, useState, type ReactNode } from 'react'
+import {
+  Headphones20Filled,
+  Headphones20Regular,
+  LockClosed20Regular,
+  WeatherMoon20Regular,
+  WeatherSunny20Regular
+} from '@fluentui/react-icons'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { ThemeMode } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
 import { api } from '../api'
+import { Guide } from '../guide/Guide'
 import { useActivityPing } from '../hooks/useActivityPing'
 import { useAlerts } from '../hooks/useAlerts'
 import { useUpdate } from '../hooks/useUpdate'
@@ -88,6 +95,11 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const { dispatchToast } = useToastController(TOASTER_ID)
   const settings = useUiSettings()
   const [navCollapsed, setNavCollapsed] = useState(() => readFlag(localStorage.getItem(NAV_KEY), false))
+  // `leaving` : le guide s'efface, l'application répond déjà.
+  const [guide, setGuide] = useState<'off' | 'on' | 'leaving'>('off')
+  const guiding = guide === 'on'
+  const stopGuide = useCallback(() => setGuide((g) => (g === 'on' ? 'leaving' : g)), [])
+  const guideGone = useCallback(() => setGuide((g) => (g === 'leaving' ? 'off' : g)), [])
   useActivityPing()
 
   useEffect(() => localStorage.setItem(NAV_KEY, String(navCollapsed)), [navCollapsed])
@@ -164,16 +176,34 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
         middle={<RouterPicker onAddRouter={() => onNavigate({ page: 'settings', section: 'routers' })} />}
         end={
           <>
+            <Tooltip content={t(guiding ? 'guide.close' : 'guide.open')} relationship="label">
+              <Button
+                className="no-drag"
+                appearance="subtle"
+                icon={guiding ? <Headphones20Filled /> : <Headphones20Regular />}
+                aria-pressed={guiding}
+                data-guide="window.guide"
+                data-guide-pass
+                onClick={guiding ? stopGuide : () => setGuide('on')}
+              />
+            </Tooltip>
             <Tooltip content={t(dark ? 'shell.toLight' : 'shell.toDark')} relationship="label">
               <Button
                 className="no-drag"
+                data-guide="window.theme"
                 appearance="subtle"
                 icon={dark ? <WeatherSunny20Regular /> : <WeatherMoon20Regular />}
                 onClick={() => void setTheme(dark ? 'light' : 'dark')}
               />
             </Tooltip>
             <Tooltip content={`${t('shell.lock')} (Ctrl+L)`} relationship="label">
-              <Button className="no-drag" appearance="subtle" icon={<LockClosed20Regular />} onClick={lock} />
+              <Button
+                className="no-drag"
+                data-guide="window.lock"
+                appearance="subtle"
+                icon={<LockClosed20Regular />}
+                onClick={lock}
+              />
             </Tooltip>
           </>
         }
@@ -181,12 +211,21 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
       <div className={styles.nav}>
         <NavMenu page={props.route.page} collapsed={navCollapsed} onNavigate={navigatePage} onToggle={toggleNav} />
       </div>
-      <main className={styles.content}>
+      <main className={styles.content} data-guide={`${props.route.page}.page`}>
         <div key={`${props.route.page}/${props.route.section ?? ''}`} className={styles.page}>
           {renderPage(props.route, onNavigate)}
         </div>
       </main>
       <Welcome onNavigate={onNavigate} />
+      {guide === 'off' ? null : (
+        <Guide
+          route={props.route}
+          leaving={guide === 'leaving'}
+          onNavigate={onNavigate}
+          onClose={stopGuide}
+          onGone={guideGone}
+        />
+      )}
     </div>
   )
 }

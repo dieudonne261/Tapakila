@@ -273,7 +273,7 @@ if (want('accueil')) {
 await go('Tableau de bord', 2500)
 await shot('fenetre', { clip: 'fenetre', height: 760, marks: [
   [`$has('Activité', 'nav *') ?? document.querySelector('nav')`], [`document.querySelector('header [role=combobox], [aria-label=Routeur]') ?? $has('Cyber centre', 'button')`],
-  [`$has('il y a')`, 'd'], [`$label('Passer au thème')`], [`$label('Verrouiller')`, 'd'], [`document.querySelector('main h1')`], [`[...document.querySelectorAll('nav button')].find((b) => $text(b) === 'Réglages')`]] })
+  [`$has('il y a')`, 'd'], [`$label('Guide vocal')`], [`$label('Verrouiller')`, 'd'], [`document.querySelector('main h1')`], [`[...document.querySelectorAll('nav button')].find((b) => $text(b) === 'Réglages')`]] })
 await shot('tableau-de-bord', { marks: [[`$has('Clients connectés')`], [`$has('Alertes')`], [`$has('Abonnés en retard')`], [`$has('Processeur')`], [`[...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Connectés')`]] })
 
 }

@@ -32,7 +32,7 @@ export function BusinessTab() {
 
   if (!settings) return null
   return (
-    <SettingsGroup>
+    <SettingsGroup guide="settings.business">
       <SettingsCard
         icon={<Building24Regular />}
         title={t('business.name')}

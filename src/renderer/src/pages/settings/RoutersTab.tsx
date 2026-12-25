@@ -147,7 +147,13 @@ export function RoutersTab() {
           title={t('routers.listTitle')}
           description={t('routers.listDescription')}
           control={
-            <Button appearance="primary" icon={<Add20Regular />} onClick={() => setEditing({ router: null })}>
+            <Button
+              data-guide="settings.routers"
+              data-guide-go="settings.routers"
+              appearance="primary"
+              icon={<Add20Regular />}
+              onClick={() => setEditing({ router: null })}
+            >
               {t('routers.add')}
             </Button>
           }

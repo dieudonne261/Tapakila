@@ -93,7 +93,7 @@ export function AccountTab() {
   }
 
   return (
-    <SettingsGroup>
+    <SettingsGroup guide="settings.account">
       <SettingsCard
         icon={<Password24Regular />}
         title={t('auth.changeTitle')}

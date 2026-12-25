@@ -122,7 +122,7 @@ export function PrintDialog(props: {
           <DialogTitle>{t('print.title', { n: batch.quantity, profile: batch.profile })}</DialogTitle>
           <DialogContent className={styles.content}>
             <div className={styles.options}>
-              <Field label={t('print.model')} className={styles.model}>
+              <Field data-guide="tickets.model" label={t('print.model')} className={styles.model}>
                 <Dropdown
                   disabled={busy !== null}
                   value={t(`print.models.${model}`)}
@@ -142,7 +142,7 @@ export function PrintDialog(props: {
                 </Dropdown>
               </Field>
               {doc ? (
-                <Body1 className={styles.summary}>
+                <Body1 className={styles.summary} data-guide="tickets.pages">
                   {t('print.summary', { tickets: doc.tickets, pages: doc.pages })}
                   {doc.used > 0 ? ' ' + t('print.usedRemoved', { n: doc.used }) : ''}
                 </Body1>
@@ -192,10 +192,20 @@ export function PrintDialog(props: {
             <Button appearance="secondary" disabled={busy !== null} onClick={props.onClose}>
               {t('print.close')}
             </Button>
-            <Button appearance="secondary" disabled={!preview || busy !== null} onClick={() => void run('save')}>
+            <Button
+              data-guide="tickets.output"
+              appearance="secondary"
+              disabled={!preview || busy !== null}
+              onClick={() => void run('save')}
+            >
               {t('print.save')}
             </Button>
-            <Button appearance="primary" disabled={!preview || busy !== null} onClick={() => void run('print')}>
+            <Button
+              data-guide="tickets.output"
+              appearance="primary"
+              disabled={!preview || busy !== null}
+              onClick={() => void run('print')}
+            >
               {t(busy === 'print' ? 'print.printing' : 'print.print')}
             </Button>
           </DialogActions>

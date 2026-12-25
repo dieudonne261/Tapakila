@@ -103,7 +103,7 @@ export function CloseCashDialog(props: {
                 <MessageBarBody>{t('cash.offline', { list: props.offline.join(', ') })}</MessageBarBody>
               </MessageBar>
             ) : null}
-            <Field label={t('cash.close.counted', { currency })} required validationMessage={checked ? errors.counted : undefined}>
+            <Field data-guide="cash.counted" label={t('cash.close.counted', { currency })} required validationMessage={checked ? errors.counted : undefined}>
               <Input
                 autoFocus
                 inputMode="decimal"
@@ -113,6 +113,7 @@ export function CloseCashDialog(props: {
               />
             </Field>
             <Field
+              data-guide="cash.unused"
               label={t('cash.close.unused', { currency })}
               validationMessage={errors.unused}
               hint={
@@ -129,7 +130,7 @@ export function CloseCashDialog(props: {
                 onChange={(_e, d) => set({ unused: d.value })}
               />
             </Field>
-            <div className={styles.sums} aria-live="polite">
+            <div className={styles.sums} aria-live="polite" data-guide="cash.gap">
               <Body1>{t('cash.expected')}</Body1>
               <Body1 className={styles.amount}>
                 {priceText(total, currency)}
@@ -145,6 +146,7 @@ export function CloseCashDialog(props: {
               </Body1Strong>
             </div>
             <Field
+              data-guide="cash.comment"
               label={t('cash.close.comment')}
               required={gap !== null && gap !== 0}
               validationMessage={checked ? errors.comment : undefined}
@@ -166,7 +168,12 @@ export function CloseCashDialog(props: {
             <Button appearance="secondary" disabled={busy} onClick={props.onClose}>
               {t('common.cancel')}
             </Button>
-            <Button appearance="primary" disabled={busy || reading} onClick={() => void confirm()}>
+            <Button
+              data-guide="cash.final"
+              appearance="primary"
+              disabled={busy || reading}
+              onClick={() => void confirm()}
+            >
               {t('cash.close.action')}
             </Button>
           </DialogActions>

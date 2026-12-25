@@ -43,7 +43,13 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
 
   if (routers.length === 0) {
     return (
-      <Button className="no-drag" appearance="subtle" icon={<Add20Regular />} onClick={props.onAddRouter}>
+      <Button
+        className="no-drag"
+        data-guide="window.router"
+        appearance="subtle"
+        icon={<Add20Regular />}
+        onClick={props.onAddRouter}
+      >
         {t('routers.add')}
       </Button>
     )
@@ -54,6 +60,7 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
     <div className={`${styles.root} no-drag`}>
       <Dropdown
         className={styles.dropdown}
+        data-guide="window.router"
         aria-label={t('routers.picker')}
         value={router?.name ?? ''}
         selectedOptions={router ? [String(router.id)] : []}
@@ -70,7 +77,7 @@ export function RouterPicker(props: { onAddRouter: () => void }) {
           </Option>
         ))}
       </Dropdown>
-      <span className={styles.status}>
+      <span className={styles.status} data-guide="window.status">
         <StatusText status={status} />
         <Body1 className={styles.lastSeen}>{lastSeenText(status?.lastSeenAt ?? null, now)}</Body1>
       </span>

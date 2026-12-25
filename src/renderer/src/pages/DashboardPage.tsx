@@ -192,7 +192,7 @@ function RouterCard(props: {
   )
 
   return (
-    <article className={styles.card} aria-label={router.name}>
+    <article className={styles.card} aria-label={router.name} data-guide="dashboard.router">
       <div className={styles.head}>
         <span className={styles.tile} aria-hidden>
           <Router24Regular />
@@ -219,7 +219,7 @@ function RouterCard(props: {
         {fact(t('routers.version'), status?.version ?? '—')}
       </dl>
       {health ? (
-        <div className={styles.meters}>
+        <div className={styles.meters} data-guide="dashboard.load">
           <Meter label={t('dashboard.cpu')} percent={health.cpu} high={health.highCpu} />
           <Meter label={t('dashboard.memory')} percent={health.memory} />
         </div>
@@ -241,7 +241,7 @@ function RouterCard(props: {
           </Button>
         </div>
       ) : (
-        <div className={styles.footer}>
+        <div className={styles.footer} data-guide="dashboard.open">
           <Button icon={<People20Regular />} onClick={() => props.onOpen('active')}>
             {t('dashboard.openClients')}
           </Button>
@@ -301,12 +301,14 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
         <>
           <KpiRow>
             <Kpi
+              guide="dashboard.clients"
               icon={People20Regular}
               label={t('dashboard.clientsLabel')}
               value={counts.size === 0 ? '—' : String(clients)}
               detail={t('dashboard.clientsDetail')}
             />
             <Kpi
+              guide="dashboard.online"
               icon={PlugConnected20Regular}
               label={t('dashboard.onlineLabel')}
               value={String(summary.online)}
@@ -321,6 +323,7 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
               </div>
             </Kpi>
             <Kpi
+              guide="dashboard.alerts"
               icon={Alert20Regular}
               label={t('dashboard.alertsLabel')}
               value={String(alerts.length)}
@@ -328,6 +331,7 @@ export function DashboardPage(props: { onNavigate: Navigate }) {
             />
             {subscribers && subscribers.total > 0 ? (
               <Kpi
+                guide="dashboard.late"
                 icon={CalendarClock20Regular}
                 label={t('dashboard.lateLabel')}
                 value={String(subscribers.late)}

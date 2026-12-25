@@ -60,6 +60,7 @@ import { SubscriberDialog } from './SubscriberDialog'
 
 const REFRESH_MS = 30_000
 const WIDE = ['name']
+const SUBSCRIBER_GUIDE = { state: 'pppoe.state' } as const
 
 const useStyles = makeStyles({
   bar: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacingHorizontalM },
@@ -252,6 +253,8 @@ function RouterPppoe({ router }: { router: RouterView }) {
               <Tooltip content={t('pppoe.collect')} relationship="label">
                 <Button
                   appearance="subtle"
+                  data-guide="pppoe.pay"
+                  data-guide-go="pppoe.pay"
                   icon={<MoneyHand20Regular />}
                   disabled={busy}
                   onClick={() => setOpen({ kind: 'pay', name: s.name })}
@@ -271,22 +274,36 @@ function RouterPppoe({ router }: { router: RouterView }) {
             <Menu>
               <MenuTrigger disableButtonEnhancement>
                 <Tooltip content={t('shell.more')} relationship="label">
-                  <Button appearance="subtle" icon={<MoreHorizontal20Regular />} />
+                  <Button data-guide-go="pppoe.more" appearance="subtle" icon={<MoreHorizontal20Regular />} />
                 </Tooltip>
               </MenuTrigger>
               <MenuPopover>
                 <MenuList>
                   {s.tracking ? (
-                    <MenuItem icon={<History20Regular />} onClick={() => setOpen({ kind: 'payments', name: s.name })}>
+                    <MenuItem
+                      data-guide="pppoe.payments"
+                      icon={<History20Regular />}
+                      onClick={() => setOpen({ kind: 'payments', name: s.name })}
+                    >
                       {t('pppoe.history')}
                     </MenuItem>
                   ) : null}
                   {s.id === null ? null : s.state === 'suspended' ? (
-                    <MenuItem icon={<LockOpen20Regular />} disabled={blocked} onClick={() => setEnabled(s, true)}>
+                    <MenuItem
+                      data-guide="pppoe.suspend"
+                      icon={<LockOpen20Regular />}
+                      disabled={blocked}
+                      onClick={() => setEnabled(s, true)}
+                    >
                       {t('pppoe.resume')}
                     </MenuItem>
                   ) : (
-                    <MenuItem icon={<Prohibited20Regular />} disabled={blocked} onClick={() => setEnabled(s, false)}>
+                    <MenuItem
+                      data-guide="pppoe.suspend"
+                      icon={<Prohibited20Regular />}
+                      disabled={blocked}
+                      onClick={() => setEnabled(s, false)}
+                    >
                       {t('pppoe.suspend')}
                     </MenuItem>
                   )}
@@ -436,9 +453,9 @@ function RouterPppoe({ router }: { router: RouterView }) {
       ) : null}
       <div className={styles.bar}>
         <TabList className={styles.tabs} selectedValue={tab} onTabSelect={(_e, d) => setTab(d.value as TabId)}>
-          <Tab value="subscribers">{label('subscribers')}</Tab>
-          <Tab value="connections">{label('connections')}</Tab>
-          <Tab value="profiles">{label('profiles')}</Tab>
+          <Tab value="subscribers" data-guide-go="pppoe.subscribers">{label('subscribers')}</Tab>
+          <Tab value="connections" data-guide="pppoe.connections" data-guide-go="pppoe.connections">{label('connections')}</Tab>
+          <Tab value="profiles" data-guide="pppoe.profiles" data-guide-go="pppoe.profiles">{label('profiles')}</Tab>
         </TabList>
         <SearchBox
           className={styles.search}
@@ -466,6 +483,8 @@ function RouterPppoe({ router }: { router: RouterView }) {
               ))}
             </Dropdown>
             <Button
+              data-guide="pppoe.add"
+              data-guide-go="pppoe.add"
               appearance="primary"
               icon={<Add20Regular />}
               disabled={blocked || !list}
@@ -499,7 +518,7 @@ function RouterPppoe({ router }: { router: RouterView }) {
         <EmptyList text={t(counts[tab].length === 0 ? `pppoe.empty.${tab}` : 'active.noMatch')} />
       ) : null}
       {tab === 'subscribers' && rows.subscribers.length > 0 ? (
-        <ListGrid key="subscribers" label={t('pppoe.tabs.subscribers')} items={rows.subscribers} columns={subscriberColumns} rowId={(s) => s.name} sortBy="state" stale={false} {...grid} />
+        <ListGrid key="subscribers" label={t('pppoe.tabs.subscribers')} items={rows.subscribers} columns={subscriberColumns} rowId={(s) => s.name} sortBy="state" stale={false} guide={SUBSCRIBER_GUIDE} {...grid} />
       ) : null}
       {tab === 'connections' && rows.connections.length > 0 ? (
         <ListGrid key="connections" label={t('pppoe.tabs.connections')} items={rows.connections} columns={connectionColumns} rowId={(c) => c.id} sortBy="name" stale={!online} {...grid} />

@@ -160,7 +160,7 @@ function RouterProfiles({
         renderCell: (p) =>
           p.expire !== 'none' && !p.monitored ? (
             <Tooltip content={t('profiles.inactiveHint')} relationship="description">
-              <TableCellLayout tabIndex={0} media={<Warning20Regular className={styles.warning} />}>
+              <TableCellLayout data-guide="profiles.inactive" tabIndex={0} media={<Warning20Regular className={styles.warning} />}>
                 {t('profiles.inactive')}
               </TableCellLayout>
             </Tooltip>
@@ -176,6 +176,7 @@ function RouterProfiles({
             <Tooltip content={t('profiles.edit')} relationship="label">
               <Button
                 appearance="subtle"
+                data-guide="profiles.edit"
                 icon={<Edit20Regular />}
                 onClick={() => setOpen({ kind: 'edit', profile: p })}
               />
@@ -183,6 +184,7 @@ function RouterProfiles({
             <Tooltip content={t('profiles.copy.menu')} relationship="label">
               <Button
                 appearance="subtle"
+                data-guide="profiles.copy"
                 icon={<Copy20Regular />}
                 onClick={() => setOpen({ kind: 'copy', profile: p })}
               />
@@ -190,6 +192,7 @@ function RouterProfiles({
             <Tooltip content={t(p.isDefault ? 'profiles.defaultLocked' : 'profiles.remove')} relationship="label">
               <Button
                 appearance="subtle"
+                data-guide="profiles.remove"
                 icon={<Delete20Regular />}
                 disabledFocusable={p.isDefault}
                 onClick={() => setOpen({ kind: 'delete', profile: p })}
@@ -236,6 +239,8 @@ function RouterProfiles({
             {t('profiles.refresh')}
           </Button>
           <Button
+            data-guide="profiles.add"
+            data-guide-go="profiles.add"
             appearance="primary"
             icon={<Add20Regular />}
             disabled={!online}

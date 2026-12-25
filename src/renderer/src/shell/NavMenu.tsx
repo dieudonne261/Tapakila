@@ -257,6 +257,8 @@ export function NavMenu(props: {
 
   return (
     <nav
+      data-guide="window.menu"
+      data-guide-pass
       aria-label={t('shell.navigation')}
       className={mergeClasses(styles.root, props.collapsed ? styles.collapsed : styles.expanded)}
     >
@@ -319,28 +321,29 @@ export function NavMenu(props: {
         </section>
       )}
 
-      <ul className={styles.list}>{item('settings', SETTINGS_ICON)}</ul>
-
-      <div className={styles.account}>
-        {props.collapsed ? (
-          <Tooltip
-            content={managerName ? `${managerName}, ${business}` : business}
-            relationship="label"
-            positioning="after"
-          >
-            <span tabIndex={0} className={styles.avatar}>
-              <Avatar name={managerName || business} size={40} color="brand" />
+      <div data-guide="window.settings">
+        <ul className={styles.list}>{item('settings', SETTINGS_ICON)}</ul>
+        <div className={styles.account}>
+          {props.collapsed ? (
+            <Tooltip
+              content={managerName ? `${managerName}, ${business}` : business}
+              relationship="label"
+              positioning="after"
+            >
+              <span tabIndex={0} className={styles.avatar}>
+                <Avatar name={managerName || business} size={40} color="brand" />
+              </span>
+            </Tooltip>
+          ) : (
+            <span className={styles.avatar}>
+              <Avatar name={managerName || business} size={40} color="brand" aria-hidden />
             </span>
-          </Tooltip>
-        ) : (
-          <span className={styles.avatar}>
-            <Avatar name={managerName || business} size={40} color="brand" aria-hidden />
+          )}
+          <span className={mergeClasses(styles.names, styles.fade, props.collapsed && styles.hidden)}>
+            <Body1Strong className={styles.ellipsis}>{managerName || business}</Body1Strong>
+            <Body1 className={mergeClasses(styles.ellipsis, styles.secondary)}>{business}</Body1>
           </span>
-        )}
-        <span className={mergeClasses(styles.names, styles.fade, props.collapsed && styles.hidden)}>
-          <Body1Strong className={styles.ellipsis}>{managerName || business}</Body1Strong>
-          <Body1 className={mergeClasses(styles.ellipsis, styles.secondary)}>{business}</Body1>
-        </span>
+        </div>
       </div>
     </nav>
   )
