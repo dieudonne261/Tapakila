@@ -1,0 +1,80 @@
+<!doctype html>
+<html
+  lang="fr"
+  data-composition-variables='[
+    {"id":"samples","type":"number","label":"Échantillons par image (qualité)","default":20},
+    {"id":"shutter","type":"number","label":"Obturateur en degrés (flou de mouvement)","default":220}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1320" />
+    <title>Tapakila, boucle du logo</title>
+    <style>
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+      html,
+      body,
+      #root {
+        width: 1080px;
+        height: 1320px;
+        overflow: hidden;
+        background: #000000;
+      }
+      #root {
+        position: relative;
+      }
+      #film {
+        position: absolute;
+        inset: 0;
+        width: 1080px;
+        height: 1320px;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="lib/three.min.js"></script>
+    <script src="lib/engine.js"></script>
+    <script src="lib/film.js"></script>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-fps="60" data-width="1080" data-height="1320">
+      <canvas id="film" width="1080" height="1320"></canvas>
+    </div>
+    <script>
+      (() => {
+        const FPS = 60;
+        const vars = window.__hyperframes?.getVariables?.() ?? {};
+        // Dans l'aperçu de Studio, moins d'échantillons ; la pleine qualité est pour le rendu.
+        const preview = window.parent !== window && !navigator.webdriver;
+        const samples = preview ? 4 : Number(vars.samples) || 20;
+        const shutter = Number(vars.shutter) || 220;
+        const engine = Engine.create(document.getElementById("film"), 1080, 1320, FPS);
+        const film = buildFilm(engine.renderer);
+        let shown = null;
+        const show = (t) => {
+          if (t === shown) return;
+          engine.draw(t, film, samples, shutter);
+          shown = t;
+        };
+        const ready = engine.renderer.compileAsync(film.sets[0].scene, engine.camera).then(() => engine.draw(0, film, 2, shutter));
+        window.__hf = window.__hf || {};
+        window.__hf.buildReady = window.__hf.buildReady || {};
+        window.__hf.buildReady.film = ready;
+        let queue = ready;
+        window.addEventListener("hf-seek", (e) => {
+          const t = e.detail.time;
+          queue = queue.then(() => show(t));
+          e.detail.waitUntil?.(queue);
+        });
+        // Le film se dessine à partir de l'instant demandé ; la timeline ne porte que sa durée.
+        const tl = gsap.timeline({ paused: true });
+        tl.to({}, { duration: 10 }, 0);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+      })();
+    </script>
+  </body>
+</html>

@@ -69,6 +69,10 @@ export interface IpcDeps {
   applyTheme: (theme: ThemeMode) => void
   /** Ferme l'application (menu Fichier › Quitter). */
   quit: () => void
+  /** Copie de la base à l'endroit choisi ; `false` : le gérant a renoncé. */
+  saveCopy?: () => Promise<boolean>
+  /** Efface tout et rouvre Tapakila. Le mot de passe a déjà été vérifié. */
+  reset?: () => void
   logo?: LogoService
   auth?: AuthService
   routers?: RouterService
@@ -120,6 +124,14 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
     reg.handle(INVOKE.authLogin, LoginSchema, (input) => auth.login(input), { public: true })
     reg.handle(INVOKE.authLock, null, () => auth.lock())
     reg.handle(INVOKE.authChangePassword, ChangePasswordSchema, (input) => auth.changePassword(input))
+    const { saveCopy, reset } = deps
+    if (saveCopy) reg.handle(INVOKE.appSaveCopy, null, () => saveCopy())
+    if (reset) {
+      reg.handle(INVOKE.appReset, LoginSchema, async (input) => {
+        await auth.confirm(input)
+        reset()
+      })
+    }
     // Seule l'activité du gérant prolonge la session (jamais les rafraîchissements automatiques).
     reg.on(SEND.authActivity, () => auth.touch())
   }

@@ -98,3 +98,177 @@ input[type='number'] {
 [data-guide-on] [data-guide-panel] :not(button, button *) {
   cursor: default !important;
 }
+
+/* Écrans de départ : morphing d'un écran à l'autre (start/morph.ts). Les noms vont par paires : le film devient le menu,
+   le panneau du formulaire devient celui des pages, le disque du gérant va se poser en bas du menu. */
+::view-transition-group(*) {
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0, 1);
+}
+
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 360ms;
+}
+
+/* Le contenu garde sa taille pendant que son cadre change de forme. */
+::view-transition-group(start-stage),
+::view-transition-group(start-panel) {
+  overflow: clip;
+  border-radius: 12px;
+}
+[data-morph='open']::view-transition-group(start-panel) {
+  overflow: visible;
+}
+
+::view-transition-old(start-stage),
+::view-transition-new(start-stage),
+::view-transition-old(start-panel),
+::view-transition-new(start-panel) {
+  width: 100%;
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+/* Le film continue de jouer : pas de fondu avec son image d'avant, qui ferait un double. */
+[data-morph='open']::view-transition-old(start-stage),
+[data-morph='step']::view-transition-old(start-stage),
+[data-morph='lock']::view-transition-old(start-stage),
+[data-morph='close']::view-transition-old(start-stage) {
+  display: none;
+}
+[data-morph='open']::view-transition-new(start-stage),
+[data-morph='step']::view-transition-new(start-stage) {
+  object-fit: cover;
+  object-position: center;
+  animation: none;
+}
+[data-morph='lock']::view-transition-new(start-stage),
+[data-morph='close']::view-transition-new(start-stage) {
+  object-fit: cover;
+  object-position: center;
+  animation: start-show 180ms linear both;
+}
+
+/* Vers l'application : le film se replie d'abord à la place du menu, puis le menu apparaît. Jamais les deux mélangés. */
+[data-morph='enter']::view-transition-old(start-stage) {
+  object-fit: cover;
+  object-position: center;
+  animation: start-film-out 640ms linear both;
+}
+[data-morph='enter']::view-transition-new(start-stage) {
+  animation: start-menu-in 640ms linear both;
+}
+[data-morph='enter']::view-transition-old(start-panel) {
+  animation: start-hide 160ms linear both;
+}
+[data-morph='enter']::view-transition-new(start-panel) {
+  animation: start-show 320ms linear 80ms both;
+}
+@keyframes start-show {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes start-hide {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes start-film-out {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  75%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes start-menu-in {
+  0%,
+  55% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Première apparition : le panneau suit le bord du film qui se range, puis le formulaire se pose ligne par ligne. */
+@keyframes start-panel-in {
+  from {
+    transform: translateX(calc(100% + 16px));
+  }
+}
+@keyframes start-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes start-leave {
+  to {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes start-arrive {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes start-fall {
+  to {
+    opacity: 0;
+    transform: scale(0.97);
+  }
+}
+
+::view-transition-new(start-panel):only-child {
+  animation: start-panel-in 640ms cubic-bezier(0.3, 0, 0, 1) both;
+}
+
+::view-transition-new(start-step):only-child,
+::view-transition-new(start-count):only-child,
+::view-transition-new(start-avatar):only-child,
+::view-transition-new(start-title):only-child,
+::view-transition-new(start-fields):only-child,
+::view-transition-new(start-action):only-child {
+  animation: start-rise 520ms cubic-bezier(0.2, 0, 0, 1) 160ms both;
+}
+::view-transition-new(start-title):only-child {
+  animation-delay: 220ms;
+}
+::view-transition-new(start-fields):only-child {
+  animation-delay: 290ms;
+}
+::view-transition-new(start-action):only-child {
+  animation-delay: 370ms;
+}
+
+/* D'une étape à l'autre : les anciens champs partent à gauche, les nouveaux arrivent de la droite. */
+::view-transition-old(start-title),
+::view-transition-old(start-fields) {
+  animation: start-leave 220ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+::view-transition-new(start-title),
+::view-transition-new(start-fields) {
+  animation: start-arrive 460ms cubic-bezier(0.2, 0, 0, 1) 140ms both;
+}
+
+/* Vers l'application : le formulaire s'efface pendant que son panneau s'agrandit. */
+::view-transition-old(start-step):only-child,
+::view-transition-old(start-count):only-child,
+::view-transition-old(start-title):only-child,
+::view-transition-old(start-fields):only-child,
+::view-transition-old(start-action):only-child {
+  animation: start-fall 200ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+/* Réinitialisation : tout s'efface, il ne reste que le film. */
+::view-transition-old(start-panel):only-child {
+  animation: start-fall 260ms cubic-bezier(0.4, 0, 1, 1) both;
+}

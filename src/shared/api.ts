@@ -614,6 +614,10 @@ export interface MikroApi {
   app: {
     info(): Promise<Result<AppInfo>>
     quit(): Promise<Result<void>>
+    /** Copie de la base, à l'endroit choisi par le gérant ; `false` s'il a renoncé. */
+    saveCopy(): Promise<Result<boolean>>
+    /** Mot de passe vérifié : Tapakila se ferme, efface tout et se rouvre comme au premier jour. */
+    reset(input: LoginInput): Promise<Result<void>>
   }
   update: {
     state(): Promise<Result<UpdateState>>

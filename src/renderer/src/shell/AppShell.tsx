@@ -53,7 +53,8 @@ const useStyles = makeStyles({
     backgroundColor: win.canvas
   },
   titleBar: { gridColumn: '1 / -1' },
-  nav: { minHeight: 0 },
+  // Mêmes noms que sur les écrans de départ : le film se replie en menu, le panneau du formulaire devient celui des pages.
+  nav: { minHeight: 0, viewTransitionName: 'start-stage' },
   // Zone de travail : grand panneau arrondi sur toute la largeur restante.
   content: {
     minWidth: 0,
@@ -62,7 +63,8 @@ const useStyles = makeStyles({
     margin: `0 ${win.gutter} ${win.gutter} 0`,
     backgroundColor: win.panel,
     border: `1px solid ${win.border}`,
-    borderRadius: win.radiusPanel
+    borderRadius: win.radiusPanel,
+    viewTransitionName: 'start-panel'
   },
   // Changement de page : la nouvelle page grossit légèrement en apparaissant (98,5 % → 100 %, 320 ms). Un léger
   // zoom plutôt qu'un glissement vers le bas : la page ne dépasse jamais du panneau, aucune barre de défilement

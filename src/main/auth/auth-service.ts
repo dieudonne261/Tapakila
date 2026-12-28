@@ -75,14 +75,23 @@ export class AuthService extends EventEmitter<{ locked: [AuthState] }> {
     return this.state()
   }
 
-  /** Un essai à la fois : chaque échec est compté avant que l'essai suivant soit vérifié (pas de contournement en parallèle). */
-  login(input: LoginInput): Promise<AuthState> {
-    const attempt = this.loginQueue.then(() => this.tryLogin(input))
+  async login(input: LoginInput): Promise<AuthState> {
+    await this.confirm(input)
+    this.unlock()
+    return this.state()
+  }
+
+  /**
+   * Vérifie le mot de passe, sans ouvrir la session. Un essai à la fois : chaque échec est compté avant que l'essai
+   * suivant soit vérifié (pas de contournement en parallèle).
+   */
+  confirm(input: LoginInput): Promise<void> {
+    const attempt = this.loginQueue.then(() => this.check(input))
     this.loginQueue = attempt.catch(() => undefined)
     return attempt
   }
 
-  private async tryLogin(input: LoginInput): Promise<AuthState> {
+  private async check(input: LoginInput): Promise<void> {
     const manager = this.manager()
     if (!manager) throw new AppError('NO_ACCOUNT')
     this.throwIfBlocked()
@@ -96,8 +105,6 @@ export class AuthService extends EventEmitter<{ locked: [AuthState] }> {
       throw new AppError('BAD_PASSWORD')
     }
     this.failures = 0
-    this.unlock()
-    return this.state()
   }
 
   lock(): AuthState {

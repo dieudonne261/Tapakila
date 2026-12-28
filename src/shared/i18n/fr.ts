@@ -185,6 +185,30 @@ export const fr = {
     save: 'Enregistrer',
     changed: 'Mot de passe modifié'
   },
+  reset: {
+    card: 'Réinitialiser Tapakila',
+    cardText: 'Efface toutes les données de ce PC et revient au premier lancement.',
+    open: 'Réinitialiser',
+    title: 'Réinitialiser Tapakila ?',
+    message: "Tapakila va se fermer, tout effacer sur ce PC, puis se rouvrir comme au premier jour. C'est définitif.",
+    erased: {
+      account: 'Le compte du gérant',
+      routers: 'Les routeurs enregistrés',
+      tickets: 'Les lots de tickets',
+      sales: 'Les ventes',
+      cash: 'La caisse et ses clôtures',
+      subscribers: 'Les abonnés et leurs paiements',
+      settings: 'Les réglages et le logo',
+      backups: 'Les sauvegardes'
+    },
+    kept: 'Rien ne change sur vos routeurs MikroTik : vos tickets et vos profils y restent, vos clients gardent leur connexion.',
+    copyText: 'Gardez une copie de vos données, sur une clé USB par exemple.',
+    copy: 'Enregistrer une copie',
+    copied: 'Copie enregistrée',
+    copyFile: 'Copie des données de Tapakila',
+    password: 'Votre mot de passe, pour confirmer',
+    confirm: 'Tout effacer'
+  },
   settings: {
     tabs: {
       business: 'Commerce',

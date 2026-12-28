@@ -4,6 +4,8 @@
 export const INVOKE = {
   appInfo: 'app:info',
   appQuit: 'app:quit',
+  appSaveCopy: 'app:save-copy',
+  appReset: 'app:reset',
   updateState: 'update:state',
   updateCheck: 'update:check',
   updateInstall: 'update:install',

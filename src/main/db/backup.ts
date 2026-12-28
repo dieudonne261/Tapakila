@@ -5,7 +5,7 @@ import type { DB } from './database'
 // Sauvegardes Tapakila, et celles faites sous l'ancien nom (MikroDede), comptées ensemble.
 const BACKUP_FILE = /^(?:tapakila|mikrodede)-(\d{4}-\d{2}-\d{2})\.db$/
 
-function backupFileName(now: Date): string {
+export function backupFileName(now: Date): string {
   const pad = (n: number): string => String(n).padStart(2, '0')
   return `tapakila-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.db`
 }

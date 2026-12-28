@@ -8,3 +8,7 @@ dist/
 .superpowers/
 # Police Microsoft, non distribuable (facultative, voir docs/design/interface-windows11.md)
 src/renderer/src/assets/fonts/aptos*.ttf
+# Film du logo : fichiers de travail de HyperFrames
+scripts/intro/.hyperframes/
+scripts/intro/renders/
+scripts/intro/*.mp4

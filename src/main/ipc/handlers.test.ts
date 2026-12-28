@@ -93,6 +93,7 @@ test('session verrouillée : infos et réglages lisibles, modification refusée'
 test('canaux du compte gérant : création publique, activité, verrouillage', async () => {
   const db = migratedDb()
   const auth = new AuthService(db, new AuditService(db))
+  const reset = vi.fn<() => void>()
   const reg = createIpcRegistry({
     ipcMain: ipc.ipcMain,
     isUnlocked: () => auth.isUnlocked(),
@@ -105,6 +106,8 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
     applyMica,
     applyTheme,
     quit,
+    saveCopy: async () => true,
+    reset,
     auth
   })
   vi.useFakeTimers()
@@ -129,10 +132,17 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
       code: 'LOCKED'
     })
     expect(await ipc.call(INVOKE.authLogin, { password: 'faux' })).toEqual({ ok: false, code: 'BAD_PASSWORD' })
+    // Session verrouillée : ni copie, ni réinitialisation, même avec le bon mot de passe.
+    expect(await ipc.call(INVOKE.appSaveCopy)).toEqual({ ok: false, code: 'LOCKED' })
+    expect(await ipc.call(INVOKE.appReset, { password: 'motdepasse1' })).toEqual({ ok: false, code: 'LOCKED' })
     expect(await ipc.call(INVOKE.authLogin, { password: 'motdepasse1' })).toMatchObject({
       ok: true,
       value: { unlocked: true }
     })
+    expect(await ipc.call(INVOKE.appReset, { password: 'faux' })).toEqual({ ok: false, code: 'BAD_PASSWORD' })
+    expect(reset).not.toHaveBeenCalled()
+    expect(await ipc.call(INVOKE.appReset, { password: 'motdepasse1' })).toMatchObject({ ok: true })
+    expect(reset).toHaveBeenCalledOnce()
   } finally {
     auth.lock()
     vi.useRealTimers()

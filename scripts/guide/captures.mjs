@@ -46,7 +46,8 @@ async function open() {
     if (result.exceptionDetails) throw new Error(result.exceptionDetails.exception?.description ?? 'erreur dans la page')
     return result.result.value
   }
-  await sleep(1200)
+  // Le film du logo, puis le formulaire qui se met en place.
+  await sleep(3500)
   await send('Emulation.setFocusEmulationEnabled', { enabled: true })
   await send('Page.setBypassCSP', { enabled: true })
   const quit = async () => {
@@ -118,7 +119,7 @@ const go = async (page, wait = 1300) => {
  * Prend une capture. `clip` : 'fenetre', 'panneau', 'dialogue' ou une expression donnant un élément.
  * `marks` : éléments à repérer, dans l'ordre de la légende ; 'g' à gauche, 'd' à droite, 'h' en haut.
  */
-async function shot(name, { clip = 'panneau', marks = [], height = 800, width = 1280, from, to } = {}) {
+async function shot(name, { clip = 'panneau', marks = [], height = 800, width = 1280, from, to, pad = 0 } = {}) {
   await size(width, height)
   await sleep(500)
   await ready()
@@ -142,6 +143,8 @@ async function shot(name, { clip = 'panneau', marks = [], height = 800, width = 
       if (from) { const top = from.getBoundingClientRect().top - 12; c.h -= top - c.y; c.y = top }
       if (to) c.h = to.getBoundingClientRect().bottom + 13 - c.y
     } else c = box((${typeof clip === 'string' && clip.startsWith('$') ? clip : 'main'}).getBoundingClientRect())
+    // Formulaires sans cadre : un peu d'air autour.
+    c = { x: c.x - ${pad}, y: c.y - ${pad}, w: c.w + 2 * ${pad}, h: c.h + 2 * ${pad} }
     const marks = [${marks.map(([code, side = 'g']) => `[() => ${code}, '${side}']`).join(',')}].map(([find, side], i) => {
       const e = find(); if (!e) throw new Error('Repère ' + (i + 1) + ' introuvable')
       // Un texte est mesuré à ses lettres, pas à sa cellule : le repère se pose juste à côté.
@@ -171,13 +174,13 @@ if (phase === 'donnees') {
 await ui.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
 await size(1280, 800)
 await ready()
-await shot('creation', { clip: `$has('Créer le compte gérant', 'form') ?? $btn('Créer le compte').closest('form')`, marks: [[`$field('Nom du gérant')`], [`$field('Mot de passe')`], [`$btn('Créer le compte')`]] })
+await shot('creation', { clip: `$has('Créer le compte gérant', 'form') ?? $btn('Créer le compte').closest('form')`, pad: 28, marks: [[`$field('Nom du gérant')`], [`$field('Mot de passe')`], [`$btn('Créer le compte')`]] })
 await api('auth.setup', { managerName: 'Soa', password: PASSWORD })
 await ui.js('location.reload()')
 await sleep(2500)
 await fill('Nom du commerce', 'Cyber Soa'); await fill('Devise', 'Ar')
 await click(`$has('Votre commerce', 'h1')`, 300)
-await shot('commerce', { clip: `$btn('Commencer').closest('form')`, marks: [[`$field('Nom du commerce')`], [`$field('Devise')`], [`$btn('Choisir une image')`], [`$btn('Commencer')`]] })
+await shot('commerce', { clip: `$btn('Commencer').closest('form')`, pad: 28, marks: [[`$field('Nom du commerce')`], [`$field('Devise')`], [`$btn('Choisir une image')`], [`$btn('Commencer')`]] })
 // `seenVersion` : la fenêtre de bienvenue ne doit pas couvrir les captures.
 await api('settings.set', { seenVersion: paquet.version, businessName: 'Cyber Soa', currency: 'Ar', theme: 'light', mica: false, ticketContact: 'Rue du Port, 034 00 000 00' })
 const router = { host: '127.0.0.1', useTls: false, username: 'tapakila', password: '', hotspotName: '', currency: 'Ar' }
@@ -263,7 +266,7 @@ process.exit(0)
 // ---------------------------------------------------------------- écrans
 await size(1280, 800)
 await ready()
-await shot('connexion', { clip: `$btn('Se connecter').closest('form')`, marks: [[`$scope().querySelector('input[type=password]').closest('.fui-Input')`]] })
+await shot('connexion', { clip: `$btn('Se connecter').closest('form')`, pad: 28, marks: [[`$scope().querySelector('input[type=password]').closest('.fui-Input')`]] })
 await api('auth.login', { password: PASSWORD })
 await ui.js('location.reload()')
 await sleep(3500)

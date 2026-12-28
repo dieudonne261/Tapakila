@@ -1,11 +1,14 @@
+import { Button } from '@fluentui/react-components'
 import {
   Building24Regular,
+  DeleteDismiss24Regular,
   DocumentText24Regular,
   PaintBrush24Regular,
   Person24Regular,
   Print24Regular,
   Router24Regular
 } from '@fluentui/react-icons'
+import { useState } from 'react'
 import { t } from '../../../../shared/i18n'
 import { Page } from '../../components/Page'
 import { SettingsCard, SettingsGroup } from '../../components/SettingsCard'
@@ -13,6 +16,7 @@ import type { Navigate, SettingsSection } from '../../shell/routes'
 import { AccountTab } from './AccountTab'
 import { AppearanceTab } from './AppearanceTab'
 import { BusinessTab } from './BusinessTab'
+import { ResetDialog } from './ResetDialog'
 import { RoutersTab } from './RoutersTab'
 import { TicketsTab } from './TicketsTab'
 import { UpdateCard } from './UpdateCard'
@@ -27,6 +31,7 @@ const SECTIONS = [
 
 /** Réglages : accueil en cartes, puis sous-page avec fil d'Ariane dans la barre d'outils. Pleine largeur. */
 export function SettingsPage(props: { section: SettingsSection; onNavigate: Navigate }) {
+  const [resetting, setResetting] = useState(false)
   const open = (section: SettingsSection) => props.onNavigate({ page: 'settings', section })
 
   if (props.section === 'home') {
@@ -45,7 +50,14 @@ export function SettingsPage(props: { section: SettingsSection; onNavigate: Navi
           ))}
           <UpdateCard />
           <SettingsCard icon={<DocumentText24Regular />} title={t('settings.terms')} description={t('settings.termsText')} />
+          <SettingsCard
+            icon={<DeleteDismiss24Regular />}
+            title={t('reset.card')}
+            description={t('reset.cardText')}
+            control={<Button onClick={() => setResetting(true)}>{t('reset.open')}</Button>}
+          />
         </SettingsGroup>
+        {resetting ? <ResetDialog onClose={() => setResetting(false)} /> : null}
       </Page>
     )
   }

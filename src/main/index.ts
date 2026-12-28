@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage, session } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { networkInterfaces, release } from 'node:os'
@@ -44,10 +44,14 @@ import { TicketService } from './tickets/ticket-service'
 import { isTrustedSender, type TrustedOrigins } from './trusted'
 import { UpdateService } from './update/update-service'
 import { applyWindowLook, createMainWindow } from './window'
+import { askErase, eraseIfAsked } from './reset'
+import { saveCopy } from './db/copy'
 
 // Mesure du démarrage : performance.now() compte depuis le lancement du processus.
 const MODULE_LOADED_MS = performance.now()
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000
+/** Le temps que l'interface se referme sur le film du logo. */
+const RESET_AFTER_MS = 1300
 const micaSupported = supportsMica(process.platform, release())
 let mainWindow: BrowserWindow | null = null
 
@@ -89,8 +93,19 @@ function openData(dataDir: string, logger: Logger): DB | null {
   }
 }
 
-function start(): void {
+async function start(): Promise<void> {
   const dataDir = app.getPath('userData')
+  try {
+    // Réinitialisation demandée avant la fermeture : rien n'est encore ouvert.
+    if (eraseIfAsked(dataDir)) await session.defaultSession.clearStorageData()
+  } catch (err) {
+    dialog.showErrorBox(
+      'Tapakila',
+      `Les données n'ont pas pu être effacées : ${err instanceof Error ? err.message : String(err)}\nFermez les autres logiciels, puis rouvrez Tapakila : l'effacement reprendra.`
+    )
+    app.quit()
+    return
+  }
   const logger = createFileLogger(join(dataDir, 'logs'))
   process.on('uncaughtException', (err) => logger.error('Exception non gérée', err))
   process.on('unhandledRejection', (err) => logger.error('Promesse rejetée non gérée', err))
@@ -212,6 +227,14 @@ function start(): void {
       nativeTheme.themeSource = theme
     },
     quit: () => app.quit(),
+    saveCopy: () => saveCopy(db, mainWindow),
+    reset: () => {
+      askErase(dataDir)
+      setTimeout(() => {
+        app.relaunch()
+        app.quit()
+      }, RESET_AFTER_MS)
+    },
     logo,
     auth,
     routers,

@@ -123,3 +123,12 @@ test('des essais lancés en parallèle ne contournent pas le blocage', async () 
   expect(codes.filter((c) => c === 'TOO_MANY_ATTEMPTS')).toHaveLength(7)
   await expect(auth.login({ password: MANAGER.password })).rejects.toMatchObject({ code: 'TOO_MANY_ATTEMPTS' })
 })
+
+test('confirm vérifie le mot de passe sans ouvrir la session, et compte les essais avec la connexion', async () => {
+  await auth.setup(MANAGER)
+  auth.lock()
+  await auth.confirm({ password: 'motdepasse1' })
+  expect(auth.isUnlocked()).toBe(false)
+  for (let i = 0; i < 5; i++) await expect(auth.confirm({ password: 'faux' })).rejects.toMatchObject({ code: 'BAD_PASSWORD' })
+  await expect(auth.login({ password: 'motdepasse1' })).rejects.toMatchObject({ code: 'TOO_MANY_ATTEMPTS' })
+})

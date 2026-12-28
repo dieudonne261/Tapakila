@@ -589,6 +589,7 @@ export const pages = (version) => [
       ])}
       <p>Les mots de passe des routeurs sont chiffrés pour l'ancien PC : le nouveau ne peut pas les lire. N'utilisez plus Tapakila sur les deux PC à la fois : chacun tiendrait sa propre caisse.</p>`, 'changer-pc'),
     section('Changer votre mot de passe', '<p><b>Réglages › Compte</b>. L\'ancien mot de passe est demandé.</p>'),
+    section('Tout effacer et recommencer', '<p><b>Réglages › Réinitialiser</b> efface toutes les données de ce PC, sauvegardes comprises, et revient au premier lancement. Vos tickets restent sur les routeurs. Votre mot de passe est demandé ; enregistrez d\'abord une copie sur une clé USB.</p>', 'reinitialiser'),
     section('Désinstaller', '<p>Depuis les Paramètres de Windows. Vos données restent dans leur dossier et reviennent si vous réinstallez Tapakila.</p>')
   ),
 

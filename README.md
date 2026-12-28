@@ -115,6 +115,16 @@ Le casque, en haut à droite, lance une visite à voix haute de la page ouverte 
 - Textes : `src/shared/i18n/fr-guide.ts`. Voix : `src/renderer/src/guide/voix`. Pour en changer une : [docs/guide/vocal/LISEZMOI.md](docs/guide/vocal/LISEZMOI.md).
 - Voix de synthèse : [ElevenLabs](https://elevenlabs.io).
 
+## Film du logo
+
+Les écrans de départ montrent `src/renderer/src/assets/logo-boucle.mp4` : dix secondes en boucle, sans son. Le projet [HyperFrames](https://hyperframes.heygen.com) est dans `scripts/intro` (scène dans `lib/film.js`). Pour le refaire, avec ffmpeg installé :
+
+```powershell
+cd scripts/intro
+npx hyperframes@0.10.68 render -o maitre.mp4 --crf 8
+ffmpeg -y -i maitre.mp4 -an -vf "format=yuv420p,lutyuv=u=128:v=128" -c:v libx264 -preset slow -tune animation -crf 22 -g 300 -color_primaries bt709 -color_trc bt709 -colorspace bt709 -movflags +faststart ../../src/renderer/src/assets/logo-boucle.mp4
+```
+
 ## Guide d'utilisation
 
 [docs/guide/Guide-Tapakila.pdf](docs/guide/Guide-Tapakila.pdf) : 40 pages A4 pour le gérant, à lire à l'écran ou à imprimer en noir et blanc.
@@ -141,6 +151,8 @@ Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'est d'abord appelé MikroDede 
 | `data\tapakila.db` | Base SQLite : compte gérant, routeurs, réglages, logo du commerce, lots de tickets avec leurs codes lisibles, ventes, caisses, échéances et paiements des abonnés, journal des actions |
 | `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
 | `logs\tapakila.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
+
+**Réglages › Réinitialiser** efface ces trois dossiers et la mémoire de l'interface, puis rouvre Tapakila comme au premier lancement. L'effacement se fait au redémarrage, avant l'ouverture de la base ; coupé au milieu, il reprend au suivant.
 
 Les mots de passe des routeurs sont chiffrés par Windows : seul ce compte Windows, sur ce PC, peut les relire. Si la base est copiée sur un autre PC, les routeurs apparaissent hors ligne avec « Utilisateur ou mot de passe du routeur refusé » : ressaisissez leur mot de passe dans **Réglages › Routeurs › Modifier**.
 
