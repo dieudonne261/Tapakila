@@ -36,6 +36,8 @@ export const ERROR_CODES = [
   'PRINT_INFO_MISSING',
   'PRINT_FAILED',
   'PRINT_SAVE_FAILED',
+  'IMPORT_INVALID',
+  'IMPORT_NEWER',
   'INTERNAL'
 ] as const
 

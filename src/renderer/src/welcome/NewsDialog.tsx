@@ -8,6 +8,7 @@ import type { Navigate } from '../shell/routes'
 import { win } from '../win11'
 import type { News } from './news'
 import { SheetDialog } from './SheetDialog'
+import { TicketSheet } from './TicketSheet'
 import { useLogo } from './useLogo'
 
 const useStyles = makeStyles({
@@ -35,28 +36,31 @@ const useStyles = makeStyles({
   secondary: { color: win.textSecondary }
 })
 
-/** Nouveautés d'une version, chacune encadrée à sa place sur le ticket. */
+/** Nouveautés d'une version ; celles qui changent le ticket y sont encadrées à leur place. */
 export function NewsDialog(props: { news: News; settings: UiSettings; onNavigate: Navigate; onClose: () => void }) {
   const styles = useStyles()
   const { news, settings } = props
   const [selected, setSelected] = useState(0)
   const logo = useLogo()
+  const zone = news.items[selected]?.zone
 
   return (
     <SheetDialog
       title={t('news.title', { version: news.version })}
       subtitle={t('news.intact')}
-      sheet={{
-        businessName: settings.businessName,
-        logo,
-        contact: settings.ticketContact,
-        wifiName: t('welcome.sample.wifi'),
-        loginAddress: t('welcome.sample.address'),
-        code: t('welcome.sample.code'),
-        duration: t('welcome.sample.duration'),
-        price: priceText(wholeOnly(settings.currency) ? 500 : 0.5, settings.currency),
-        ...(news.items[selected] ? { mark: news.items[selected].zone } : {})
-      }}
+      left={
+        <TicketSheet
+          businessName={settings.businessName}
+          logo={logo}
+          contact={settings.ticketContact}
+          wifiName={t('welcome.sample.wifi')}
+          loginAddress={t('welcome.sample.address')}
+          code={t('welcome.sample.code')}
+          duration={t('welcome.sample.duration')}
+          price={priceText(wholeOnly(settings.currency) ? 500 : 0.5, settings.currency)}
+          {...(zone ? { mark: zone } : {})}
+        />
+      }
       onClose={props.onClose}
       closeLabel={t('news.continue')}
       action={{
@@ -69,7 +73,7 @@ export function NewsDialog(props: { news: News; settings: UiSettings; onNavigate
     >
       <ul className={styles.list}>
         {news.items.map((item, i) => (
-          <li key={item.zone}>
+          <li key={item.title}>
             <button
               type="button"
               className={mergeClasses(styles.item, i === selected && styles.selected)}

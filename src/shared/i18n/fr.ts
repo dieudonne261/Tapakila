@@ -65,19 +65,21 @@ export const fr = {
     title: 'Nouveau dans Tapakila {version}',
     intact: 'Vos ventes, votre caisse et vos réglages sont intacts.',
     continue: 'Continuer',
-    v030: {
-      logo: 'Votre logo sur chaque ticket',
+    v031: {
+      logo: 'Votre logo et votre devise sur chaque ticket',
       logoText: 'À choisir dans Réglages › Commerce',
-      currency: 'Les prix dans votre devise',
-      currencyText: 'Avec les centimes, jusque dans la caisse',
       duration: 'La durée tenue sur les routeurs neufs',
       durationText: 'Tapakila signale ceux qui sont bloqués',
+      guide: 'Une visite guidée, à voix haute',
+      guideText: 'Avec le « ? », en haut à droite',
+      data: 'Vos données à emporter',
+      dataText: 'Exportez, importez : Réglages › Données',
       action: 'Choisir mon logo'
     }
   },
   guide: {
     title: 'Guide vocal',
-    open: 'Guide vocal de cette page',
+    open: 'Visite guidée de cette page',
     close: 'Arrêter le guide',
     position: '{n} sur {total}',
     previous: 'Précédent',
@@ -162,7 +164,12 @@ export const fr = {
     error: "La recherche n'a pas abouti. Vérifiez la connexion à Internet.",
     check: 'Rechercher',
     install: 'Installer et redémarrer',
-    toast: 'Tapakila {version} est prêt. Ouvrez Réglages pour installer.'
+    modal: {
+      title: 'Tapakila {version} est prêt',
+      text: 'Tapakila se ferme, se met à jour et se rouvre, en une minute environ. Vos données ne changent pas.',
+      version: 'Version',
+      later: 'Plus tard'
+    }
   },
   auth: {
     setupTitle: 'Créer le compte gérant',
@@ -185,6 +192,15 @@ export const fr = {
     save: 'Enregistrer',
     changed: 'Mot de passe modifié'
   },
+  demo: {
+    badge: "Données d'exemple",
+    contact: 'Demandez votre code à la caisse',
+    sheet: "Planche d'exemple",
+    notes: { week: 'Cette semaine', counter: 'Comptoir', stock: 'Réserve' },
+    devices: { printer: 'Imprimante', desk: 'PC accueil', neighbour: 'Voisin' },
+    moves: { copies: 'Photocopies', paper: 'Papier A4', subscription: 'Abonnement soa.zara, 1 mois' },
+    gaps: { change: 'Erreur de monnaie', coins: 'Pièces en trop, non expliquées', free: 'Ticket offert, non noté' }
+  },
   reset: {
     card: 'Réinitialiser Tapakila',
     cardText: 'Efface toutes les données de ce PC et revient au premier lancement.',
@@ -202,12 +218,37 @@ export const fr = {
       backups: 'Les sauvegardes'
     },
     kept: 'Rien ne change sur vos routeurs MikroTik : vos tickets et vos profils y restent, vos clients gardent leur connexion.',
-    copyText: 'Gardez une copie de vos données, sur une clé USB par exemple.',
-    copy: 'Enregistrer une copie',
-    copied: 'Copie enregistrée',
-    copyFile: 'Copie des données de Tapakila',
-    password: 'Votre mot de passe, pour confirmer',
+    copyText: "Exportez d'abord vos données, sur une clé USB par exemple.",
     confirm: 'Tout effacer'
+  },
+  data: {
+    fileType: 'Données de Tapakila',
+    password: 'Votre mot de passe, pour confirmer',
+    export: {
+      action: 'Exporter',
+      card: 'Exporter vos données',
+      cardText: 'Tout votre commerce dans un seul fichier, à garder sur une clé USB ou à ouvrir sur un autre PC.',
+      title: 'Exporter vos données',
+      message: 'Un seul fichier : routeurs, tickets, ventes, caisse, abonnés, réglages et logo. Windows vous demandera où le garder.',
+      secret: 'Les mots de passe de vos routeurs y sont chiffrés avec le vôtre. Les codes de vos tickets sont lisibles : gardez ce fichier pour vous.',
+      done: 'Données exportées',
+      toast: 'Données exportées. Gardez ce fichier en lieu sûr.'
+    },
+    import: {
+      action: 'Importer',
+      card: 'Importer des données',
+      cardText: 'Reprend un fichier exporté de Tapakila, à la place des données de ce PC.',
+      start: "Importer mes données d'un autre PC",
+      title: 'Remplacer les données de ce PC ?',
+      titleNew: 'Reprendre ces données ?',
+      savedAt: 'Enregistré le {date}',
+      routers: { one: 'routeur', many: 'routeurs' },
+      batches: { one: 'lot de tickets', many: 'lots de tickets' },
+      sales: { one: 'vente', many: 'ventes' },
+      replaces: 'Ce fichier prend la place de toutes les données de ce PC. Tapakila en garde une copie dans ses sauvegardes.',
+      login: 'Tapakila se ferme et se rouvre. Connectez-vous ensuite avec le mot de passe de {name}, celui du PC de départ.',
+      confirm: 'Importer et redémarrer'
+    }
   },
   settings: {
     tabs: {
@@ -215,7 +256,8 @@ export const fr = {
       routers: 'Routeurs',
       tickets: 'Tickets imprimés',
       appearance: 'Apparence',
-      account: 'Compte'
+      account: 'Compte',
+      data: 'Données'
     },
     appearance: {
       theme: 'Thème',
@@ -246,7 +288,8 @@ export const fr = {
       routers: 'Ajouter, modifier et surveiller vos MikroTik',
       tickets: 'Contact, réseau Wi-Fi et adresse écrits sur les tickets',
       appearance: 'Thème clair ou sombre, effet Mica',
-      account: 'Mot de passe du gérant'
+      account: 'Mot de passe du gérant',
+      data: 'Exporter, importer ou tout effacer'
     }
   },
   routers: {
@@ -1094,6 +1137,8 @@ export const fr = {
     PRINT_NOTHING: 'Aucun ticket à imprimer dans ce lot : ils sont utilisés, annulés ou pas encore créés.',
     PRINT_INFO_MISSING: 'À remplir dans Réglages › Tickets imprimés : {detail}.',
     PRINT_FAILED: "L'impression a échoué. Vérifiez l'imprimante puis réessayez. ({detail})",
+    IMPORT_INVALID: "Ce fichier ne contient pas de données de Tapakila, ou il est abîmé. Choisissez un fichier « .tapakila », ou une sauvegarde « .db ».",
+    IMPORT_NEWER: 'Ces données viennent d’une version plus récente de Tapakila. Mettez Tapakila à jour, puis recommencez.',
     PRINT_SAVE_FAILED: "Le fichier n'a pas pu être enregistré. S'il est ouvert dans un autre logiciel, fermez-le. ({detail})",
     INTERNAL: 'Erreur interne. Consultez le journal.'
   } satisfies Record<ErrorCode, string>

@@ -65,7 +65,7 @@ export function BarChart(props: { label: string; bars: readonly Bar[]; format: (
 
   const plotWidth = width - MARGIN.left - MARGIN.right
   const bottom = HEIGHT - MARGIN.bottom
-  const ticks = scaleTicks(Math.max(0, ...bars.map((b) => b.value)), 1000)
+  const ticks = scaleTicks(Math.max(0, ...bars.map((b) => b.value)), 10)
   const top = ticks.at(-1) ?? 1
   const y = (value: number): number => MARGIN.top + (1 - value / top) * (bottom - MARGIN.top)
   const slot = plotWidth / Math.max(1, bars.length)

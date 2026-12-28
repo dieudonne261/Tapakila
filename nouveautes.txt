@@ -1,0 +1,5 @@
+Version 0.3.1
+Une visite guidée à voix haute, avec une boutique d'exemple, dès le premier démarrage
+Exporter et importer vos données, pour changer de PC sans rien ressaisir
+Votre nom, votre logo et votre devise sur les tickets et dans la caisse
+De nouveaux écrans de départ, animés

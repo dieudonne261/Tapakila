@@ -1,4 +1,4 @@
-import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage, session } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, Menu, nativeTheme, powerMonitor, safeStorage, session, shell } from 'electron'
 import { autoUpdater } from 'electron-updater'
 import { mkdirSync, readFileSync } from 'node:fs'
 import { networkInterfaces, release } from 'node:os'
@@ -7,6 +7,7 @@ import { pathToFileURL } from 'node:url'
 import appIcon from '../../resources/icon.ico?asset'
 import legacyLogo from '../../resources/logo-dede-services.png?asset'
 import { EVENTS } from '../shared/channels'
+import { SITE_URL } from '../shared/site'
 import { ActiveService } from './active/active-service'
 import { AuditService } from './audit/audit-service'
 import { AuthService } from './auth/auth-service'
@@ -15,9 +16,13 @@ import { LogoService } from './business/logo-service'
 import { CashRepository } from './cash/cash-repository'
 import { CashService } from './cash/cash-service'
 import { prepareDatabaseFile, resolveDataDir } from './data-dir'
+import { DataService } from './data/data-service'
+import { eraseIfAsked, importIfAsked } from './data/requests'
+import { adoptPasswords } from './data/transfer'
 import { runDailyBackup } from './db/backup'
 import { migrate, openDatabase, type DB } from './db/database'
 import { MIGRATIONS } from './db/migrations'
+import { findAptos, officeFonts } from './fonts/aptos'
 import { registerIpc } from './ipc/handlers'
 import { createIpcRegistry } from './ipc/registry'
 import { createFileLogger, type Logger } from './logger'
@@ -44,14 +49,12 @@ import { TicketService } from './tickets/ticket-service'
 import { isTrustedSender, type TrustedOrigins } from './trusted'
 import { UpdateService } from './update/update-service'
 import { applyWindowLook, createMainWindow } from './window'
-import { askErase, eraseIfAsked } from './reset'
-import { saveCopy } from './db/copy'
 
 // Mesure du démarrage : performance.now() compte depuis le lancement du processus.
 const MODULE_LOADED_MS = performance.now()
 const BACKUP_INTERVAL_MS = 6 * 60 * 60 * 1000
 /** Le temps que l'interface se referme sur le film du logo. */
-const RESET_AFTER_MS = 1300
+const RESTART_AFTER_MS = 1300
 const micaSupported = supportsMica(process.platform, release())
 let mainWindow: BrowserWindow | null = null
 
@@ -96,12 +99,13 @@ function openData(dataDir: string, logger: Logger): DB | null {
 async function start(): Promise<void> {
   const dataDir = app.getPath('userData')
   try {
-    // Réinitialisation demandée avant la fermeture : rien n'est encore ouvert.
-    if (eraseIfAsked(dataDir)) await session.defaultSession.clearStorageData()
+    // Réinitialisation ou importation demandée avant la fermeture : rien n'est encore ouvert.
+    const changed = eraseIfAsked(dataDir) || importIfAsked(dataDir)
+    if (changed) await session.defaultSession.clearStorageData()
   } catch (err) {
     dialog.showErrorBox(
       'Tapakila',
-      `Les données n'ont pas pu être effacées : ${err instanceof Error ? err.message : String(err)}\nFermez les autres logiciels, puis rouvrez Tapakila : l'effacement reprendra.`
+      `Les données n'ont pas pu être remplacées : ${err instanceof Error ? err.message : String(err)}\nFermez les autres logiciels, puis rouvrez Tapakila : le travail reprendra.`
     )
     app.quit()
     return
@@ -227,13 +231,24 @@ async function start(): Promise<void> {
       nativeTheme.themeSource = theme
     },
     quit: () => app.quit(),
-    saveCopy: () => saveCopy(db, mainWindow),
-    reset: () => {
-      askErase(dataDir)
-      setTimeout(() => {
-        app.relaunch()
-        app.quit()
-      }, RESET_AFTER_MS)
+    fonts: () => findAptos(officeFonts()),
+    openSite: () => shell.openExternal(SITE_URL),
+    data: new DataService({
+      db,
+      secrets,
+      dataDir,
+      latest: MIGRATIONS.at(-1)!.version,
+      parent: () => mainWindow,
+      restart: () =>
+        void setTimeout(() => {
+          app.relaunch()
+          app.quit()
+        }, RESTART_AFTER_MS)
+    }),
+    opened: (password) => {
+      adoptPasswords(db, secrets, password)
+        .then((ids) => routers.renew(ids))
+        .catch((err: unknown) => logger.error('Mots de passe importés illisibles', err))
     },
     logo,
     auth,

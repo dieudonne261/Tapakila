@@ -12,7 +12,7 @@
 ffmpeg -y -i phrase.mp3 -map_metadata -1 -af "volume=4dB,alimiter=limit=0.89:level=false,afade=t=in:d=0.02,adelay=80" -ac 1 -ar 48000 -c:a libopus -b:a 40k -application voip src/renderer/src/guide/voix/tickets.print.ogg
 ```
 
-4. Écoutez-la dans Tapakila (`npm run dev`, puis le casque).
+4. Écoutez-la dans Tapakila (`npm run dev`, puis le « ? »).
 
 ## Ajouter un composant
 
@@ -20,6 +20,6 @@ Ajoutez son texte dans `fr-guide.ts`, son étape dans `src/renderer/src/guide/st
 
 ## D'où viennent les voix
 
-`texte-elevenlabs.md` contient les trois textes collés dans ElevenLabs. Les trois MP3 ont été coupés aux pauses, puis chaque extrait a été vérifié avec la reconnaissance vocale de Windows.
+`texte-elevenlabs.md` contient les trois textes collés dans ElevenLabs. Les trois MP3 ont été coupés aux pauses, puis chaque extrait a été vérifié avec la reconnaissance vocale de Windows. « sur le casque » a été coupé de `window.guide.ogg` quand le bouton est devenu un « ? ».
 
 La licence dépend de l'offre ElevenLabs avec laquelle les voix sont générées : l'offre gratuite interdit l'usage commercial et demande de citer elevenlabs.io.

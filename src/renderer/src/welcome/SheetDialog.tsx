@@ -3,7 +3,6 @@ import { Dismiss20Regular } from '@fluentui/react-icons'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
 import { win } from '../win11'
-import { TicketSheet, type TicketSheetProps } from './TicketSheet'
 
 const useStyles = makeStyles({
   surface: { width: 'calc(100vw - 48px)', maxWidth: '680px', padding: 0, overflow: 'hidden' },
@@ -22,11 +21,11 @@ const useStyles = makeStyles({
   close: { position: 'absolute', top: '12px', right: '12px' }
 })
 
-/** Fenêtre à deux volets : à gauche la feuille de tickets, à droite le texte. Un clic à côté ne la ferme pas. */
+/** Fenêtre à deux volets : à gauche une image (la feuille de tickets), à droite le texte. Un clic à côté ne la ferme pas. */
 export function SheetDialog(props: {
   title: string
   subtitle: string
-  sheet: TicketSheetProps
+  left: ReactNode
   children: ReactNode
   /** Bouton discret, qui ferme aussi. */
   closeLabel: string
@@ -42,7 +41,7 @@ export function SheetDialog(props: {
     <Dialog open onOpenChange={(_e, data) => (data.type === 'escapeKeyDown' ? props.onClose() : undefined)}>
       <DialogSurface className={styles.surface} aria-label={props.title}>
         <div className={styles.columns}>
-          <TicketSheet {...props.sheet} />
+          {props.left}
           <div className={styles.body}>
             <h2 className={styles.title}>{props.title}</h2>
             <p className={styles.subtitle} aria-live="polite">

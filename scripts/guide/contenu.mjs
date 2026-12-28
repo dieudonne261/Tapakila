@@ -30,7 +30,7 @@ export const pages = (version) => [
         <div class="boite"><p>Guide d'utilisation</p><h1>tapakila</h1></div>
         <div class="prix"><span><span data-total></span> pages</span><span>Version ${version}</span></div>
         <div class="mode">Ouvrez <b>Tapakila</b>, choisissez votre routeur, puis suivez les étapes de chaque chapitre.</div>
-        <div class="contact">Logiciel gratuit, édité par Dede Services</div>
+        <div class="contact">Logiciel gratuit, édité par Dede Services, dede.is-a.dev</div>
       </div>`
   },
 
@@ -91,8 +91,9 @@ export const pages = (version) => [
     section('Créer votre compte', figure('creation', [
       'Le nom affiché dans Tapakila.',
       'Au moins 8 caractères, à taper deux fois.',
-      'Tapakila vous demande ensuite le nom de votre commerce.'
-    ], { forme: 'cote', largeur: 61 })),
+      'Tapakila vous demande ensuite le nom de votre commerce.',
+      `Vous avez déjà Tapakila ailleurs ? Reprenez tout ici, ${ref('changer-pc')}.`
+    ], { forme: 'cote', largeur: 57 })),
     note('Gardez ce mot de passe en lieu sûr', 'Il n\'existe pas de bouton « mot de passe oublié » : personne ne peut le retrouver à votre place. Écrivez-le sur un papier rangé hors du cyber.')
   ),
   page('demarrer',
@@ -120,7 +121,7 @@ export const pages = (version) => [
       '<b>Le menu.</b> Une page par activité. <b>Ctrl+B</b> le replie pour gagner de la place.',
       '<b>Le routeur choisi.</b> Cliquez pour en changer.',
       '<b>Son état</b> et le temps écoulé depuis sa dernière réponse.',
-      '<b>Le guide vocal</b> de la page ouverte, à écouter.',
+      '<b>La visite guidée</b> de la page ouverte, à voix haute.',
       '<b>Thème</b> clair ou sombre, puis <b>Verrouiller</b> sans fermer.',
       '<b>La page ouverte.</b> Ses boutons principaux sont en haut à droite.',
       '<b>Réglages</b> du logiciel, avec les mises à jour.'
@@ -552,25 +553,27 @@ export const pages = (version) => [
       'Ce qui est écrit sur les tickets.',
       'Thème clair ou sombre.',
       'Changer votre mot de passe.',
+      `Exporter, importer ou tout effacer, ${ref('donnees')}.`,
       'Version installée et mises à jour.'
-    ]),
+    ], { largeur: 150 }),
     section('Mettre à jour', etapes([
       'Avec Internet, Tapakila cherche une nouvelle version 30 secondes après son ouverture, puis toutes les 6 heures. Il la télécharge seul.',
-      'Un message vous prévient quand elle est prête.',
-      'Ouvrez <b>Réglages</b> et cliquez sur <b>Installer et redémarrer</b>, à un moment calme.',
+      'Une fenêtre s\'ouvre quand elle est prête, avec ses nouveautés.',
+      'Cliquez sur <b>Installer et redémarrer</b>, ou sur <b>Plus tard</b> : <b>Réglages</b> garde le bouton.',
       'Tapakila se ferme, se met à jour et se rouvre. Vos données ne bougent pas.'
     ]) + '<p>N\'éteignez pas le PC pendant l\'installation. Sans Internet, ouvrez le nouvel installateur depuis une clé USB, par-dessus l\'ancienne version.</p>', 'mises-a-jour')
   ),
   page('reglages',
     section('Changer l\'apparence', `<p>Clair, sombre, ou comme Windows. L'effet Mica laisse passer la couleur du bureau : coupez-le si le PC est lent.</p>`, 'apparence'),
-    figure('sombre', [], { largeur: 138 }),
-    section('Vos données', `<p>Tout est sur ce PC. Tapez <code>%APPDATA%\\Tapakila</code> dans la barre d'adresse de l'Explorateur de fichiers.</p>
+    figure('sombre', [], { largeur: 82 }),
+    section('Vos données', `<p>Tout est sur ce PC. <b>Réglages › Données</b> les emporte dans un seul fichier, à garder sur une clé USB.</p>${figure('donnees', ['Tout votre commerce, dans un fichier.', 'Reprend un fichier exporté, à la place des données de ce PC.', `Revient au premier lancement, ${ref('reinitialiser')}.`], { largeur: 120 })}
+      <p>Pour voir les dossiers, tapez <code>%APPDATA%\\Tapakila</code> dans la barre d'adresse de l'Explorateur de fichiers.</p>
       ${tableau(['Dossier', 'Contenu'], [
         ['<code>data</code>', 'La base : ventes, caisses, lots, abonnés, réglages.'],
         ['<code>backups</code>', 'Une copie de la base par jour d\'utilisation. Les 7 dernières sont gardées.'],
         ['<code>logs</code>', 'Le journal technique, utile en cas de panne.']
       ], ['28mm'])}`, 'donnees'),
-    note('Copiez le dossier backups sur une clé USB, chaque semaine', 'Ces copies sont sur le même disque : une panne du disque emporterait tout. Rangez la clé en lieu sûr, car elle contient les codes de vos tickets.')
+    note('Exportez vos données sur une clé USB, chaque semaine', 'Les sauvegardes de Tapakila sont sur le même disque : une panne du disque emporterait tout. Rangez la clé en lieu sûr, car elle contient les codes de vos tickets.')
   ),
   page('reglages',
     section('Restaurer une sauvegarde', `<p>À faire seulement si la base est abîmée. La copie du jour est prise à la première ouverture de Tapakila : les caisses, les paiements et les lots faits après elle seront perdus. Les ventes, elles, sont relues sur les routeurs.</p>
@@ -582,14 +585,14 @@ export const pages = (version) => [
         'Renommez cette copie en <code>tapakila.db</code>, puis ouvrez Tapakila.'
       ])}`, 'restaurer'),
     section('Changer de PC', `${etapes([
-        'Fermez Tapakila sur l\'ancien PC et copiez son dossier <code>%APPDATA%\\Tapakila</code> sur une clé USB.',
-        'Installez Tapakila sur le nouveau PC, puis fermez-le.',
-        'Remplacez son dossier <code>%APPDATA%\\Tapakila</code> par celui de la clé, et ouvrez Tapakila.',
-        'Dans <b>Réglages › Routeurs</b>, ouvrez chaque routeur, cochez <b>Changer le mot de passe</b> et retapez-le.'
+        'Sur l\'ancien PC : <b>Réglages › Données › Exporter</b>. Enregistrez le fichier sur une clé USB.',
+        'Installez Tapakila sur le nouveau PC et ouvrez-le.',
+        'Sur le premier écran, cliquez sur <b>Importer mes données d\'un autre PC</b> et choisissez le fichier.',
+        'Tapakila se rouvre. Connectez-vous avec le mot de passe de l\'ancien PC : vos routeurs se reconnectent seuls.'
       ])}
-      <p>Les mots de passe des routeurs sont chiffrés pour l'ancien PC : le nouveau ne peut pas les lire. N'utilisez plus Tapakila sur les deux PC à la fois : chacun tiendrait sa propre caisse.</p>`, 'changer-pc'),
+      <p>N'utilisez plus Tapakila sur les deux PC à la fois : chacun tiendrait sa propre caisse.</p>`, 'changer-pc'),
     section('Changer votre mot de passe', '<p><b>Réglages › Compte</b>. L\'ancien mot de passe est demandé.</p>'),
-    section('Tout effacer et recommencer', '<p><b>Réglages › Réinitialiser</b> efface toutes les données de ce PC, sauvegardes comprises, et revient au premier lancement. Vos tickets restent sur les routeurs. Votre mot de passe est demandé ; enregistrez d\'abord une copie sur une clé USB.</p>', 'reinitialiser'),
+    section('Tout effacer et recommencer', '<p><b>Réglages › Données › Réinitialiser</b> efface toutes les données de ce PC, sauvegardes comprises, et revient au premier lancement. Vos tickets restent sur les routeurs. Votre mot de passe est demandé ; exportez d\'abord vos données sur une clé USB.</p>', 'reinitialiser'),
     section('Désinstaller', '<p>Depuis les Paramètres de Windows. Vos données restent dans leur dossier et reviennent si vous réinstallez Tapakila.</p>')
   ),
 

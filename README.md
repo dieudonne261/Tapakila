@@ -8,10 +8,11 @@
 - **Ventes** : rapports par jour, semaine et mois, en Excel ou PDF.
 - **Caisse** : l'argent attendu dans le tiroir, l'écart à la clôture, l'historique. Dans votre devise.
 - **Réseau** et **PPPoE** : appareils sans ticket ou bloqués, adresses fixes, abonnés au mois et leurs paiements.
+- **Données** : exporter et importer tout le commerce dans un seul fichier, pour changer de PC sans rien ressaisir.
 
-**[Télécharger la dernière version](https://github.com/dieudonne261/Tapakila/releases/latest)** · **[Lire le guide (PDF)](docs/guide/Guide-Tapakila.pdf)**
+**[Télécharger la dernière version](https://github.com/dieudonne261/Tapakila/releases/latest)** · **[Lire le guide (PDF)](docs/guide/Guide-Tapakila.pdf)** · Développeur : **[dede.is-a.dev](https://dede.is-a.dev/)**
 
-Au premier lancement, Tapakila demande votre mot de passe, puis le nom, la devise et le logo de votre commerce. Une fenêtre vous guide ensuite jusqu'à votre premier ticket imprimé. Avant de vendre, faites les essais ci-dessous avec votre routeur : il a été mis au point avec un routeur simulé.
+Au premier lancement, Tapakila demande votre mot de passe, puis le nom, la devise et le logo de votre commerce. Une visite à voix haute présente ensuite chaque page dans une boutique d'exemple, puis une fenêtre vous guide jusqu'à votre premier ticket imprimé. Avant de vendre, faites les essais ci-dessous avec votre routeur : il a été mis au point avec un routeur simulé.
 
 Tapakila est écrit entièrement de zéro et ne contient aucun code de Mikhmon.
 
@@ -58,15 +59,15 @@ Téléchargez `Tapakila-Installation-<version>.exe` depuis la [dernière version
 - **Avertissement de Windows** : l'installateur n'est pas signé, SmartScreen peut afficher « Windows a protégé votre ordinateur ». Cliquez sur **Informations complémentaires**, puis **Exécuter quand même**. Seul un certificat de signature payant évite ce message.
 - **Mise à jour** : automatique avec Internet (voir plus bas). Sans Internet, ouvrez le nouvel installateur par-dessus l'ancien. Les données sont gardées.
 - **Désinstallation** : par les Paramètres de Windows. Les données restent dans `%APPDATA%\Tapakila`.
-- La police Aptos n'entre jamais dans l'installateur. La construction s'arrête si un fichier à ne pas distribuer s'y trouve, ou si une bibliothèque a une licence à vérifier. Les licences sont livrées dans `resources\licences.txt`.
+- La police Aptos n'entre jamais dans l'installateur : Tapakila emploie celle que Microsoft 365 a posée sur le PC, sinon Google Sans. La construction s'arrête si un fichier à ne pas distribuer s'y trouve, ou si une bibliothèque a une licence à vérifier. Les licences sont livrées dans `resources\licences.txt`.
 
 ## Mises à jour automatiques
 
-Tapakila cherche une nouvelle version sur les [Releases GitHub](https://github.com/dieudonne261/Tapakila/releases) 30 secondes après son ouverture, puis toutes les six heures. Il la télécharge seul et prévient. Le gérant clique sur **Réglages › Installer et redémarrer** quand il le veut : rien ne s'installe à la fermeture, car un PC éteint aussitôt après laisserait Tapakila à moitié installé.
+Tapakila cherche une nouvelle version sur les [Releases GitHub](https://github.com/dieudonne261/Tapakila/releases) 30 secondes après son ouverture, puis toutes les six heures. Il la télécharge seul, puis une fenêtre s'ouvre avec ses nouveautés. Le gérant choisit **Installer et redémarrer** ou **Plus tard** ; **Réglages** garde le bouton : rien ne s'installe à la fermeture, car un PC éteint aussitôt après laisserait Tapakila à moitié installé.
 
 Pour publier une version :
 
-1. Augmentez `version` : `npm version 0.3.1 --no-git-tag-version`.
+1. Augmentez `version` : `npm version 0.3.2 --no-git-tag-version`. Écrivez ses nouveautés dans `nouveautes.txt`, cinq phrases au plus : c'est ce que montrera la fenêtre de mise à jour.
 2. Commitez et poussez sur `main`.
 3. `npm run release` : tests, installateur, puis publication. Une coupure d'Internet est attendue puis reprise ; en cas d'échec, relancez la même commande : la version reste invisible tant que tous les fichiers ne sont pas arrivés.
 
@@ -110,7 +111,9 @@ Le serveur PPPoE et son pool d'adresses se créent dans Winbox. À vérifier une
 
 ## Guide vocal
 
-Le casque, en haut à droite, lance une visite à voix haute de la page ouverte : 112 explications en français, une par composant, toujours affichées à l'écran. Pendant la visite, un clic sur une partie de l'écran donne son explication sans l'actionner. Les voix sont dans le logiciel : aucune connexion à Internet.
+Le « ? », en haut à droite, lance une visite à voix haute de la page ouverte : 112 explications en français, une par composant, toujours affichées à l'écran. Pendant la visite, un clic sur une partie de l'écran donne son explication sans l'actionner. Les voix sont dans le logiciel : aucune connexion à Internet.
+
+Au tout premier démarrage, la visite s'ouvre d'elle-même et enchaîne toutes les pages. Tant qu'il n'y a pas un routeur et un lot de tickets, elle montre une boutique d'exemple (`src/renderer/src/demo`), et le panneau l'écrit. Cette boutique vit dans l'interface seulement : rien n'est enregistré, aucun routeur n'est joint.
 
 - Textes : `src/shared/i18n/fr-guide.ts`. Voix : `src/renderer/src/guide/voix`. Pour en changer une : [docs/guide/vocal/LISEZMOI.md](docs/guide/vocal/LISEZMOI.md).
 - Voix de synthèse : [ElevenLabs](https://elevenlabs.io).
@@ -152,9 +155,11 @@ Tout est dans `%APPDATA%\Tapakila`. Le logiciel s'est d'abord appelé MikroDede 
 | `backups\` | Une sauvegarde de la base par jour ; les 7 dernières sont gardées |
 | `logs\tapakila.log` | Journal de l'application (erreurs, routeurs hors ligne, durée du démarrage) |
 
-**Réglages › Réinitialiser** efface ces trois dossiers et la mémoire de l'interface, puis rouvre Tapakila comme au premier lancement. L'effacement se fait au redémarrage, avant l'ouverture de la base ; coupé au milieu, il reprend au suivant.
+**Réglages › Données › Exporter** enregistre tout dans un fichier `.tapakila` : une copie de la base, où les mots de passe des routeurs sont chiffrés avec celui du gérant. Les codes des tickets y restent lisibles. **Importer** remplace les données du PC par ce fichier, ou par une sauvegarde `.db` ; les données remplacées restent dans `backups\avant-import-….db`. Sur un PC neuf, « Importer mes données d'un autre PC » se trouve sur le premier écran.
 
-Les mots de passe des routeurs sont chiffrés par Windows : seul ce compte Windows, sur ce PC, peut les relire. Si la base est copiée sur un autre PC, les routeurs apparaissent hors ligne avec « Utilisateur ou mot de passe du routeur refusé » : ressaisissez leur mot de passe dans **Réglages › Routeurs › Modifier**.
+**Réglages › Données › Réinitialiser** efface ces trois dossiers et la mémoire de l'interface, puis rouvre Tapakila comme au premier lancement. L'effacement se fait au redémarrage, avant l'ouverture de la base ; coupé au milieu, il reprend au suivant.
+
+Les mots de passe des routeurs sont chiffrés par Windows : seul ce compte Windows, sur ce PC, peut les relire. Un fichier exporté les emporte ; si c'est la base elle-même qui est copiée sur un autre PC, les routeurs apparaissent hors ligne avec « Utilisateur ou mot de passe du routeur refusé » : ressaisissez leur mot de passe dans **Réglages › Routeurs › Modifier**.
 
 ## Préparer le MikroTik
 

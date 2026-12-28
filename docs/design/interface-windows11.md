@@ -51,7 +51,7 @@ Plus la surface est grande, plus le coin est rond.
 
 ## Typographie
 
-**Aptos (facultative)** : si `aptos.ttf`, `aptos-semibold.ttf` et `aptos-bold.ttf` sont présents dans `src/renderer/src/assets/fonts`, l'interface s'affiche en Aptos (`src/renderer/src/aptos.ts`) ; sinon en Google Sans. C'est une police de Microsoft, dont la licence n'autorise pas la distribution dans un logiciel : ces fichiers sont ignorés par Git et `npm run dist` les laisse hors de l'installateur. `npm run build` les copie dans `out/` : ne pas distribuer ce dossier.
+**Aptos (facultative)** : si `aptos.ttf`, `aptos-semibold.ttf` et `aptos-bold.ttf` sont présents dans `src/renderer/src/assets/fonts`, l'interface s'affiche en Aptos (`src/renderer/src/aptos.ts`). Sinon, elle prend l'Aptos que Microsoft 365 a posée sur le PC (`src/main/fonts/aptos.ts`), et à défaut Google Sans. C'est une police de Microsoft, dont la licence n'autorise pas la distribution dans un logiciel : ces fichiers sont ignorés par Git et `npm run dist` les laisse hors de l'installateur. `npm run build` les copie dans `out/` : ne pas distribuer ce dossier.
 
 **Google Sans**, intégrée au logiciel (licence libre SIL OFL 1.1, utilisable dans un logiciel vendu) : paquet `@fontsource-variable/google-sans`, déclarée dans `src/renderer/src/fonts.css`. Seuls l'alphabet latin et ses extensions sont embarqués (57 Ko), en graisse variable de 400 à 700 ; Segoe UI ne sert qu'en secours. Elle remplace Segoe UI Variable, prévue par le cahier des charges. Ne pas utiliser les fichiers « Product Sans » qu'on trouve en ligne : cette police reste réservée à Google. **Tout le texte fait 14 px au moins** (cahier des charges) : corps, descriptions, menus, barre d'état, info-bulles, aides et erreurs sous les champs. Seul le nom de l'application dans la barre de titre de l'écran de connexion est en 12 px, comme dans Windows.
 
@@ -84,15 +84,18 @@ Plus la surface est grande, plus le coin est rond.
   (GT) Gérant Test     ╰───────────────────────────────────────────────────────────────────────╯
 ```
 
-- **Barre de titre (48 px)** : logo seul à gauche, sans menus texte. Le champ du routeur choisi est **centré sur toute la largeur de la fenêtre** (boutons natifs compris) ; son état et sa dernière réponse sont accrochés à sa droite sans décaler le champ. À droite : guide vocal (casque), bascule clair / sombre et verrouillage (Ctrl+L).
+- **Barre de titre (48 px)** : logo seul à gauche, sans menus texte. Le champ du routeur choisi est **centré sur toute la largeur de la fenêtre** (boutons natifs compris) ; son état et sa dernière réponse sont accrochés à sa droite sans décaler le champ. À droite : visite guidée (« ? »), bascule clair / sombre et verrouillage (Ctrl+L).
 - **Menu latéral** : sur le fond, sans cadre. Bouton ☰ en haut (Ctrl+B) ; déplié (260 px) avec les titres de groupe **Activité**, **Gestion**, **Configuration** (32 px), ou replié (64 px, icônes seules avec info-bulle) où chaque titre devient un petit trait de 24 px centré sur les icônes (bande de 17 px : 8 + 1 + 8). Écart régulier : 42 px entre deux pages d'un groupe, 8 px + en-tête entre deux groupes. Page ouverte : trait d'accent de 3 px au bord gauche, icône et texte appuyés. En bas : encart des routeurs (masqué si la fenêtre fait moins de 820 px de haut), Réglages, puis le gérant (avatar à initiales, nom, entreprise). L'état replié ou déplié est gardé d'une session à l'autre.
 - **Zone de travail** : grand panneau arrondi à 8 px du bord droit (et du bas sans barre d'état). Chaque page commence par un en-tête (fil d'Ariane pour les sous-pages, grand titre, sous-titre, actions à droite), puis son contenu **sur toute la largeur**, sans largeur maximale. Les grilles de cartes s'étirent (`auto-fit`).
 - **Écrans de départ** (création du compte, commerce, connexion ; code dans `src/renderer/src/start`) : même charpente que l'application. À gauche (46 %), le film du logo, sur fond noir dans les deux thèmes ; à droite, le formulaire dans le panneau des pages. Au lancement, le film occupe toute la fenêtre, puis se range.
   - **Morphing** : View Transitions de Chromium (`morph.ts`, règles dans `global.css`). Les noms vont par paires : `start-stage` (film → menu), `start-panel` (formulaire → pages), `start-avatar` (disque du gérant → bas du menu), `start-step` (pastille de l'étape). 640 ms ; immédiat si Windows a désactivé ses animations, ou si la fenêtre n'est pas au premier plan (verrouillage).
+  - Sous le formulaire, le site du développeur (`SiteLink`), discret. Sur le premier écran, « Importer mes données d'un autre PC » sous le bouton principal.
   - **Film** : 10 s à 60 images par seconde, la dernière image est la première. Projet HyperFrames dans `scripts/intro`.
-- **Guide vocal** (casque de la barre de titre, code dans `src/renderer/src/guide`) : une voix explique la page ouverte, composant par composant ; elle ne démarre jamais seule. Le composant expliqué reste éclairé, le reste s'assombrit (noir à 50 %). Panneau de 352 px dans le coin qui ne cache pas le composant : titre (17 px), texte (15 px), place dans la page, et trois boutons ; l'anneau du bouton du milieu se remplit pendant que la voix parle. Tant que le guide est ouvert, un clic explique au lieu d'agir ; seuls le menu, le casque et le panneau répondent.
+- **Guide vocal** (« ? » de la barre de titre, code dans `src/renderer/src/guide`) : une voix explique la page ouverte, composant par composant. Elle ne démarre seule qu'une fois, au tout premier démarrage : la visite enchaîne alors toutes les pages, avant la fenêtre de bienvenue. Le composant expliqué reste éclairé, le reste s'assombrit (noir à 50 %). Panneau de 352 px dans le coin qui ne cache pas le composant : titre (17 px), texte (15 px), place dans la page, et trois boutons ; l'anneau du bouton du milieu se remplit pendant que la voix parle. Tant que le guide est ouvert, un clic explique au lieu d'agir ; seuls le menu, le « ? » et le panneau répondent.
+  - **Boutique d'exemple** (`src/renderer/src/demo`) : sans routeur ni lot de tickets, la visite montre des données inventées, et le panneau écrit « Données d'exemple » sous le numéro de l'étape. `api.ts` remplace alors le processus principal pour les routeurs, les tickets, les ventes et la caisse ; toute écriture y est refusée. Les prix suivent la devise du commerce.
   - Étiquettes : `data-guide="page.composant"` sur ce qui est expliqué, `data-guide-go` sur les seuls éléments que le guide peut actionner lui-même (onglets, boutons qui ouvrent une fenêtre). Jamais sur un bouton qui change quelque chose ; `steps.test.ts` le vérifie.
   - Mouvement : la lumière glisse comme un ressort sans rebond (`glide.ts`, environ 350 ms) et garde sa vitesse si la cible change ; le panneau s'étire et change de coin en 360 ms ; le texte arrive du côté où l'on va. Tout est immédiat si Windows a désactivé ses animations.
+- **Mise à jour** (`src/renderer/src/update`) : fenêtre à deux volets, ouverte d'elle-même quand la nouvelle version est téléchargée, après 4 s sans clavier ni clic et jamais par-dessus une autre fenêtre. À gauche, sur le noir du film, le ticket du logo porte le numéro de version, dont les chiffres tournent de l'ancien au nouveau. « Plus tard » la repousse à la prochaine ouverture de Tapakila. Ses phrases viennent de `nouveautes.txt`.
 - **Barre d'état et menu ⋯** : retirés de l'écran pour l'instant (composants `StatusBar`, `MoreMenu`, `AboutDialog` gardés dans le code). Quitter : bouton × ou Alt+F4.
 
 ## Composants
@@ -108,7 +111,7 @@ Plus la surface est grande, plus le coin est rond.
 
 ## Mouvement
 
-Le mouvement répond aux gestes du gérant ; rien ne bouge tout seul en boucle. Courbes de Fluent (`curveDecelerateMax` pour ce qui arrive, `curveEasyEase` pour ce qui se transforme).
+Le mouvement répond aux gestes du gérant ; rien ne bouge tout seul en boucle, sauf le film des écrans de départ. Courbes de Fluent (`curveDecelerateMax` pour ce qui arrive, `curveEasyEase` pour ce qui se transforme).
 
 | Moment | Mouvement | Durée |
 | --- | --- | --- |
@@ -117,7 +120,12 @@ Le mouvement répond aux gestes du gérant ; rien ne bouge tout seul en boucle. 
 | Page ouverte dans le menu | le trait d'accent se déploie depuis son centre | 260 ms |
 | Barres de progression | remplissage à l'arrivée, glissement quand la valeur change | 700 / 500 ms |
 | Survol (menu, cartes cliquables) | fondu du fond | 150 ms |
-| Menus, dialogues, notifications | transitions natives de Fluent | — |
+| Fenêtres (`useDialogMotion`) | elles s'agrandissent depuis le bouton cliqué, puis s'effacent vers lui ; le clavier revient à ce bouton | Fluent à l'ouverture, 180 ms à la fermeture |
+| Menus et listes | ouverture de Fluent ; fondu à la fermeture | 110 ms |
+| Numéro de version (mise à jour) | le ticket se retourne, puis les chiffres tournent | 760 ms, puis 900 ms |
+| Notifications | transitions natives de Fluent | — |
+
+Toute fenêtre est retirée d'un coup par React quand elle se ferme (pas de `open={false}`) : `useDialogMotion` la remet à l'écran le temps de l'effacer. L'application répond déjà.
 
 Si Windows a désactivé les effets d'animation (`prefers-reduced-motion`), tous les mouvements deviennent instantanés (`global.css`).
 

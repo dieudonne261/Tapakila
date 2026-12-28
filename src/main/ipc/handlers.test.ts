@@ -93,7 +93,13 @@ test('session verrouillée : infos et réglages lisibles, modification refusée'
 test('canaux du compte gérant : création publique, activité, verrouillage', async () => {
   const db = migratedDb()
   const auth = new AuthService(db, new AuditService(db))
-  const reset = vi.fn<() => void>()
+  const opened = vi.fn<(password: string) => void>()
+  const data = {
+    export: vi.fn(async () => true),
+    pick: vi.fn(async () => null),
+    import: vi.fn(async () => undefined),
+    reset: vi.fn()
+  }
   const reg = createIpcRegistry({
     ipcMain: ipc.ipcMain,
     isUnlocked: () => auth.isUnlocked(),
@@ -106,13 +112,18 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
     applyMica,
     applyTheme,
     quit,
-    saveCopy: async () => true,
-    reset,
+    data,
+    opened,
     auth
   })
   vi.useFakeTimers()
   try {
     expect(await ipc.call(INVOKE.authState)).toMatchObject({ ok: true, value: { hasAccount: false } })
+    // PC neuf : importer est possible avant de créer un compte ; effacer et exporter, non.
+    expect(await ipc.call(INVOKE.dataPick)).toEqual({ ok: true, value: null })
+    expect(await ipc.call(INVOKE.dataImport, { password: null })).toMatchObject({ ok: true })
+    expect(await ipc.call(INVOKE.dataReset, { password: 'motdepasse1' })).toEqual({ ok: false, code: 'LOCKED' })
+    data.import.mockClear()
     expect(await ipc.call(INVOKE.authSetup, { managerName: ' Dede ', password: 'court' })).toEqual({
       ok: false,
       code: 'INVALID_INPUT',
@@ -133,16 +144,22 @@ test('canaux du compte gérant : création publique, activité, verrouillage', a
     })
     expect(await ipc.call(INVOKE.authLogin, { password: 'faux' })).toEqual({ ok: false, code: 'BAD_PASSWORD' })
     // Session verrouillée : ni copie, ni réinitialisation, même avec le bon mot de passe.
-    expect(await ipc.call(INVOKE.appSaveCopy)).toEqual({ ok: false, code: 'LOCKED' })
-    expect(await ipc.call(INVOKE.appReset, { password: 'motdepasse1' })).toEqual({ ok: false, code: 'LOCKED' })
+    for (const channel of [INVOKE.dataExport, INVOKE.dataReset, INVOKE.dataImport]) {
+      expect(await ipc.call(channel, { password: 'motdepasse1' }), channel).toEqual({ ok: false, code: 'LOCKED' })
+    }
+    expect(await ipc.call(INVOKE.dataPick)).toEqual({ ok: false, code: 'LOCKED' })
     expect(await ipc.call(INVOKE.authLogin, { password: 'motdepasse1' })).toMatchObject({
       ok: true,
       value: { unlocked: true }
     })
-    expect(await ipc.call(INVOKE.appReset, { password: 'faux' })).toEqual({ ok: false, code: 'BAD_PASSWORD' })
-    expect(reset).not.toHaveBeenCalled()
-    expect(await ipc.call(INVOKE.appReset, { password: 'motdepasse1' })).toMatchObject({ ok: true })
-    expect(reset).toHaveBeenCalledOnce()
+    expect(opened).toHaveBeenLastCalledWith('motdepasse1')
+    for (const [channel, run] of [[INVOKE.dataExport, data.export], [INVOKE.dataReset, data.reset], [INVOKE.dataImport, data.import]] as const) {
+      expect(await ipc.call(channel, { password: 'faux' }), channel).toEqual({ ok: false, code: 'BAD_PASSWORD' })
+      expect(run, channel).not.toHaveBeenCalled()
+      expect(await ipc.call(channel, { password: 'motdepasse1' }), channel).toMatchObject({ ok: true })
+      expect(run, channel).toHaveBeenCalledOnce()
+    }
+    expect(await ipc.call(INVOKE.dataImport, { password: null })).toEqual({ ok: false, code: 'BAD_PASSWORD' })
   } finally {
     auth.lock()
     vi.useRealTimers()

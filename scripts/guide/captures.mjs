@@ -174,7 +174,7 @@ if (phase === 'donnees') {
 await ui.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: 'light' }] })
 await size(1280, 800)
 await ready()
-await shot('creation', { clip: `$has('Créer le compte gérant', 'form') ?? $btn('Créer le compte').closest('form')`, pad: 28, marks: [[`$field('Nom du gérant')`], [`$field('Mot de passe')`], [`$btn('Créer le compte')`]] })
+await shot('creation', { clip: `$has('Créer le compte gérant', 'form') ?? $btn('Créer le compte').closest('form')`, pad: 28, marks: [[`$field('Nom du gérant')`], [`$field('Mot de passe')`], [`$btn('Créer le compte')`], [`$btn("Importer mes données d'un autre PC")`]] })
 await api('auth.setup', { managerName: 'Soa', password: PASSWORD })
 await ui.js('location.reload()')
 await sleep(2500)
@@ -276,13 +276,13 @@ if (want('accueil')) {
 await go('Tableau de bord', 2500)
 await shot('fenetre', { clip: 'fenetre', height: 760, marks: [
   [`$has('Activité', 'nav *') ?? document.querySelector('nav')`], [`document.querySelector('header [role=combobox], [aria-label=Routeur]') ?? $has('Cyber centre', 'button')`],
-  [`$has('il y a')`, 'd'], [`$label('Guide vocal')`], [`$label('Verrouiller')`, 'd'], [`document.querySelector('main h1')`], [`[...document.querySelectorAll('nav button')].find((b) => $text(b) === 'Réglages')`]] })
+  [`$has('il y a')`, 'd'], [`$label('Visite guidée')`], [`$label('Verrouiller')`, 'd'], [`document.querySelector('main h1')`], [`[...document.querySelectorAll('nav button')].find((b) => $text(b) === 'Réglages')`]] })
 await shot('tableau-de-bord', { marks: [[`$has('Clients connectés')`], [`$has('Alertes')`], [`$has('Abonnés en retard')`], [`$has('Processeur')`], [`[...document.querySelectorAll('main button')].find((b) => b.textContent.trim() === 'Connectés')`]] })
 
 }
 if (want('reglages')) {
 await go('Réglages')
-await shot('reglages', { marks: [[`$has('Commerce', 'main button')`], [`$has('Routeurs', 'main button')`], [`$has('Tickets imprimés', 'main button')`], [`$has('Apparence', 'main button')`], [`$has('Compte', 'main button')`], [`$has('Tapakila 0', 'main section')`]] })
+await shot('reglages', { marks: [[`$has('Commerce', 'main button')`], [`$has('Routeurs', 'main button')`], [`$has('Tickets imprimés', 'main button')`], [`$has('Apparence', 'main button')`], [`$has('Compte', 'main button')`], [`$has('Données', 'main button')`], [`$has('Tapakila 0', 'main section')`]] })
 await click(`$has('Routeurs', 'main button')`)
 await shot('routeurs', { marks: [[`$btn('Ajouter un routeur')`], [`$row('Cyber centre')`]] })
 await click('Ajouter un routeur')
@@ -296,6 +296,8 @@ await click(`document.querySelector('main nav button')`); await click(`$has('Tic
 await shot('reglages-tickets', { height: 900, marks: [[`$has('Contact').closest('section')`], [`$has('Réseau Wi-Fi').closest('section')`], [`$has('Adresse de connexion').closest('section')`]] })
 await click(`document.querySelector('main nav button')`); await click(`$has('Apparence', 'main button')`)
 await shot('apparence')
+await click(`document.querySelector('main nav button')`); await click(`$has('Données', 'main button')`)
+await shot('donnees', { marks: [[`$btn('Exporter')`], [`$btn('Importer')`], [`$btn('Réinitialiser')`]] })
 
 }
 if (want('profils')) {

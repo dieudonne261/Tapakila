@@ -2,15 +2,21 @@ import { Button, Dialog, DialogActions, DialogBody, DialogContent, DialogSurface
 import { useState } from 'react'
 import { t } from '../../../shared/i18n'
 
-/** Demande de confirmation ; le bouton principal est désactivé pendant l'action. */
-export function ConfirmDialog(props: {
-  open: boolean
+interface ConfirmDialogProps {
   title: string
   message: string
   confirmLabel: string
   onConfirm: () => void | Promise<void>
   onCancel: () => void
-}) {
+}
+
+/** Demande de confirmation ; le bouton principal est désactivé pendant l'action. */
+export function ConfirmDialog({ open, ...props }: ConfirmDialogProps & { open: boolean }) {
+  // Retirée d'un coup quand elle se ferme, comme toutes les autres : `useDialogMotion` l'efface.
+  return open ? <Confirm {...props} /> : null
+}
+
+function Confirm(props: ConfirmDialogProps) {
   const [busy, setBusy] = useState(false)
   async function confirm(): Promise<void> {
     setBusy(true)
@@ -21,7 +27,7 @@ export function ConfirmDialog(props: {
     }
   }
   return (
-    <Dialog open={props.open} onOpenChange={(_e, data) => (data.open ? undefined : props.onCancel())}>
+    <Dialog open onOpenChange={(_e, data) => (data.open ? undefined : props.onCancel())}>
       <DialogSurface>
         <DialogBody>
           <DialogTitle>{props.title}</DialogTitle>

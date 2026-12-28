@@ -33,7 +33,7 @@ En bas du menu, les réglages, puis votre nom et celui de votre commerce.
 
 [long pause]
 
-Pour m'écouter sur une autre page, cliquez sur le casque, en haut à droite.
+Pour m'écouter sur une autre page, cliquez en haut à droite.
 
 [long pause]
 

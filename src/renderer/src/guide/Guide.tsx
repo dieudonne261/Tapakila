@@ -2,8 +2,11 @@ import { Button, makeStyles, mergeClasses, Portal, tokens, Tooltip } from '@flue
 import { ChevronLeft20Regular, ChevronRight20Regular, Dismiss20Regular } from '@fluentui/react-icons'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type JSX } from 'react'
 import { t } from '../../../shared/i18n'
+import { realApi } from '../api'
+import { followTour } from '../demo/session'
 import type { Navigate, Route } from '../shell/routes'
 import { win } from '../win11'
+import { markHeard, neverHeard } from './heard'
 import { panelPlace, type Zone } from './place'
 import { approach, insteadOf, reveal, targetsOf, type Opened } from './scene'
 import { Spotlight } from './Spotlight'
@@ -11,7 +14,6 @@ import { entryStep, isPageEnd, onRoute, routeOf, stepIndex, STEPS } from './step
 import { useVoice } from './useVoice'
 import { VoiceButton } from './VoiceButton'
 
-const HEARD_KEY = 'tapakila.guideHeard'
 /** Respiration entre deux voix. */
 const NEXT_AFTER_MS = 650
 /** Temps laissé à une fenêtre ou à une liste pour arriver, avant de dire que le composant n'est pas là. */
@@ -69,7 +71,7 @@ const useStyles = makeStyles({
   fromRight: arriving(14),
   fromLeft: arriving(-14),
   foot: { display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginTop: '14px' },
-  count: { color: win.textSecondary, fontVariantNumeric: 'tabular-nums' },
+  count: { display: 'flex', flexDirection: 'column', color: win.textSecondary, fontVariantNumeric: 'tabular-nums' },
   controls: { display: 'flex', alignItems: 'center', gap: '6px', marginRight: '-8px' },
   round: {
     flexShrink: 0,
@@ -86,10 +88,14 @@ const useStyles = makeStyles({
 
 /**
  * Visite guidée à voix haute de la page ouverte. Tant qu'elle est là, l'application ne réagit plus : un clic sur un
- * composant donne son explication au lieu de l'actionner. Seuls le menu et le casque répondent encore.
+ * composant donne son explication au lieu de l'actionner. Seuls le menu et le « ? » répondent encore.
  */
 export function Guide(props: {
   route: Route
+  /** Premier démarrage : la visite passe d'elle-même d'une page à la suivante. */
+  full: boolean
+  /** L'écran montre la boutique d'exemple : le panneau le dit. */
+  sample: boolean
   /** Fermé : le guide s'efface, et l'application répond déjà. */
   leaving: boolean
   onNavigate: Navigate
@@ -97,10 +103,10 @@ export function Guide(props: {
   onGone: () => void
 }) {
   const styles = useStyles()
-  const { route, leaving, onNavigate, onClose, onGone } = props
+  const { route, full, leaving, onNavigate, onClose, onGone } = props
   // `turn` : même étape demandée deux fois de suite, la voix repart.
   const [at, setAt] = useState(() => ({
-    index: entryStep(route, localStorage.getItem(HEARD_KEY) === null),
+    index: entryStep(route, full || neverHeard()),
     turn: 0,
     back: false
   }))
@@ -122,10 +128,15 @@ export function Guide(props: {
   // Page choisie dans le menu : la visite la suit. Quand c'est le guide qui change de page, l'étape y est déjà.
   const known = useRef(route)
   useEffect(() => {
-    if (known.current === route) return
+    if (known.current === route || leaving) return
     known.current = route
     if (step.page === 'window' || !onRoute(step, route)) go(entryStep(route, false))
-  }, [route, step, go])
+  }, [route, step, leaving, go])
+  useEffect(() => {
+    // Écouter, c'est être là : Tapakila ne se verrouille pas au milieu d'une visite.
+    realApi.auth.activity()
+    followTour(step.id)
+  }, [step, at.turn])
   // Étape d'une autre page : le guide l'ouvre.
   useEffect(() => {
     const wanted = routeOf(step)
@@ -134,7 +145,7 @@ export function Guide(props: {
 
   useEffect(() => {
     if (leaving) return
-    localStorage.setItem(HEARD_KEY, '1')
+    markHeard()
     const before = document.activeElement
     panel.current?.focus()
     return () => {
@@ -143,8 +154,10 @@ export function Guide(props: {
     }
   }, [leaving])
 
-  const end = isPageEnd(at.index)
   const last = at.index === STEPS.length - 1
+  const pageEnd = isPageEnd(at.index)
+  /** La voix s'arrête là, et attend. */
+  const end = full ? last : pageEnd
   useEffect(() => {
     if (state !== 'ended' || end || leaving) return
     const timer = setTimeout(() => go(at.index + 1), NEXT_AFTER_MS)
@@ -267,7 +280,7 @@ export function Guide(props: {
   const action = state === 'paused' ? 'play' : waiting ? 'replay' : 'pause'
   const next = STEPS[at.index + 1]
   // Fin de page : le bouton dit où il mène.
-  const destination = end && next && next.page !== 'window' ? t(`nav.${next.page}`) : null
+  const destination = pageEnd && next && next.page !== 'window' ? t(`nav.${next.page}`) : null
   const forwardLabel = last ? t('guide.finish') : destination ? t('guide.nextPage', { page: destination }) : t('guide.next')
   const hint = (label: string, button: JSX.Element): JSX.Element => (
     <Tooltip content={label} relationship="label" mountNode={{ className: styles.layer }}>
@@ -317,7 +330,8 @@ export function Guide(props: {
           </div>
           <div className={styles.foot}>
             <span className={styles.count}>
-              {t('guide.position', { n: onPage.indexOf(step) + 1, total: onPage.length })}
+              <span>{t('guide.position', { n: onPage.indexOf(step) + 1, total: onPage.length })}</span>
+              {props.sample ? <span>{t('demo.badge')}</span> : null}
             </span>
             <div className={styles.controls}>
               {hint(

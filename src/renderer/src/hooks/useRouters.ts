@@ -6,11 +6,15 @@ import { api } from '../api'
 let cache: RouterView[] = []
 const listeners = new Set<(routers: RouterView[]) => void>()
 
+/** Liste imposée d'un coup : passage aux données d'exemple, et retour. */
+export function primeRouters(routers: RouterView[]): void {
+  cache = routers
+  for (const listener of listeners) listener(cache)
+}
+
 async function reloadRouters(): Promise<void> {
   const res = await api.routers.list()
-  if (!res.ok) return
-  cache = res.value
-  for (const listener of listeners) listener(cache)
+  if (res.ok) primeRouters(res.value)
 }
 
 export function useRouters(): { routers: RouterView[]; reload(): Promise<void> } {

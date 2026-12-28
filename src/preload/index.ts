@@ -24,8 +24,14 @@ const api: MikroApi = {
   app: {
     info: invoke(INVOKE.appInfo),
     quit: invoke(INVOKE.appQuit),
-    saveCopy: invoke(INVOKE.appSaveCopy),
-    reset: invoke(INVOKE.appReset)
+    fonts: invoke(INVOKE.appFonts),
+    openSite: invoke(INVOKE.appOpenSite)
+  },
+  data: {
+    export: invoke(INVOKE.dataExport),
+    pick: invoke(INVOKE.dataPick),
+    import: invoke(INVOKE.dataImport),
+    reset: invoke(INVOKE.dataReset)
   },
   update: {
     state: invoke(INVOKE.updateState),
@@ -131,6 +137,7 @@ const api: MikroApi = {
   },
   print: {
     prepare: invoke(INVOKE.printPrepare),
+    sample: invoke(INVOKE.printSample),
     print: invoke(INVOKE.printPrint),
     save: invoke(INVOKE.printSave)
   },

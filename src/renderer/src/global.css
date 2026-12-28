@@ -79,7 +79,7 @@ input[type='number'] {
   color-scheme: light dark;
 }
 
-/* Guide vocal ouvert : un clic explique le composant au lieu de l'actionner. Le menu, le casque et le panneau du guide
+/* Guide vocal ouvert : un clic explique le composant au lieu de l'actionner. Le menu, le « ? » et le panneau du guide
    répondent comme d'habitude. */
 [data-guide-on] body * {
   cursor: help !important;
@@ -268,7 +268,7 @@ input[type='number'] {
   animation: start-fall 200ms cubic-bezier(0.4, 0, 1, 1) both;
 }
 
-/* Réinitialisation : tout s'efface, il ne reste que le film. */
+/* Données remplacées, mise à jour : tout s'efface, il ne reste que le film. */
 ::view-transition-old(start-panel):only-child {
   animation: start-fall 260ms cubic-bezier(0.4, 0, 1, 1) both;
 }

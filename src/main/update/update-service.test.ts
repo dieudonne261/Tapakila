@@ -1,7 +1,10 @@
 import { EventEmitter } from 'node:events'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { recordingLogger } from '../testing/ipc'
-import { UpdateService, type Updater } from './update-service'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { version } from '../../../package.json'
+import { noteLines, UpdateService, type Updater } from './update-service'
 
 class FakeUpdater extends EventEmitter {
   autoDownload = false
@@ -46,12 +49,13 @@ test('recherche peu après le démarrage, puis toutes les six heures', async () 
 
 test('du téléchargement à l’installation', async () => {
   await svc.check()
-  updater.emit('update-available', { version: '0.2.0' })
+  const info = { version: '0.2.0', releaseNotes: 'Version 0.2.0\nUne nouveauté' }
+  updater.emit('update-available', info)
   updater.emit('download-progress', { percent: 41.7 })
-  expect(svc.state()).toEqual({ status: 'downloading', version: '0.2.0', percent: 41 })
+  expect(svc.state()).toEqual({ status: 'downloading', version: '0.2.0', percent: 41, notes: ['Une nouveauté'] })
   expect(() => svc.install()).toThrow(expect.objectContaining({ code: 'NOT_FOUND' }))
-  updater.emit('update-downloaded', { version: '0.2.0' })
-  expect(svc.state()).toEqual({ status: 'ready', version: '0.2.0', percent: 100 })
+  updater.emit('update-downloaded', info)
+  expect(svc.state()).toEqual({ status: 'ready', version: '0.2.0', percent: 100, notes: ['Une nouveauté'] })
   // Prête : une nouvelle recherche n'efface pas le bouton.
   await svc.check()
   expect(updater.checkForUpdates).toHaveBeenCalledTimes(1)
@@ -81,4 +85,18 @@ test('version de développement : aucune recherche', async () => {
   await dev.check()
   await vi.advanceTimersByTimeAsync(60_000)
   expect(dev.state().status).toBe('disabled')
+})
+
+test('nouveautés : les phrases du fichier, jamais les notes en HTML de GitHub', () => {
+  expect(noteLines('Version 9.9.9\nPremière phrase\n\n  Deuxième phrase \n')).toEqual(['Première phrase', 'Deuxième phrase'])
+  expect(noteLines('<p>Full Changelog</p>')).toEqual([])
+  expect(noteLines(undefined)).toEqual([])
+  expect(noteLines([{ version: '1', note: 'x' }])).toEqual([])
+})
+
+test('nouveautes.txt est écrit pour cette version, en peu de mots', () => {
+  const text = readFileSync(join(import.meta.dirname, '../../../nouveautes.txt'), 'utf8')
+  expect(text.split('\n')[0]).toBe(`Version ${version}`)
+  expect(noteLines(text).length).toBeGreaterThan(0)
+  expect(text.split('\n').slice(1).filter(Boolean)).toHaveLength(noteLines(text).length)
 })

@@ -2,6 +2,7 @@ import { makeStyles, mergeClasses, tokens } from '@fluentui/react-components'
 import type { ReactNode } from 'react'
 import { t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
+import { SiteLink } from '../components/SiteLink'
 import { TitleBar } from '../shell/TitleBar'
 import { win } from '../win11'
 import { Stage } from './Stage'
@@ -34,14 +35,17 @@ const useStyles = makeStyles({
     minHeight: 0,
     overflow: 'auto',
     display: 'grid',
-    placeItems: 'center',
-    padding: '32px',
+    gridTemplateRows: 'minmax(max-content, 1fr) auto',
+    justifyItems: 'center',
+    alignItems: 'center',
+    padding: '32px 32px 12px',
     boxSizing: 'border-box',
     backgroundColor: win.panel,
     border: `1px solid ${win.border}`,
     borderRadius: win.radiusPanel,
     viewTransitionName: 'start-panel'
-  }
+  },
+  site: { marginTop: '20px', color: win.textSecondary, fontWeight: tokens.fontWeightRegular }
 })
 
 /** Écrans de départ. Le film ne change pas de place dans l'arbre : il continue d'un écran à l'autre. */
@@ -53,7 +57,12 @@ export function StartLayout(props: { children?: ReactNode }) {
       <div className={mergeClasses(styles.stage, !props.children && styles.whole)}>
         <Stage />
       </div>
-      {props.children ? <main className={styles.panel}>{props.children}</main> : null}
+      {props.children ? (
+        <main className={styles.panel}>
+          {props.children}
+          <SiteLink className={styles.site} subtle />
+        </main>
+      ) : null}
     </div>
   )
 }
@@ -87,6 +96,8 @@ export function StartForm(props: {
   children: ReactNode
   /** Bouton principal, seul sur sa ligne. */
   action: ReactNode
+  /** Autre chemin, sous le bouton principal. */
+  other?: ReactNode
 }) {
   const styles = useFormStyles()
   return (
@@ -110,11 +121,13 @@ export function StartForm(props: {
         {props.children}
       </div>
       {props.action}
+      {props.other}
     </form>
   )
 }
 
 /** Bouton principal des écrans de départ, sur toute la largeur : le libellé change, le bouton reste. */
 export const useActionStyles = makeStyles({
-  action: { marginTop: '24px', width: '100%', height: '40px', viewTransitionName: 'start-action' }
+  action: { marginTop: '24px', width: '100%', height: '40px', viewTransitionName: 'start-action' },
+  other: { marginTop: '8px', width: '100%', height: '40px' }
 })

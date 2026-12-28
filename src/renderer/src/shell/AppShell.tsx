@@ -1,8 +1,8 @@
 import { Button, makeStyles, Toast, ToastTitle, tokens, Tooltip, useToastController } from '@fluentui/react-components'
 import {
-  Headphones20Filled,
-  Headphones20Regular,
   LockClosed20Regular,
+  QuestionCircle20Filled,
+  QuestionCircle20Regular,
   WeatherMoon20Regular,
   WeatherSunny20Regular
 } from '@fluentui/react-icons'
@@ -10,11 +10,12 @@ import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import type { ThemeMode } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { TITLE_BAR_HEIGHT } from '../../../shared/window-colors'
-import { api } from '../api'
+import { api, useDemo } from '../api'
+import { closeShop, dropShop, hasOwnData, openShop } from '../demo/session'
 import { Guide } from '../guide/Guide'
+import { neverHeard } from '../guide/heard'
 import { useActivityPing } from '../hooks/useActivityPing'
 import { useAlerts } from '../hooks/useAlerts'
-import { useUpdate } from '../hooks/useUpdate'
 import { useSystemDark } from '../hooks/useSystemDark'
 import { updateSettings, useUiSettings } from '../hooks/useUiSettings'
 import { ActivePage } from '../pages/active/ActivePage'
@@ -27,7 +28,9 @@ import { SalesPage } from '../pages/sales/SalesPage'
 import { SettingsPage } from '../pages/settings/SettingsPage'
 import { TicketsPage } from '../pages/tickets/TicketsPage'
 import { TrafficPage } from '../pages/traffic/TrafficPage'
+import { settled } from '../start/morph'
 import { TOASTER_ID } from '../toaster'
+import { UpdatePrompt } from '../update/UpdatePrompt'
 import { Welcome } from '../welcome/Welcome'
 import { win } from '../win11'
 import { newAlerts } from './alerts'
@@ -40,7 +43,6 @@ import { TitleBar } from './TitleBar'
 const NAV_KEY = 'mikrodede.navCollapsed'
 /** Gardé hors du composant : un verrouillage ne fait pas annoncer deux fois la même alerte. */
 const announcedAlerts = new Set<string>()
-let announcedUpdate: string | null = null
 
 // Fond de fenêtre uni portant la barre de titre et le menu ; les pages dans un grand panneau arrondi à droite.
 const useStyles = makeStyles({
@@ -97,17 +99,45 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
   const { dispatchToast } = useToastController(TOASTER_ID)
   const settings = useUiSettings()
   const [navCollapsed, setNavCollapsed] = useState(() => readFlag(localStorage.getItem(NAV_KEY), false))
-  // `leaving` : le guide s'efface, l'application répond déjà.
-  const [guide, setGuide] = useState<'off' | 'on' | 'leaving'>('off')
+  const demo = useDemo()
+  // Tout premier démarrage : la visite complète s'ouvre d'elle-même, avant la fenêtre de bienvenue.
+  const [first] = useState(() => settings?.seenVersion === '' && neverHeard())
+  // `soon` : elle s'ouvre dès que l'écran est en place. `leaving` : le guide s'efface, l'application répond déjà.
+  const [guide, setGuide] = useState<'soon' | 'off' | 'on' | 'leaving'>(first ? 'soon' : 'off')
+  const [full, setFull] = useState(first)
   const guiding = guide === 'on'
-  const stopGuide = useCallback(() => setGuide((g) => (g === 'on' ? 'leaving' : g)), [])
+  const { onNavigate } = props
+  const currency = settings?.currency ?? ''
+  const startGuide = useCallback(async (): Promise<void> => {
+    // Commerce encore vide : la visite se fait dans une boutique d'exemple.
+    if (!(await hasOwnData())) openShop(currency)
+    setGuide('on')
+  }, [currency])
+  const stopGuide = useCallback(() => {
+    setGuide((g) => (g === 'on' ? 'leaving' : g))
+    void closeShop()
+    if (full) onNavigate({ page: 'dashboard' })
+    setFull(false)
+  }, [full, onNavigate])
   const guideGone = useCallback(() => setGuide((g) => (g === 'leaving' ? 'off' : g)), [])
+  useEffect(() => {
+    if (guide !== 'soon') return
+    let alive = true
+    void settled().then(() => {
+      if (alive) void startGuide()
+    })
+    return () => {
+      alive = false
+    }
+  }, [guide, startGuide])
+  useEffect(() => dropShop, [])
   useActivityPing()
 
   useEffect(() => localStorage.setItem(NAV_KEY, String(navCollapsed)), [navCollapsed])
 
   const alerts = useAlerts()
   useEffect(() => {
+    if (demo) return
     for (const alert of newAlerts(alerts, announcedAlerts)) {
       dispatchToast(
         <Toast>
@@ -116,22 +146,8 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
         { intent: 'warning', timeout: 10_000 }
       )
     }
-  }, [alerts, dispatchToast])
+  }, [alerts, demo, dispatchToast])
 
-  const update = useUpdate()
-  const ready = update?.status === 'ready' ? update.version : null
-  useEffect(() => {
-    if (ready === null || ready === announcedUpdate) return
-    announcedUpdate = ready
-    dispatchToast(
-      <Toast>
-        <ToastTitle>{t('update.toast', { version: ready })}</ToastTitle>
-      </Toast>,
-      { intent: 'info', timeout: 10_000 }
-    )
-  }, [ready, dispatchToast])
-
-  const { onNavigate } = props
   const toggleNav = () => setNavCollapsed((c) => !c)
   const lock = () => void api.auth.lock()
 
@@ -182,11 +198,11 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
               <Button
                 className="no-drag"
                 appearance="subtle"
-                icon={guiding ? <Headphones20Filled /> : <Headphones20Regular />}
+                icon={guiding ? <QuestionCircle20Filled /> : <QuestionCircle20Regular />}
                 aria-pressed={guiding}
                 data-guide="window.guide"
                 data-guide-pass
-                onClick={guiding ? stopGuide : () => setGuide('on')}
+                onClick={guiding ? stopGuide : () => void startGuide()}
               />
             </Tooltip>
             <Tooltip content={t(dark ? 'shell.toLight' : 'shell.toDark')} relationship="label">
@@ -214,14 +230,20 @@ export function AppShell(props: { route: Route; onNavigate: Navigate }) {
         <NavMenu page={props.route.page} collapsed={navCollapsed} onNavigate={navigatePage} onToggle={toggleNav} />
       </div>
       <main className={styles.content} data-guide={`${props.route.page}.page`}>
-        <div key={`${props.route.page}/${props.route.section ?? ''}`} className={styles.page}>
+        <div key={`${demo}/${props.route.page}/${props.route.section ?? ''}`} className={styles.page}>
           {renderPage(props.route, onNavigate)}
         </div>
       </main>
-      <Welcome onNavigate={onNavigate} />
-      {guide === 'off' ? null : (
+      {guide === 'off' ? (
+        <>
+          <Welcome onNavigate={onNavigate} />
+          <UpdatePrompt />
+        </>
+      ) : guide === 'soon' ? null : (
         <Guide
           route={props.route}
+          full={full}
+          sample={demo}
           leaving={guide === 'leaving'}
           onNavigate={onNavigate}
           onClose={stopGuide}

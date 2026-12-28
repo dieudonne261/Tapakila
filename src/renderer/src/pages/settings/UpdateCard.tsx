@@ -5,10 +5,12 @@ import { t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { SettingsCard } from '../../components/SettingsCard'
 import { useUpdate } from '../../hooks/useUpdate'
+import { useInstall } from '../../update/useInstall'
 
 /** Version installée et mise à jour. */
 export function UpdateCard() {
   const update = useUpdate()
+  const install = useInstall()
   const [version, setVersion] = useState('')
   useEffect(() => {
     void api.app.info().then((res) => {
@@ -26,7 +28,7 @@ export function UpdateCard() {
       description={t(`update.${status}`, { version: update.version ?? '', percent })}
       control={
         status === 'ready' ? (
-          <Button appearance="primary" onClick={() => void api.update.install()}>
+          <Button appearance="primary" onClick={install}>
             {t('update.install')}
           </Button>
         ) : busy ? (

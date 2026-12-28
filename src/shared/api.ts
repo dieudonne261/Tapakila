@@ -15,6 +15,24 @@ export interface UpdateState {
   /** Nouvelle version. */
   version: string | null
   percent: number
+  /** Ce que la nouvelle version apporte, une phrase par ligne ; vide si ce n'est pas dit. */
+  notes: readonly string[]
+}
+
+/** Police présente sur ce PC, une graisse par fichier. */
+export interface LocalFont {
+  weight: number
+  data: Uint8Array
+}
+
+/** Contenu d'un fichier de données choisi par le gérant, montré avant de remplacer les siennes. */
+export interface ImportSummary {
+  businessName: string
+  managerName: string
+  savedAt: string
+  routers: number
+  batches: number
+  sales: number
 }
 
 /** Thème choisi dans Réglages › Apparence ; `system` suit le réglage de Windows. */
@@ -614,9 +632,19 @@ export interface MikroApi {
   app: {
     info(): Promise<Result<AppInfo>>
     quit(): Promise<Result<void>>
-    /** Copie de la base, à l'endroit choisi par le gérant ; `false` s'il a renoncé. */
-    saveCopy(): Promise<Result<boolean>>
-    /** Mot de passe vérifié : Tapakila se ferme, efface tout et se rouvre comme au premier jour. */
+    /** Aptos, si Microsoft 365 l'a posée sur ce PC. */
+    fonts(): Promise<Result<LocalFont[]>>
+    /** Ouvre le site du développeur dans le navigateur de Windows. */
+    openSite(): Promise<Result<void>>
+  }
+  /** Données du gérant. Importer et réinitialiser ferment Tapakila, qui se rouvre ensuite. */
+  data: {
+    /** `false` : le gérant a renoncé. */
+    export(input: LoginInput): Promise<Result<boolean>>
+    /** Choix d'un fichier et résumé de son contenu ; `null` : le gérant a renoncé. */
+    pick(): Promise<Result<ImportSummary | null>>
+    /** Fichier choisi mis à la place des données. `password` : celui du compte actuel ; `null` s'il n'y en a pas encore. */
+    import(input: { password: string | null }): Promise<Result<void>>
     reset(input: LoginInput): Promise<Result<void>>
   }
   update: {
@@ -737,6 +765,8 @@ export interface MikroApi {
   }
   print: {
     prepare(input: { id: number; model: SheetModel }): Promise<Result<PrintPreview>>
+    /** Planche d'exemple de la visite guidée, au nom du commerce. Ni imprimable, ni enregistrable. */
+    sample(input: { model: SheetModel }): Promise<Result<PrintPreview>>
     /** `false` : annulée dans la fenêtre de Windows. */
     print(input: { id: number }): Promise<Result<boolean>>
     save(input: { id: number }): Promise<Result<boolean>>

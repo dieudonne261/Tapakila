@@ -55,6 +55,9 @@ test('textes et graduations', () => {
     expect(ticks.length).toBeLessThanOrEqual(6)
   }
   expect(scaleTicks(8.4e6)).toEqual([0, 2e6, 4e6, 6e6, 8e6, 10e6])
+  // Ventes : 101,50 € par jour comme 180 000 Ar remplissent le graphique ; aucune vente garde une échelle lisible.
+  expect(scaleTicks(101.5, 10)).toEqual([0, 25, 50, 75, 100, 125])
+  expect(scaleTicks(0, 10)).toEqual([0, 2, 4, 6, 8, 10])
 })
 
 test('tracé coupé aux trous', () => {

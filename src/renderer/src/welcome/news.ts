@@ -5,8 +5,8 @@ import type { TicketZone } from './TicketSheet'
 
 export interface News {
   version: string
-  /** Trois au plus, chacune désignée à sa place sur le ticket. */
-  items: readonly { zone: TicketZone; title: MessageKey; text: MessageKey }[]
+  /** Quatre au plus. `zone` : ce qu'elle change sur le ticket, quand elle le change. */
+  items: readonly { zone?: TicketZone; title: MessageKey; text: MessageKey }[]
   /** Ce qu'il y a de plus utile à faire tout de suite. */
   action: { label: MessageKey; route: Route }
 }
@@ -14,13 +14,14 @@ export interface News {
 /** De la plus récente à la plus ancienne. */
 export const NEWS: readonly News[] = [
   {
-    version: '0.3.0',
+    version: '0.3.1',
     items: [
-      { zone: 'logo', title: 'news.v030.logo', text: 'news.v030.logoText' },
-      { zone: 'price', title: 'news.v030.currency', text: 'news.v030.currencyText' },
-      { zone: 'duration', title: 'news.v030.duration', text: 'news.v030.durationText' }
+      { zone: 'logo', title: 'news.v031.logo', text: 'news.v031.logoText' },
+      { zone: 'duration', title: 'news.v031.duration', text: 'news.v031.durationText' },
+      { title: 'news.v031.guide', text: 'news.v031.guideText' },
+      { title: 'news.v031.data', text: 'news.v031.dataText' }
     ],
-    action: { label: 'news.v030.action', route: { page: 'settings', section: 'business' } }
+    action: { label: 'news.v031.action', route: { page: 'settings', section: 'business' } }
   }
 ]
 

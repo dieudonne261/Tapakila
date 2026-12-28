@@ -15,7 +15,7 @@ import { useSelectedRouter } from '../hooks/useSelectedRouter'
 import type { Navigate } from '../shell/routes'
 import { win } from '../win11'
 import { SheetDialog } from './SheetDialog'
-import type { TicketZone } from './TicketSheet'
+import { TicketSheet, type TicketZone } from './TicketSheet'
 import { useLogo } from './useLogo'
 import { firstBatch, firstTariff, welcomeStep } from './welcome-steps'
 
@@ -126,18 +126,20 @@ function Steps(props: GuideProps & { router: RouterView | undefined }) {
     <SheetDialog
       title={t('welcome.title', { name: managerName })}
       subtitle={t(`welcome.left.${action}`)}
-      sheet={{
-        businessName: settings.businessName,
-        logo,
-        contact: settings.ticketContact,
-        wifiName: router?.wifiName || t('welcome.sample.wifi'),
-        loginAddress: router?.loginAddress || t('welcome.sample.address'),
-        code: code ?? t('welcome.sample.code'),
-        duration,
-        price: priceText(tariff?.price ?? sample, router?.currency ?? settings.currency),
-        empty: ZONES.slice(done).flat(),
-        next: ZONES[done] ?? []
-      }}
+      left={
+        <TicketSheet
+          businessName={settings.businessName}
+          logo={logo}
+          contact={settings.ticketContact}
+          wifiName={router?.wifiName || t('welcome.sample.wifi')}
+          loginAddress={router?.loginAddress || t('welcome.sample.address')}
+          code={code ?? t('welcome.sample.code')}
+          duration={duration}
+          price={priceText(tariff?.price ?? sample, router?.currency ?? settings.currency)}
+          empty={ZONES.slice(done).flat()}
+          next={ZONES[done] ?? []}
+        />
+      }
       onClose={onFinish}
       closeLabel={t('welcome.later')}
       action={{ label: t(`welcome.actions.${action}`), onClick: go }}

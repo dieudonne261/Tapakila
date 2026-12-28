@@ -4,13 +4,15 @@ import type { AuthState } from '../../../shared/api'
 import { errorMessage, t } from '../../../shared/i18n'
 import { SetupSchema } from '../../../shared/schemas'
 import { api } from '../api'
+import { useImport } from '../pages/settings/useImport'
 import { StartForm, useActionStyles } from './StartLayout'
 
 type FieldName = 'managerName' | 'password' | 'confirm'
 
 /** Premier lancement, étape 1 : le compte du gérant. */
 export function SetupScreen(props: { onDone: (state: AuthState) => void }) {
-  const { action } = useActionStyles()
+  const { action, other } = useActionStyles()
+  const { pick, dialog } = useImport(false)
   const [values, setValues] = useState({
     managerName: '',
     password: '',
@@ -49,7 +51,8 @@ export function SetupScreen(props: { onDone: (state: AuthState) => void }) {
   const field = (name: FieldName) => ({
     value: values[name],
     onChange: (_e: unknown, data: { value: string }) => setValues((v) => ({ ...v, [name]: data.value })),
-    onBlur: () => setTouched((tch) => ({ ...tch, [name]: true }))
+    // Un champ quitté encore vide n'est pas une erreur : le gérant va peut-être importer ses données.
+    onBlur: () => values[name] !== '' && setTouched((tch) => ({ ...tch, [name]: true }))
   })
 
   return (
@@ -62,6 +65,14 @@ export function SetupScreen(props: { onDone: (state: AuthState) => void }) {
         <Button className={action} appearance="primary" type="submit" disabled={busy}>
           {t('auth.create')}
         </Button>
+      }
+      other={
+        <>
+          <Button className={other} appearance="subtle" onClick={pick}>
+            {t('data.import.start')}
+          </Button>
+          {dialog}
+        </>
       }
     >
       {serverError ? (

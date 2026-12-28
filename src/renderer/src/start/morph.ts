@@ -1,6 +1,10 @@
 import { flushSync } from 'react-dom'
 
 let running: Promise<unknown> = Promise.resolve()
+let busy = false
+/** Un changement d'écran est en cours. */
+export const changing = (): boolean => busy
+
 /** Tenue quand le morphing en cours est fini : ouvrir une fenêtre avant la ferait passer derrière lui. */
 export const settled = (): Promise<unknown> => running
 
@@ -21,5 +25,8 @@ export function morph(kind: Morph, change: () => void): void {
   const transition = document.startViewTransition(now)
   // Interrompue (fenêtre réduite au milieu) : l'écran, lui, a bien changé.
   transition.ready.catch(() => undefined)
-  running = transition.finished.catch(() => undefined)
+  busy = true
+  running = transition.finished.catch(() => undefined).then(() => {
+    busy = false
+  })
 }

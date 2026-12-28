@@ -23,6 +23,7 @@ import { errorMessage, t } from '../../../../shared/i18n'
 import { api } from '../../api'
 import { Page } from '../../components/Page'
 import { SeriesKey, TrafficChart } from '../../components/TrafficChart'
+import { pastTraffic } from '../../demo/session'
 import { pollWhileVisible } from '../../hooks/poll'
 import { useRouterStatuses } from '../../hooks/useRouterStatuses'
 import { useSelectedRouter } from '../../hooks/useSelectedRouter'
@@ -111,7 +112,8 @@ function RouterTraffic({ router }: { router: RouterView }) {
   const routerId = router.id
   const status = useRouterStatuses().get(routerId)
   const online = status?.state === 'online'
-  const [history, setHistory] = useState(emptyHistory)
+  // Visite avec données d'exemple : la courbe est déjà tracée.
+  const [history, setHistory] = useState(() => pastTraffic().reduce(addSample, emptyHistory))
   const [error, setError] = useState<string | null>(null)
   const [chosen, setChosen] = useState(() => localStorage.getItem(choiceKey(routerId)))
 

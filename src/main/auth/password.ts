@@ -14,6 +14,10 @@ function derive(password: string, salt: Buffer, keyLength: number, options: Scry
   })
 }
 
+/** Clé de chiffrement de 32 octets tirée d'un mot de passe, aussi lente à essayer que le hachage. */
+export const passwordKey = (password: string, salt: Buffer): Promise<Buffer> =>
+  derive(password, salt, KEY_BYTES, { N, r: R, p: P, maxmem: MAXMEM })
+
 /** Hache au format `scrypt$N$r$p$<sel base64>$<hash base64>`. */
 export async function hashPassword(password: string): Promise<string> {
   const salt = randomBytes(SALT_BYTES)

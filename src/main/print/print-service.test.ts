@@ -32,7 +32,7 @@ beforeEach(() => {
   service = new PrintService({
     tickets: { printable: async () => printable, markPrinted },
     routers: { list: () => [{ id: 1, ...info }] },
-    settings: { get: () => ({ businessName: 'Dede Services', ticketContact: '' }) },
+    settings: { get: () => ({ businessName: 'Dede Services', ticketContact: '', currency: '€' }) },
     engine: { logoUrl: 'x', ...engine }
   })
 })
@@ -79,4 +79,14 @@ test('seul le dernier aperçu s’imprime ; le verrouillage l’oublie, même en
   service.clear()
   const late = await pending
   await expect(service.print({ id: late.id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+})
+
+test('planche d’exemple de la visite : au nom du commerce, ni imprimable ni enregistrable', async () => {
+  const sample = await service.sample({ model: 'small' })
+  expect(sample).toMatchObject({ pages: 3, tickets: 90, used: 0 })
+  const html = engine.toPdf.mock.calls[0]![0]
+  expect(html).toContain('Dede Services')
+  expect(html).toContain('0,50 €')
+  await expect(service.print({ id: sample.id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
+  await expect(service.save({ id: sample.id })).rejects.toMatchObject({ code: 'NOT_FOUND' })
 })

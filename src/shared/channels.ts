@@ -4,8 +4,12 @@
 export const INVOKE = {
   appInfo: 'app:info',
   appQuit: 'app:quit',
-  appSaveCopy: 'app:save-copy',
-  appReset: 'app:reset',
+  appFonts: 'app:fonts',
+  appOpenSite: 'app:open-site',
+  dataExport: 'data:export',
+  dataPick: 'data:pick',
+  dataImport: 'data:import',
+  dataReset: 'data:reset',
   updateState: 'update:state',
   updateCheck: 'update:check',
   updateInstall: 'update:install',
@@ -82,6 +86,7 @@ export const INVOKE = {
   cashSetRouters: 'cash:set-routers',
   cashPrint: 'cash:print',
   printPrepare: 'print:prepare',
+  printSample: 'print:sample',
   printPrint: 'print:print',
   printSave: 'print:save'
 } as const

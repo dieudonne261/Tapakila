@@ -2,6 +2,7 @@ import type { PrintPreview } from '../../shared/api'
 import { dataText, longDuration, priceText, validityText } from '../../shared/format'
 import { t } from '../../shared/i18n'
 import { missingInfo, perPage, type SheetModel } from '../../shared/print'
+import { SAMPLE_BATCH, SAMPLE_WIFI, sampleCode, sampleRandom, sampleTariffs } from '../../shared/sample'
 import { AppError } from '../errors'
 import type { BatchRow } from '../tickets/ticket-repository'
 import type { Printable } from '../tickets/ticket-service'
@@ -21,7 +22,7 @@ export interface PrintEngine {
 export interface PrintServiceDeps {
   tickets: { printable(batchId: number): Promise<Printable>; markPrinted(batchId: number): void }
   routers: { list(): { id: number; wifiName: string; loginAddress: string }[] }
-  settings: { get(): { businessName: string; ticketContact: string } }
+  settings: { get(): { businessName: string; ticketContact: string; currency: string } }
   engine: PrintEngine
 }
 
@@ -87,6 +88,36 @@ export class PrintService {
       this.doc = { id, batchId: batch.id, pdf, pages, fileName }
     }
     return { id, pdf, pages, tickets: list.length, used, checked }
+  }
+
+  /** Planche d'exemple au nom du commerce, pour la visite guidée. Elle n'est pas gardée : aucun de ses codes n'existe. */
+  async sample({ model }: { model: SheetModel }): Promise<PrintPreview> {
+    const { settings, engine } = this.deps
+    const { businessName, ticketContact, currency } = settings.get()
+    const [tariff] = sampleTariffs(currency)
+    const random = sampleRandom(SAMPLE_BATCH.seed)
+    const tickets = Array.from({ length: SAMPLE_BATCH.quantity }, (_, i) => {
+      const code = sampleCode(random)
+      return { number: i + 1, code, password: code }
+    })
+    const pages = Math.ceil(tickets.length / perPage(model))
+    const pdf = await engine.toPdf(
+      renderSheets({
+        ...SAMPLE_WIFI,
+        contact: ticketContact || t('demo.contact'),
+        model,
+        title: t('demo.sheet'),
+        businessName,
+        logoUrl: engine.logoUrl,
+        mode: 'code',
+        duration: longDuration(tariff!.validity),
+        price: priceText(tariff!.price, currency),
+        footer: t('demo.sheet'),
+        tickets
+      }),
+      { pages }
+    )
+    return { id: 0, pdf, pages, tickets: tickets.length, used: 0, checked: true }
   }
 
   async print({ id }: { id: number }): Promise<boolean> {

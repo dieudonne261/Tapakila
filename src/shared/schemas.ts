@@ -20,6 +20,10 @@ export const LoginSchema = z.strictObject({
   password: z.string().min(1).max(128)
 })
 
+export const ImportSchema = z.strictObject({
+  password: z.string().min(1).max(128).nullable()
+})
+
 export const ChangePasswordSchema = z.strictObject({
   current: z.string().min(1).max(128),
   next: managerPassword
@@ -90,6 +94,7 @@ export const RouterTicketInfoSchema = z.strictObject({
 })
 
 export const PrintPrepareSchema = z.strictObject({ id, model: z.enum(SHEET_MODELS) })
+export const PrintSampleSchema = z.strictObject({ model: z.enum(SHEET_MODELS) })
 
 const MAX_VALIDITY_SECONDS = 3650 * 86400
 

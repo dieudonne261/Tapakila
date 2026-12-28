@@ -1,4 +1,4 @@
-import type { AppInfo, ThemeMode } from '../../shared/api'
+import type { AppInfo, LocalFont, ThemeMode } from '../../shared/api'
 import { INVOKE, SEND } from '../../shared/channels'
 import {
   AccessAddSchema,
@@ -14,6 +14,7 @@ import {
   CookieRemoveSchema,
   HostRemoveSchema,
   IdSchema,
+  ImportSchema,
   LeaseChangeSchema,
   LoginSchema,
   PaymentsSchema,
@@ -22,6 +23,7 @@ import {
   PppProfileRemoveSchema,
   PppProfileSaveSchema,
   PrintPrepareSchema,
+  PrintSampleSchema,
   ProfileCopySchema,
   ProfileCreateSchema,
   ProfileRemoveSchema,
@@ -47,6 +49,8 @@ import type { ActiveService } from '../active/active-service'
 import type { AuthService } from '../auth/auth-service'
 import type { LogoService } from '../business/logo-service'
 import type { CashService } from '../cash/cash-service'
+import type { DataService } from '../data/data-service'
+import { AppError } from '../errors'
 import type { MonitorService } from '../monitor/monitor-service'
 import type { NetworkService } from '../network/network-service'
 import type { PaymentService } from '../pppoe/payment-service'
@@ -69,10 +73,12 @@ export interface IpcDeps {
   applyTheme: (theme: ThemeMode) => void
   /** Ferme l'application (menu Fichier › Quitter). */
   quit: () => void
-  /** Copie de la base à l'endroit choisi ; `false` : le gérant a renoncé. */
-  saveCopy?: () => Promise<boolean>
-  /** Efface tout et rouvre Tapakila. Le mot de passe a déjà été vérifié. */
-  reset?: () => void
+  /** Polices de ce PC à montrer dans l'interface. */
+  fonts?: () => LocalFont[]
+  openSite?: () => Promise<void>
+  data?: Pick<DataService, 'export' | 'pick' | 'import' | 'reset'>
+  /** Session ouverte avec ce mot de passe. */
+  opened?: (password: string) => void
   logo?: LogoService
   auth?: AuthService
   routers?: RouterService
@@ -94,6 +100,10 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   reg.handle(INVOKE.appInfo, null, () => deps.appInfo, { public: true })
   // Public : quitter reste possible session verrouillée (comme Alt+F4).
   reg.handle(INVOKE.appQuit, null, () => deps.quit(), { public: true })
+  const { fonts, openSite } = deps
+  // Publics : les écrans de départ s'en servent aussi.
+  if (fonts) reg.handle(INVOKE.appFonts, null, () => fonts(), { public: true })
+  if (openSite) reg.handle(INVOKE.appOpenSite, null, () => openSite(), { public: true })
   // Public : l'écran de connexion affiche le nom de l'entreprise.
   reg.handle(INVOKE.settingsGet, null, () => deps.settings.get(), { public: true })
   reg.handle(INVOKE.settingsSet, SettingsPatchSchema, (patch) => {
@@ -121,16 +131,51 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   if (auth) {
     reg.handle(INVOKE.authState, null, () => auth.state(), { public: true })
     reg.handle(INVOKE.authSetup, SetupSchema, (input) => auth.setup(input), { public: true })
-    reg.handle(INVOKE.authLogin, LoginSchema, (input) => auth.login(input), { public: true })
+    reg.handle(
+      INVOKE.authLogin,
+      LoginSchema,
+      async (input) => {
+        const state = await auth.login(input)
+        deps.opened?.(input.password)
+        return state
+      },
+      { public: true }
+    )
     reg.handle(INVOKE.authLock, null, () => auth.lock())
     reg.handle(INVOKE.authChangePassword, ChangePasswordSchema, (input) => auth.changePassword(input))
-    const { saveCopy, reset } = deps
-    if (saveCopy) reg.handle(INVOKE.appSaveCopy, null, () => saveCopy())
-    if (reset) {
-      reg.handle(INVOKE.appReset, LoginSchema, async (input) => {
+    const { data } = deps
+    if (data) {
+      reg.handle(INVOKE.dataExport, LoginSchema, async (input) => {
         await auth.confirm(input)
-        reset()
+        return data.export(input.password)
       })
+      reg.handle(INVOKE.dataReset, LoginSchema, async (input) => {
+        await auth.confirm(input)
+        data.reset()
+      })
+      // Publics pour un PC neuf, où il n'y a pas encore de compte ; dès qu'il y en a un, la session doit être ouverte.
+      const allowed = (): void => {
+        if (auth.state().hasAccount && !auth.isUnlocked()) throw new AppError('LOCKED')
+      }
+      reg.handle(
+        INVOKE.dataPick,
+        null,
+        () => {
+          allowed()
+          return data.pick()
+        },
+        { public: true }
+      )
+      reg.handle(
+        INVOKE.dataImport,
+        ImportSchema,
+        async ({ password }) => {
+          allowed()
+          if (auth.state().hasAccount) await auth.confirm({ password: password ?? '' })
+          await data.import()
+        },
+        { public: true }
+      )
     }
     // Seule l'activité du gérant prolonge la session (jamais les rafraîchissements automatiques).
     reg.on(SEND.authActivity, () => auth.touch())
@@ -241,6 +286,7 @@ export function registerIpc(reg: IpcRegistry, deps: IpcDeps): void {
   const print = deps.print
   if (print) {
     reg.handle(INVOKE.printPrepare, PrintPrepareSchema, (input) => print.prepare(input))
+    reg.handle(INVOKE.printSample, PrintSampleSchema, (input) => print.sample(input))
     reg.handle(INVOKE.printPrint, IdSchema, (input) => print.print(input))
     reg.handle(INVOKE.printSave, IdSchema, (input) => print.save(input))
   }

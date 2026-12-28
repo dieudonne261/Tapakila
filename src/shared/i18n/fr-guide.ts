@@ -30,7 +30,7 @@ export const guideSteps = {
     },
     guide: {
       title: 'Bouton du guide',
-      text: "Pour m'écouter sur une autre page, cliquez sur le casque, en haut à droite."
+      text: "Pour m'écouter sur une autre page, cliquez en haut à droite."
     }
   },
   dashboard: {

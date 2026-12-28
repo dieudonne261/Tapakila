@@ -10,7 +10,8 @@ const GRID = 256
 /** Le kit compte les tailles sur la grille de 256 : trois arcs dès 32 px, version réduite à deux arcs en dessous. */
 const FULL_FROM_GRID_PX = 32
 
-const TICKET =
+/** Contour du ticket, sans le Wi-Fi. */
+export const TICKET =
   'M48 40H208A28 28 0 0 1 236 68V101.47A5 5 0 0 1 231.93 106.38A22 22 0 0 0 231.93 149.62A5 5 0 0 1 236 154.53' +
   'V188A28 28 0 0 1 208 216H48A28 28 0 0 1 20 188V154.53A5 5 0 0 1 24.07 149.62A22 22 0 0 0 24.07 106.38' +
   'A5 5 0 0 1 20 101.47V68A28 28 0 0 1 48 40Z'

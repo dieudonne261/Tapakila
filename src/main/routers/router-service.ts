@@ -147,6 +147,14 @@ export class RouterService extends EventEmitter<{ status: [RouterStatus] }> {
     }
   }
 
+  /** Mots de passe repris d'un fichier importé : les connexions repartent avec eux. */
+  async renew(ids: readonly number[]): Promise<void> {
+    for (const id of ids) {
+      await this.stopConnection(id)
+      this.startConnection(this.row(id))
+    }
+  }
+
   async stopAll(): Promise<void> {
     const ids = [...this.connections.keys()]
     await Promise.all(ids.map((id) => this.stopConnection(id)))
